@@ -277,7 +277,7 @@ public abstract class SpellGramObject extends Entity implements IEntityWithCompl
     protected void applyAreaDamage() {
         LivingEntity caster = getCaster();
         AABB area = getBoundingBox().inflate(getDamageRadius());
-        List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class, area, target -> canDamageEntity(caster, target));
+        List<Entity> targets = AttackRules.targetsIn(level(), area, target -> canDamageEntity(caster, target));
 
         if (targets.isEmpty()) {
             return;
@@ -285,9 +285,10 @@ public abstract class SpellGramObject extends Entity implements IEntityWithCompl
 
         DamageSource source = createAreaDamageSource(caster);
         float damage = getAoEDamage();
-        for (LivingEntity target : targets) {
-            if (AttackRules.harmWithoutCooldown(caster, target, attackOptions(), source, damage)) {
-                onAreaDamageApplied(target, damage, source);
+        for (Entity target : targets) {
+            if (AttackRules.harmWithoutCooldown(caster, target, attackOptions(), source, damage)
+                    && target instanceof LivingEntity living) {
+                onAreaDamageApplied(living, damage, source);
             }
         }
     }
@@ -299,8 +300,8 @@ public abstract class SpellGramObject extends Entity implements IEntityWithCompl
         return this.damageSources().magic();
     }
 
-    /** 攻撃術式で共通の命中判定（{@link AttackRules#canHarm}）。 */
-    protected boolean canDamageEntity(@Nullable LivingEntity caster, LivingEntity target) {
+    /** 攻撃術式で共通の命中判定（{@link AttackRules#canHarm}）。生物のほか、エンドクリスタルにも当たる。 */
+    protected boolean canDamageEntity(@Nullable LivingEntity caster, Entity target) {
         // 術者がいなくなっても、詠唱したときの術者の側（本人、ペット、チーム）には当てない。
         return attackCaster.canHarm(caster, target, attackOptions());
     }

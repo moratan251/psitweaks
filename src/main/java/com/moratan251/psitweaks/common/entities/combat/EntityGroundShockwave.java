@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -108,31 +109,31 @@ public class EntityGroundShockwave extends CombatSpellEntity {
     private void hitEntities(ServerLevel level, LivingEntity caster, float inner, float outer) {
         AABB area = new AABB(getX() - outer, getY() - 2.0, getZ() - outer, getX() + outer, getY() + 3.0, getZ() + outer);
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.MINE_GENESIS, this, caster);
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (struck.contains(living.getUUID()) || !canAffect(caster, living)) {
+        for (Entity target : AttackRules.targetsIn(level, area)) {
+            if (struck.contains(target.getUUID()) || !canAffect(caster, target)) {
                 continue;
             }
-            double dx = living.getX() - getX();
-            double dz = living.getZ() - getZ();
+            double dx = target.getX() - getX();
+            double dz = target.getZ() - getZ();
             double distance = Math.sqrt(dx * dx + dz * dz);
-            if (distance < inner || distance > outer || !isOnGround(level, living)) {
+            if (distance < inner || distance > outer || !isOnGround(level, target)) {
                 continue;
             }
-            struck.add(living.getUUID());
+            struck.add(target.getUUID());
             float dealt = CombatSpellHelper.falloff(getDamage(), distance, getMaxRadius(), EDGE_DAMAGE_FACTOR);
-            if (harm(caster, living, source, dealt)) {
+            if (harm(caster, target, source, dealt)) {
                 Vec3 outward = distance > 0.01 ? new Vec3(dx / distance, 0.0, dz / distance).scale(0.25) : Vec3.ZERO;
-                CombatSpellHelper.push(living, outward.add(0.0, launch, 0.0));
+                CombatSpellHelper.push(target, outward.add(0.0, launch, 0.0));
             }
         }
     }
 
-    private boolean isOnGround(Level level, LivingEntity living) {
-        if (living.onGround()) {
+    private boolean isOnGround(Level level, Entity target) {
+        if (target.onGround()) {
             return true;
         }
-        Double ground = CombatSpellHelper.findGroundY(level, living.getX(), living.getY() + 0.5, living.getZ(), 3);
-        return ground != null && living.getY() - ground <= GROUND_TOLERANCE;
+        Double ground = CombatSpellHelper.findGroundY(level, target.getX(), target.getY() + 0.5, target.getZ(), 3);
+        return ground != null && target.getY() - ground <= GROUND_TOLERANCE;
     }
 
     private void spawnDebris(ServerLevel level, float radius) {

@@ -5,6 +5,8 @@ import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
 import com.moratan251.psitweaks.common.spells.SpellWarning;
 import com.moratan251.psitweaks.mixin.LivingEntityAccessor;
+import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -16,11 +18,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.entity.PartEntity;
 import vazkii.psi.api.capability.PsiCapabilities;
 import vazkii.psi.api.spell.ISpellImmune;
@@ -31,6 +35,9 @@ import vazkii.psi.api.spell.SpellRuntimeException;
  * The one rule every attack trick follows: who it may hit ({@link #canHarm}, also for picking targets), how hard
  * ({@link #scale}) and how ({@link #harm}). An attack trick never calls {@code hurt} itself; it deals damage through
  * {@link #harm} or {@link #harmByProjectile}, which apply the rule first.
+ * <p>
+ * Attacks strike creatures and End Crystals ({@link #isTargetable}); an area attack looks for both with
+ * {@link #targetsIn}. How a crystal is broken is in {@link EndCrystals}.
  */
 public final class AttackRules {
     private AttackRules() {
@@ -55,16 +62,48 @@ public final class AttackRules {
     // ---- who may be hit ----
 
     /**
+     * Whether attacks strike the kind of entity at all: a creature (or a part of a multipart creature) or an End
+     * Crystal. Which of them an attack may hit is {@link #canHarm}.
+     */
+    public static boolean isTargetable(@Nullable Entity entity) {
+        Entity whole = wholeEntity(entity);
+        return whole instanceof LivingEntity || whole instanceof EndCrystal;
+    }
+
+    /**
+     * The creatures and End Crystals in the box ({@link #isTargetable}): what an area attack looks through before
+     * {@link #canHarm}. The parts of multipart creatures are left out, as with creatures alone: the creature itself is
+     * in the box.
+     */
+    public static List<Entity> targetsIn(Level level, AABB area) {
+        return level.getEntitiesOfClass(Entity.class, area, AttackRules::isWholeTarget);
+    }
+
+    /** {@link #targetsIn} that also passes {@code filter}. */
+    public static List<Entity> targetsIn(Level level, AABB area, Predicate<? super Entity> filter) {
+        return level.getEntitiesOfClass(Entity.class, area, entity -> isWholeTarget(entity) && filter.test(entity));
+    }
+
+    private static boolean isWholeTarget(Entity entity) {
+        return entity instanceof LivingEntity || entity instanceof EndCrystal;
+    }
+
+    /**
      * Whether an attack of this caster may hit the entity, close to Ars Nouveau's rule: spectators, armor stands, the
      * caster, the caster's pets and the caster's allies (the same scoreboard team whatever its friendly fire, and the
      * team mates' pets) are never hit. Players are never hit with the Safe to Players option (PvP off); otherwise the
      * player decides like a vanilla hit ({@link Player#canHarmPlayer}: PvP and the player's team). An autonomous caster
      * has its machine owner's UUID and team, so it spares the owner, the owner's pets and the owner's team mates too.
      * A part of a multipart creature (the Ender Dragon's head, body and wings) is judged as the creature itself
-     * ({@link #wholeEntity}).
+     * ({@link #wholeEntity}). An End Crystal may be hit by an attack whose caster is there ({@link EndCrystals#canBreak});
+     * its explosion then spares the same side.
      */
     public static boolean canHarm(@Nullable LivingEntity caster, @Nullable Entity entity, Options options) {
-        if (!(wholeEntity(entity) instanceof LivingEntity living) || !living.isAlive() || living.isSpectator()) {
+        Entity whole = wholeEntity(entity);
+        if (whole instanceof EndCrystal crystal) {
+            return EndCrystals.canBreak(caster, crystal);
+        }
+        if (!(whole instanceof LivingEntity living) || !living.isAlive() || living.isSpectator()) {
             return false;
         }
         if (living instanceof ArmorStand) {
@@ -87,13 +126,13 @@ public final class AttackRules {
     }
 
     /**
-     * For an attack trick's projectile ({@code canHitEntity}): creatures, and the parts of multipart creatures
-     * ({@link #wholeEntity}), are hit by {@link #canHarm} as the caster who shot it, so the caster's side lets it pass
-     * instead of only the moment after the shot; other entities as vanilla. The client keeps vanilla's rule, as it does
-     * not know the Safe to Players option.
+     * For an attack trick's projectile ({@code canHitEntity}): creatures, the parts of multipart creatures
+     * ({@link #wholeEntity}) and End Crystals are hit by {@link #canHarm} as the caster who shot it, so the caster's side
+     * lets it pass instead of only the moment after the shot; other entities as vanilla. The client keeps vanilla's
+     * rule, as it does not know the Safe to Players option.
      */
     public static boolean canProjectileHarm(Projectile projectile, Entity target, Options options) {
-        if (projectile.level().isClientSide || !(wholeEntity(target) instanceof LivingEntity)) {
+        if (projectile.level().isClientSide || !isTargetable(target)) {
             return true;
         }
         return canHarm(projectile.getOwner() instanceof LivingEntity owner ? owner : null, target, options);
@@ -135,8 +174,9 @@ public final class AttackRules {
 
     /**
      * Targets that auto-aimed attacks (chain jumps, dancing blades) may pick by themselves: monsters, mobs that
-     * target or are angry at the caster, and anything that recently hurt the caster. Entities that opt out of
-     * spells are skipped ({@link #isSpellImmune}); bosses are fair game.
+     * target or are angry at the caster, anything that recently hurt the caster, and the End Crystals the world made
+     * ({@link EndCrystals#isHostile}). Entities that opt out of spells are skipped ({@link #isSpellImmune}); bosses are
+     * fair game.
      */
     public static boolean isHostileTarget(@Nullable LivingEntity caster, @Nullable Entity entity, Options options) {
         if (!canHarm(caster, entity, options) || isSpellImmune(entity)) {
@@ -144,6 +184,9 @@ public final class AttackRules {
         }
         if (entity instanceof Enemy) {
             return true;
+        }
+        if (wholeEntity(entity) instanceof EndCrystal crystal) {
+            return EndCrystals.isHostile(crystal);
         }
         if (caster == null) {
             return false;
@@ -160,7 +203,8 @@ public final class AttackRules {
     /**
      * What an auto-targeting trick in indiscriminate mode may pick: any creature it may harm ({@link #canHarm}, so
      * never the caster, allies, the caster's pets, armour stands, creative players, or players spared by Safe to
-     * Players) that is not immune to spells. Villagers and wandering traders are fair game.
+     * Players) that is not immune to spells, and any End Crystal it may break. Villagers and wandering traders are fair
+     * game.
      */
     public static boolean isIndiscriminateTarget(@Nullable LivingEntity caster, @Nullable Entity entity, Options options) {
         return canHarm(caster, entity, options) && !isSpellImmune(entity);
@@ -257,29 +301,40 @@ public final class AttackRules {
 
     /**
      * Deals an attack's damage, if {@link #canHarm} allows it. Give the source an attacker (usually the caster) so that
-     * the kill, the drops and the target's own PvP rule count it as the caster's attack.
+     * the kill, the drops and the target's own PvP rule count it as the caster's attack. An End Crystal breaks as an
+     * attack of the caster ({@link EndCrystals}).
      *
      * @return whether the target took the damage
      */
     public static boolean harm(@Nullable LivingEntity caster, Entity target, Options options, DamageSource source, float amount) {
-        return canHarm(caster, target, options) && target.hurt(source, amount);
+        if (!canHarm(caster, target, options)) {
+            return false;
+        }
+        if (wholeEntity(target) instanceof EndCrystal crystal && caster != null) {
+            return breakCrystal(caster, crystal, options, source, amount);
+        }
+        return target.hurt(source, amount);
     }
 
     /**
      * {@link #harm} that leaves no hurt cooldown on the target, for damage dealt on a short fixed interval (circles, zones,
      * beams). The hit lands whatever cooldown the target is in, and the target's cooldown and last damage are put back
-     * afterwards, so other attacks that follow are not reduced by it.
+     * afterwards, so other attacks that follow are not reduced by it. A target that is not a creature (an End Crystal)
+     * has no cooldown and takes the plain {@link #harm}.
      */
-    public static boolean harmWithoutCooldown(@Nullable LivingEntity caster, LivingEntity target, Options options,
+    public static boolean harmWithoutCooldown(@Nullable LivingEntity caster, Entity target, Options options,
                                               DamageSource source, float amount) {
-        LivingEntityAccessor accessor = (LivingEntityAccessor) target;
-        int cooldown = target.invulnerableTime;
-        float lastHurt = accessor.psitweaks$getLastHurt();
-        target.invulnerableTime = 0;
-        try {
+        if (!(target instanceof LivingEntity living)) {
             return harm(caster, target, options, source, amount);
+        }
+        LivingEntityAccessor accessor = (LivingEntityAccessor) living;
+        int cooldown = living.invulnerableTime;
+        float lastHurt = accessor.psitweaks$getLastHurt();
+        living.invulnerableTime = 0;
+        try {
+            return harm(caster, living, options, source, amount);
         } finally {
-            target.invulnerableTime = cooldown;
+            living.invulnerableTime = cooldown;
             accessor.psitweaks$setLastHurt(lastHurt);
         }
     }
@@ -287,10 +342,24 @@ public final class AttackRules {
     /**
      * {@link #harm} for an attack trick's projectile hitting the entity, by {@link #canProjectileHarm}. Pass the entity
      * the projectile hit, even when it is a part of a multipart creature: the part hands the damage to the creature by
-     * the creature's own rule (the Ender Dragon takes the full damage on its head and less on its other parts).
+     * the creature's own rule (the Ender Dragon takes the full damage on its head and less on its other parts). An End
+     * Crystal breaks as an attack of the one who shot it ({@link EndCrystals}).
      */
     public static boolean harmByProjectile(Projectile projectile, Entity target, Options options, DamageSource source,
                                            float amount) {
-        return canProjectileHarm(projectile, target, options) && target.hurt(source, amount);
+        if (!canProjectileHarm(projectile, target, options)) {
+            return false;
+        }
+        if (wholeEntity(target) instanceof EndCrystal crystal && projectile.getOwner() instanceof LivingEntity owner) {
+            return breakCrystal(owner, crystal, options, source, amount);
+        }
+        return target.hurt(source, amount);
+    }
+
+    /** Breaks the crystal as an attack of {@code caster}, which {@link #canHarm} allowed ({@link EndCrystals}). */
+    private static boolean breakCrystal(LivingEntity caster, EndCrystal crystal, Options options, DamageSource source,
+                                        float amount) {
+        DamageSource own = EndCrystals.asTheCasters(crystal, caster, source);
+        return EndCrystals.whileBreaking(crystal, caster, options, () -> crystal.hurt(own, amount));
     }
 }

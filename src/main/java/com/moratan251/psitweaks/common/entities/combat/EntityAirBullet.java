@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -124,9 +125,9 @@ public class EntityAirBullet extends CombatSpellEntity {
     }
 
     /**
-     * Strikes the creatures between {@code from} and {@code to} in the order the bullet reaches them: each one the
-     * pressure wave grazes, up to the first one the ball hits directly, where the bullet stops. Creatures beyond that
-     * point are left alone.
+     * Strikes the creatures (and End Crystals) between {@code from} and {@code to} in the order the bullet reaches them:
+     * each one the pressure wave grazes, up to the first one the ball hits directly, where the bullet stops. Those
+     * beyond that point are left alone.
      *
      * @return where the bullet hit a creature directly and stops, or null when it flies on
      */
@@ -138,33 +139,33 @@ public class EntityAirBullet extends CombatSpellEntity {
         double length = to.subtract(from).length();
         AABB area = new AABB(from, to).inflate(HIT_REACH + 1.0);
         List<Hit> hits = new ArrayList<>();
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (struck.contains(living.getUUID()) || !canAffect(caster, living)) {
+        for (Entity target : AttackRules.targetsIn(level, area)) {
+            if (struck.contains(target.getUUID()) || !canAffect(caster, target)) {
                 continue;
             }
-            Vec3 offset = CombatSpellHelper.center(living).subtract(from);
+            Vec3 offset = CombatSpellHelper.center(target).subtract(from);
             double along = offset.dot(direction);
             double across = Math.abs(offset.dot(side));
             double vertical = Math.abs(offset.y - direction.y * along);
-            double bodyHalfWidth = living.getBbWidth() * 0.5;
-            double bodyHalfHeight = living.getBbHeight() * 0.5;
+            double bodyHalfWidth = target.getBbWidth() * 0.5;
+            double bodyHalfHeight = target.getBbHeight() * 0.5;
             if (along < -bodyHalfWidth || along > length + bodyHalfWidth
                     || across > HIT_REACH + bodyHalfWidth || vertical > HIT_REACH + bodyHalfHeight) {
                 continue;
             }
             boolean direct = across <= DIRECT_REACH + bodyHalfWidth && vertical <= DIRECT_REACH + bodyHalfHeight;
             // Where along its line the bullet first reaches the creature's body.
-            hits.add(new Hit(living, Mth.clamp(along - bodyHalfWidth, 0.0, length), direct));
+            hits.add(new Hit(target, Mth.clamp(along - bodyHalfWidth, 0.0, length), direct));
         }
         hits.sort(Comparator.comparingDouble(Hit::reach));
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.AIR_BULLET, this, caster);
         for (Hit hit : hits) {
-            LivingEntity living = hit.living();
-            struck.add(living.getUUID());
+            Entity target = hit.target();
+            struck.add(target.getUUID());
             float damage = hit.direct() ? getDamage() : getDamage() * GRAZE_DAMAGE_FACTOR;
-            if (harm(caster, living, source, damage)) {
-                CombatSpellHelper.push(living, new Vec3(direction.x, 0.0, direction.z).scale(0.4).add(0.0, 0.1, 0.0));
-                Vec3 center = CombatSpellHelper.center(living);
+            if (harm(caster, target, source, damage)) {
+                CombatSpellHelper.push(target, new Vec3(direction.x, 0.0, direction.z).scale(0.4).add(0.0, 0.1, 0.0));
+                Vec3 center = CombatSpellHelper.center(target);
                 level.sendParticles(ParticleTypes.SMALL_GUST, center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
                 CombatEffects.sound(level, center, SoundEvents.PLAYER_ATTACK_STRONG, 0.7F, 1.4F);
             }
@@ -176,7 +177,7 @@ public class EntityAirBullet extends CombatSpellEntity {
     }
 
     /** A creature in the bullet's way this tick: how far along the line the bullet reaches it, and whether directly. */
-    private record Hit(LivingEntity living, double reach, boolean direct) {
+    private record Hit(Entity target, double reach, boolean direct) {
     }
 
     private void burst(ServerLevel level, Vec3 at) {

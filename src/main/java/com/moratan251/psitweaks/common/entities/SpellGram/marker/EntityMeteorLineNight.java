@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -263,11 +264,11 @@ public class EntityMeteorLineNight extends SpellGramMarker {
             return;
         }
         List<Vec3> landed = new ArrayList<>();
-        List<LivingEntity> targets = new ArrayList<>(targets(caster));
+        List<Entity> targets = new ArrayList<>(targets(caster));
         // 大勢いても全員に一度は降るよう、狙い直しは後に回す。
-        targets.sort(Comparator.comparing(living -> aimed.containsKey(living.getUUID())));
+        targets.sort(Comparator.comparing(target -> aimed.containsKey(target.getUUID())));
         int aimedNow = 0;
-        for (LivingEntity target : targets) {
+        for (Entity target : targets) {
             if (fired >= MeteorLineTuning.MAX_BEAMS || aimedNow >= MeteorLineTuning.AIMED_PER_VOLLEY) {
                 break;
             }
@@ -289,15 +290,15 @@ public class EntityMeteorLineNight extends SpellGramMarker {
         }
     }
 
-    /** 夜の中にいて、まだ狙っていない（狙った光条が消えても倒れていない）攻撃対象。 */
-    private List<LivingEntity> targets(LivingEntity caster) {
+    /** 夜の中にいて、まだ狙っていない（狙った光条が消えても倒れていない）攻撃対象（生物とエンドクリスタル）。 */
+    private List<Entity> targets(LivingEntity caster) {
         AABB box = new AABB(getCenter(), getCenter()).inflate(getRadius());
-        return level().getEntitiesOfClass(LivingEntity.class, box, living -> canDamageEntity(caster, living)
-                && contains(CombatSpellHelper.center(living)) && !recentlyAimed(living));
+        return AttackRules.targetsIn(level(), box, target -> canDamageEntity(caster, target)
+                && contains(CombatSpellHelper.center(target)) && !recentlyAimed(target));
     }
 
-    private boolean recentlyAimed(LivingEntity living) {
-        Integer last = aimed.get(living.getUUID());
+    private boolean recentlyAimed(Entity target) {
+        Integer last = aimed.get(target.getUUID());
         return last != null && age - last < MeteorLineTuning.BEAM_TICKS;
     }
 

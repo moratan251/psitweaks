@@ -102,11 +102,11 @@ public class EntityPsiBullet extends CombatSpellEntity {
             double reach = hitsBlock ? blockHit.getLocation().distanceTo(start) : SPEED;
             LivingEntity caster = getCaster();
 
-            // この tick に進む間で、いちばん手前に当たるもの（生物・魔法式オブジェクトの核・ブロック）で止まる。
-            LivingEntity creature = null;
+            // この tick に進む間で、いちばん手前に当たるもの（生物・エンドクリスタル・魔法式オブジェクトの核・ブロック）で止まる。
+            Entity creature = null;
             SpellGramObject object = null;
             double nearest = reach;
-            for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(REACH + 2.0))) {
+            for (Entity living : AttackRules.targetsIn(level, new AABB(start, end).inflate(REACH + 2.0))) {
                 // A Trick: Parade image is not a body: the bullet goes on to the core inside it.
                 if (!canAffect(caster, living) || living instanceof EntityParadeDecoy) {
                     continue;
@@ -160,7 +160,7 @@ public class EntityPsiBullet extends CombatSpellEntity {
      * 弾の線（{@code from} から {@code direction} へ）が生物の体に届く距離。体の中心から線までの横と縦の隔たりが、
      * {@link #REACH} ＋ 体の幅・高さの半分を超えれば届かない（-1）。
      */
-    private static double reachOf(LivingEntity living, Vec3 from, Vec3 direction) {
+    private static double reachOf(Entity living, Vec3 from, Vec3 direction) {
         Vec3 offset = CombatSpellHelper.center(living).subtract(from);
         double along = offset.dot(direction);
         double halfWidth = living.getBbWidth() * 0.5;

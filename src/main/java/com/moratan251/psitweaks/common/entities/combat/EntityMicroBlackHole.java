@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
@@ -386,13 +387,13 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         double collapseRadius = getCollapseRadius();
         Vec3 center = position();
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.MICRO_BLACK_HOLE, this, caster);
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(collapseRadius + 1.0))) {
-            if (!canDamageEntity(caster, living)) {
+        for (Entity target : AttackRules.targetsIn(level, getBoundingBox().inflate(collapseRadius + 1.0))) {
+            if (!canDamageEntity(caster, target)) {
                 continue;
             }
-            double distance = Math.max(0.0, CombatSpellHelper.center(living).distanceTo(center) - living.getBbWidth() * 0.5);
+            double distance = Math.max(0.0, CombatSpellHelper.center(target).distanceTo(center) - target.getBbWidth() * 0.5);
             if (distance <= collapseRadius) {
-                AttackRules.harm(caster, living, attackOptions(), source,
+                AttackRules.harm(caster, target, attackOptions(), source,
                         CombatSpellHelper.falloff(getDamage(), distance, collapseRadius, EDGE_DAMAGE_FACTOR));
             }
         }

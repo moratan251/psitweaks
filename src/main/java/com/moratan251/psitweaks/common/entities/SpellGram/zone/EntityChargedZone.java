@@ -619,7 +619,7 @@ public class EntityChargedZone extends SpellGramZone {
     }
 
     /**
-     * 雷雲: ランダムな間隔で、雷雲の下（同じ術者の乱流と重なったところ）にいる生物を最大 {@link #MAX_STRIKE_TARGETS} 体選んで
+     * 雷雲: ランダムな間隔で、雷雲の下（同じ術者の乱流と重なったところ）にいる生物（とエンドクリスタル）を最大 {@link #MAX_STRIKE_TARGETS} 体選んで
      * 雷撃で打つ。打つ数が少ないほど 1 体あたりのダメージが高く、濡れた相手には 1.25 倍。打てる相手がいなければ、雷雲の下のどこかへ落ちる（演出だけ）。
      */
     private void tickThundercloud(ServerLevel level) {
@@ -634,7 +634,7 @@ public class EntityChargedZone extends SpellGramZone {
         nextStrike = now + STRIKE_MIN_TICKS + random.nextInt(STRIKE_RANDOM_TICKS + 1);
         LivingEntity caster = getCaster();
         AABB bounds = getArea().bounds();
-        List<LivingEntity> candidates = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, bounds, target -> target.isAlive()
+        List<Entity> candidates = new ArrayList<>(AttackRules.targetsIn(level, bounds, target -> target.isAlive()
                 && AttackRules.canHarm(caster, target, AttackRules.Options.DEFAULT)
                 && stormAt(BlockPos.containing(target.getBoundingBox().getCenter())) != null
                 && isStrongestAt(BlockPos.containing(target.getBoundingBox().getCenter()))));
@@ -649,7 +649,7 @@ public class EntityChargedZone extends SpellGramZone {
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.THUNDERCLOUD, this, caster);
         for (int i = 0; i < targets; i++) {
             Collections.swap(candidates, i, i + random.nextInt(candidates.size() - i));
-            LivingEntity target = candidates.get(i);
+            Entity target = candidates.get(i);
             Vec3 end = target.getBoundingBox().getCenter();
             showStrike(level, bounds, end);
             float attack = comboAttackPowerAt(BlockPos.containing(end), getPower(),

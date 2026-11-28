@@ -15,6 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -84,11 +85,11 @@ public class PieceTrickGramDemolition extends PieceTrick {
         AttackRules.Options options = AttackRules.Options.from(context);
         float damage = AttackRules.scale(DAMAGE, PsitweaksConfig.COMMON.gramDemolitionDamageMultiplier.get(), caster);
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.GRAM_DEMOLITION, caster, caster);
-        for (LivingEntity living : creaturesInCone(level, caster, eye, look)) {
-            if (!AttackRules.harm(caster, living, options, source, damage)) {
+        for (Entity target : targetsInCone(level, caster, eye, look)) {
+            if (!AttackRules.harm(caster, target, options, source, damage)) {
                 continue;
             }
-            Vec3 away = CombatSpellHelper.center(living).subtract(eye);
+            Vec3 away = CombatSpellHelper.center(target).subtract(eye);
             Vec3 horizontal = new Vec3(away.x, 0.0, away.z);
             if (horizontal.lengthSqr() < 1.0E-6) {
                 horizontal = new Vec3(look.x, 0.0, look.z);
@@ -97,7 +98,7 @@ public class PieceTrickGramDemolition extends PieceTrick {
                 continue;
             }
             // ノックバック耐性で弱め、プレイヤーにも速度を送る（CombatSpellHelper.push）。
-            CombatSpellHelper.push(living, horizontal.normalize().scale(KNOCKBACK).add(0.0, KNOCKBACK_LIFT, 0.0));
+            CombatSpellHelper.push(target, horizontal.normalize().scale(KNOCKBACK).add(0.0, KNOCKBACK_LIFT, 0.0));
         }
 
         CombatEffects.coneWave(level, eye, look, (float) RANGE, CombatSpellHelper.spellColor(caster), 1.0F);
@@ -113,6 +114,12 @@ public class PieceTrickGramDemolition extends PieceTrick {
     public static List<LivingEntity> creaturesInCone(ServerLevel level, @Nullable LivingEntity caster, Vec3 eye, Vec3 look) {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye).inflate(RANGE + 2.0),
                 living -> living != caster && inCone(eye, look, CombatSpellHelper.center(living), living.getBbWidth() * 0.5));
+    }
+
+    /** {@link #creaturesInCone} と同じ円錐の中にある、術者以外の生物とエンドクリスタル（攻撃の当たる相手の候補）。 */
+    private static List<Entity> targetsInCone(ServerLevel level, @Nullable LivingEntity caster, Vec3 eye, Vec3 look) {
+        return AttackRules.targetsIn(level, new AABB(eye, eye).inflate(RANGE + 2.0),
+                target -> target != caster && inCone(eye, look, CombatSpellHelper.center(target), target.getBbWidth() * 0.5));
     }
 
     /**

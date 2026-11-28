@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.BlockHitResult;
@@ -50,8 +51,7 @@ public class AquaCutterProjectileHandler {
         }
 
         HitResult hitResult = event.getRayTraceResult();
-        if (hitResult instanceof EntityHitResult entityHitResult
-                && AttackRules.wholeEntity(entityHitResult.getEntity()) instanceof LivingEntity) {
+        if (hitResult instanceof EntityHitResult entityHitResult && AttackRules.isTargetable(entityHitResult.getEntity())) {
             Entity hit = entityHitResult.getEntity();
             if (hit instanceof Player && data.getBoolean(SpellSafetyUtils.NBT_SAFE_TO_PLAYERS)) {
                 projectile.discard();
@@ -86,6 +86,12 @@ public class AquaCutterProjectileHandler {
      * the bonuses and the wet state follow the creature.
      */
     public static void strike(Projectile projectile, Entity hit, float damage, AttackRules.Options options) {
+        if (hit instanceof EndCrystal) {
+            // An End Crystal breaks as an attack of the one who threw the blade.
+            AttackRules.harmByProjectile(projectile, hit, options, projectile.damageSources().thrown(projectile,
+                    projectile.getOwner()), damage);
+            return;
+        }
         if (!(AttackRules.wholeEntity(hit) instanceof LivingEntity target)
                 || !AttackRules.canProjectileHarm(projectile, hit, options)) {
             return;

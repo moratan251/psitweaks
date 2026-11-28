@@ -11,7 +11,7 @@ import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -110,15 +110,15 @@ public class PieceTrickActiveAirMine extends PieceTrick {
         );
 
         AttackRules.Options options = AttackRules.Options.from(context);
-        List<LivingEntity> targets = level.getEntitiesOfClass(
-                LivingEntity.class,
+        List<Entity> targets = AttackRules.targetsIn(
+                level,
                 searchArea,
                 // 攻撃術式で共通の命中判定（術者側・防具立て・プレイヤーに安全・受ける側の PvP）。
                 target -> AttackRules.canHarm(context.caster, target, options)
                         && target.getBoundingBox().distanceToSqr(center) <= radiusSq
         );
 
-        for (LivingEntity target : targets) {
+        for (Entity target : targets) {
             double distance = target.getBoundingBox().getCenter().distanceTo(center);
             if (distance > radius) {
                 continue;

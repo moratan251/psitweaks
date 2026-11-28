@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -82,7 +83,7 @@ public class EntityDryIceProjectile extends ThrowableItemProjectile {
 
     /**
      * A part of a multipart creature (the Ender Dragon's head, body and wings) takes the hit itself, so the creature
-     * applies its rule for that part, while the carbon poisoning goes on the creature.
+     * applies its rule for that part, while the carbon poisoning goes on the creature. An End Crystal breaks.
      */
     @Override
     protected void onHitEntity(EntityHitResult result) {
@@ -91,9 +92,10 @@ public class EntityDryIceProjectile extends ThrowableItemProjectile {
         }
 
         Entity target = result.getEntity();
-        if (!(safeToPlayers && target instanceof Player) && AttackRules.wholeEntity(target) instanceof LivingEntity livingTarget) {
+        Entity whole = AttackRules.wholeEntity(target);
+        if (whole instanceof EndCrystal || !(safeToPlayers && target instanceof Player) && whole instanceof LivingEntity) {
             AttackRules.harmByProjectile(this, target, AttackRules.Options.of(safeToPlayers), createDryMeteorDamageSource(), damage);
-            if (livingTarget.isAlive()) {
+            if (whole instanceof LivingEntity livingTarget && livingTarget.isAlive()) {
                 livingTarget.addEffect(
                         new MobEffectInstance(PsitweaksEffects.CARBON_POISONING, CARBON_POISONING_DURATION_TICKS),
                         getOwner()

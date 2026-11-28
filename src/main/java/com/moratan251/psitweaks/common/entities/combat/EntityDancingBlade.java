@@ -278,7 +278,7 @@ public class EntityDancingBlade extends CombatSpellEntity {
         if (tickCount < launchDelay || restTicks > 0 || strikesLeft <= 0 || volleyDelay >= 0) {
             return;
         }
-        LivingEntity target = findTarget(level, caster);
+        Entity target = findTarget(level, caster);
         if (target != null) {
             targetUuid = target.getUUID();
             setState(STRIKE);
@@ -287,8 +287,8 @@ public class EntityDancingBlade extends CombatSpellEntity {
     }
 
     private void tickStrike(ServerLevel level, LivingEntity caster) {
-        Entity entity = targetUuid != null ? level.getEntity(targetUuid) : null;
-        if (!(entity instanceof LivingEntity target) || !target.isAlive() || stateTicks > STRIKE_TIMEOUT
+        Entity target = targetUuid != null ? level.getEntity(targetUuid) : null;
+        if (!AttackRules.isTargetable(target) || !target.isAlive() || stateTicks > STRIKE_TIMEOUT
                 || target.distanceToSqr(caster) > (SEEK_RANGE + 8.0) * (SEEK_RANGE + 8.0)
                 || (guarding && !withinGuard(caster, target, 1.0))) {
             setState(RETURN);
@@ -307,14 +307,14 @@ public class EntityDancingBlade extends CombatSpellEntity {
         setPos(next.x, next.y, next.z);
     }
 
-    private void strike(ServerLevel level, LivingEntity caster, LivingEntity target, Vec3 direction) {
+    private void strike(ServerLevel level, LivingEntity caster, Entity target, Vec3 direction) {
         cut(level, caster, target, direction);
         strikesLeft--;
         setState(RETURN);
     }
 
     /** One cut of the blade's sword, as {@link #strike} and a volley land them. */
-    private void cut(ServerLevel level, LivingEntity caster, LivingEntity target, Vec3 direction) {
+    private void cut(ServerLevel level, LivingEntity caster, Entity target, Vec3 direction) {
         // A swing as the caster with the sword in hand: the caster is the direct attacker (Fire Aspect and the like only
         // act on direct hits) and the sword is the weapon; a copy takes whatever wear the hit causes.
         ItemStack sword = SwordStrikes.swingCopy(getSword());
@@ -323,9 +323,9 @@ public class EntityDancingBlade extends CombatSpellEntity {
         float damage = AttackRules.scale(SwordStrikes.meleeDamage(level, sword, target, source),
                 PsitweaksConfig.COMMON.dancingBladesDamageMultiplier.get(), caster);
         // Every cut lands even when several blades cut the same creature in a row, and leaves no hurt cooldown behind.
-        if (AttackRules.harmWithoutCooldown(caster, target, options(), source, damage)) {
-            CombatSpellHelper.push(target, new Vec3(direction.x, 0.0, direction.z).scale(0.3).add(0.0, 0.08, 0.0));
-            SwordStrikes.afterHit(level, caster, sword, target, source, direction);
+        if (AttackRules.harmWithoutCooldown(caster, target, options(), source, damage) && target instanceof LivingEntity living) {
+            CombatSpellHelper.push(living, new Vec3(direction.x, 0.0, direction.z).scale(0.3).add(0.0, 0.08, 0.0));
+            SwordStrikes.afterHit(level, caster, sword, living, source, direction);
         }
         Vec3 center = CombatSpellHelper.center(target);
         level.sendParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -356,9 +356,9 @@ public class EntityDancingBlade extends CombatSpellEntity {
      * creatures right by the caster count, and the line of sight does not.
      */
     @Nullable
-    private LivingEntity findTarget(ServerLevel level, LivingEntity caster) {
+    private Entity findTarget(ServerLevel level, LivingEntity caster) {
         if (takesGestures(caster) && !guarding) {
-            LivingEntity looked = lookedAt(level, caster, SEEK_RANGE);
+            Entity looked = lookedAt(level, caster, SEEK_RANGE);
             if (looked != null && CombatSpellHelper.canSee(level, position(), CombatSpellHelper.center(looked), this)) {
                 return looked;
             }
@@ -369,10 +369,10 @@ public class EntityDancingBlade extends CombatSpellEntity {
                 blade -> blade != this && blade.getOwnerId() == getOwnerId() && blade.targetUuid != null && blade.getState() == STRIKE)) {
             claims.merge(sibling.targetUuid, 1, Integer::sum);
         }
-        LivingEntity best = null;
+        Entity best = null;
         double bestScore = Double.MAX_VALUE;
         Vec3 from = position();
-        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, area)) {
+        for (Entity candidate : AttackRules.targetsIn(level, area)) {
             if (!AttackRules.isAutoTarget(caster, candidate, options(), indiscriminate)) {
                 continue;
             }
@@ -392,7 +392,7 @@ public class EntityDancingBlade extends CombatSpellEntity {
     }
 
     /** Whether a creature is close enough to the caster for guarding blades to cut it (with {@code slack} to spare). */
-    private static boolean withinGuard(LivingEntity caster, LivingEntity target, double slack) {
+    private static boolean withinGuard(LivingEntity caster, Entity target, double slack) {
         double reach = GUARD_REACH + target.getBbWidth() * 0.5 + slack;
         return CombatSpellHelper.center(target).distanceToSqr(CombatSpellHelper.center(caster)) <= reach * reach;
     }
@@ -402,12 +402,12 @@ public class EntityDancingBlade extends CombatSpellEntity {
      * blades may go for, nearest first.
      */
     @Nullable
-    private LivingEntity lookedAt(ServerLevel level, LivingEntity caster, double range) {
+    private Entity lookedAt(ServerLevel level, LivingEntity caster, double range) {
         Vec3 eye = caster.getEyePosition();
         Vec3 end = sightEnd(level, caster, range);
-        LivingEntity best = null;
+        Entity best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(LOOK_MARGIN + 1.0),
+        for (Entity candidate : AttackRules.targetsIn(level, new AABB(eye, end).inflate(LOOK_MARGIN + 1.0),
                 entity -> AttackRules.isAutoTarget(caster, entity, options(), indiscriminate))) {
             AABB box = candidate.getBoundingBox().inflate(LOOK_MARGIN);
             Vec3 hit = box.contains(eye) ? eye : box.clip(eye, end).orElse(null);
@@ -461,7 +461,7 @@ public class EntityDancingBlade extends CombatSpellEntity {
             to = block.getLocation();
         }
         Vec3 end = to;
-        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(VOLLEY_MARGIN + 1.0),
+        for (Entity candidate : AttackRules.targetsIn(level, new AABB(from, end).inflate(VOLLEY_MARGIN + 1.0),
                 entity -> !volleyHits.contains(entity.getUUID()) && AttackRules.isAutoTarget(caster, entity, options(), indiscriminate))) {
             AABB box = candidate.getBoundingBox().inflate(VOLLEY_MARGIN);
             if (box.contains(from) || box.clip(from, end).isPresent()) {

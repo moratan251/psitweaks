@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -45,7 +46,7 @@ public class EntityChainLightning extends CombatSpellEntity {
      * Schedules a hit at stage {@code stage} of the bolt (the first target is stage 0), {@code stage × STAGGER} ticks
      * from now.
      */
-    public void schedule(LivingEntity target, int stage, float damage) {
+    public void schedule(Entity target, int stage, float damage) {
         hits.add(new Hit(target, stage, damage));
     }
 
@@ -53,7 +54,7 @@ public class EntityChainLightning extends CombatSpellEntity {
      * Strikes one target of the bolt: extra damage in water or rain, and for a branch a crackle that rises in pitch
      * with the stage.
      */
-    public static void strike(ServerLevel level, @Nullable LivingEntity caster, AttackRules.Options options, LivingEntity target,
+    public static void strike(ServerLevel level, @Nullable LivingEntity caster, AttackRules.Options options, Entity target,
                               DamageSource source, float damage, int stage) {
         AttackRules.harm(caster, target, options, source, target.isInWaterOrRain() ? damage * WET_DAMAGE_FACTOR : damage);
         if (stage > 0) {
@@ -80,7 +81,7 @@ public class EntityChainLightning extends CombatSpellEntity {
                 caster = getCaster();
                 casterLooked = true;
             }
-            LivingEntity target = hit.target;
+            Entity target = hit.target;
             if (target.isRemoved() || target.level() != level || !canAffect(caster, target)) {
                 continue;
             }
@@ -101,12 +102,12 @@ public class EntityChainLightning extends CombatSpellEntity {
     }
 
     private static final class Hit {
-        final LivingEntity target;
+        final Entity target;
         final int stage;
         final float damage;
         boolean done;
 
-        Hit(LivingEntity target, int stage, float damage) {
+        Hit(Entity target, int stage, float damage) {
             this.target = target;
             this.stage = stage;
             this.damage = damage;

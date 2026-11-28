@@ -129,7 +129,7 @@ public class PieceTrickChainLightning extends PieceTrick {
         Vec3 start = arcStart(caster, origin);
         int color = CombatSpellHelper.spellColor(caster);
 
-        LivingEntity first = firstTarget(level, context, caster, focus, origin, aim, options, anyCreature);
+        Entity first = firstTarget(level, context, caster, focus, origin, aim, options, anyCreature);
         if (first == null) {
             Vec3 end = dischargeEnd(level, focus, origin, aim);
             CombatEffects.lightningArcs(level, List.of(start, end), List.of(-1, 0), color, level.getRandom().nextLong());
@@ -156,9 +156,9 @@ public class PieceTrickChainLightning extends PieceTrick {
 
         EntityChainLightning branches = new EntityChainLightning(level, points.get(1));
         branches.configure(caster, options, damage, color);
-        List<LivingEntity> firstBranches = nextTargets(level, context, caster, first, FIRST_BRANCHES, struck, options,
+        List<Entity> firstBranches = nextTargets(level, context, caster, first, FIRST_BRANCHES, struck, options,
                 anyCreature);
-        for (LivingEntity target : firstBranches) {
+        for (Entity target : firstBranches) {
             points.add(CombatSpellHelper.center(target));
             parents.add(1);
             branches.schedule(target, 1, branchDamage(damage, 1));
@@ -166,7 +166,7 @@ public class PieceTrickChainLightning extends PieceTrick {
         for (int i = 0; i < firstBranches.size(); i++) {
             // The first branches' targets are points 2, 3 and 4.
             int parent = 2 + i;
-            for (LivingEntity target : nextTargets(level, context, caster, firstBranches.get(i), SECOND_BRANCHES, struck,
+            for (Entity target : nextTargets(level, context, caster, firstBranches.get(i), SECOND_BRANCHES, struck,
                     options, anyCreature)) {
                 points.add(CombatSpellHelper.center(target));
                 parents.add(parent);
@@ -220,12 +220,12 @@ public class PieceTrickChainLightning extends PieceTrick {
      * there is none.
      */
     @Nullable
-    private static LivingEntity firstTarget(ServerLevel level, SpellContext context, LivingEntity caster, Entity focus,
-                                            Vec3 origin, Vec3 aim, AttackRules.Options options, boolean anyCreature) {
+    private static Entity firstTarget(ServerLevel level, SpellContext context, LivingEntity caster, Entity focus,
+                                      Vec3 origin, Vec3 aim, AttackRules.Options options, boolean anyCreature) {
         Vec3 reach = origin.add(aim.scale(RANGE));
-        LivingEntity best = null;
+        Entity best = null;
         double bestDistance = RANGE * RANGE;
-        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, new AABB(origin, origin).inflate(RANGE))) {
+        for (Entity candidate : AttackRules.targetsIn(level, new AABB(origin, origin).inflate(RANGE))) {
             if (candidate == focus || !context.isInRadius(candidate)
                     || !AttackRules.isAutoTarget(caster, candidate, options, anyCreature)
                     || Parades.decoyFacing(candidate, caster) != null) {
@@ -253,12 +253,12 @@ public class PieceTrickChainLightning extends PieceTrick {
      * creature when {@code anyCreature}) within {@link #BRANCH_RANGE} blocks of it, in the spell radius, in sight and
      * not struck yet. The ones picked are added to {@code struck}.
      */
-    private static List<LivingEntity> nextTargets(ServerLevel level, SpellContext context, LivingEntity caster,
-                                                  LivingEntity from, int count, Set<UUID> struck,
-                                                  AttackRules.Options options, boolean anyCreature) {
+    private static List<Entity> nextTargets(ServerLevel level, SpellContext context, LivingEntity caster,
+                                            Entity from, int count, Set<UUID> struck,
+                                            AttackRules.Options options, boolean anyCreature) {
         Vec3 origin = CombatSpellHelper.center(from);
-        List<LivingEntity> found = new ArrayList<>();
-        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, new AABB(origin, origin).inflate(BRANCH_RANGE))) {
+        List<Entity> found = new ArrayList<>();
+        for (Entity candidate : AttackRules.targetsIn(level, new AABB(origin, origin).inflate(BRANCH_RANGE))) {
             if (struck.contains(candidate.getUUID()) || !AttackRules.isAutoTarget(caster, candidate, options, anyCreature)
                     || !context.isInRadius(candidate)) {
                 continue;
@@ -270,8 +270,8 @@ public class PieceTrickChainLightning extends PieceTrick {
             }
         }
         found.sort(Comparator.comparingDouble(candidate -> CombatSpellHelper.center(candidate).distanceToSqr(origin)));
-        List<LivingEntity> picked = new ArrayList<>(found.subList(0, Math.min(count, found.size())));
-        for (LivingEntity target : picked) {
+        List<Entity> picked = new ArrayList<>(found.subList(0, Math.min(count, found.size())));
+        for (Entity target : picked) {
             struck.add(target.getUUID());
         }
         return picked;

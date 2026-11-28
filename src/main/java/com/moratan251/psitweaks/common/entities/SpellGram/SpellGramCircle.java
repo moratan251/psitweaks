@@ -311,7 +311,7 @@ public abstract class SpellGramCircle extends SpellGramObject {
     }
 
     /** {@code target} が、この円の当たる範囲（半径の円、上下 {@link #VERTICAL_RANGE}）の中にいるか。 */
-    public boolean covers(LivingEntity target) {
+    public boolean covers(Entity target) {
         float radius = getDamageRadius();
         if (radius <= 0.0F || !target.getBoundingBox().intersects(damageArea(radius))) {
             return false;
@@ -328,7 +328,7 @@ public abstract class SpellGramCircle extends SpellGramObject {
     }
 
     /** {@code target} を覆っている、同じ術者の同じ種類の円のうち、この円より強い（止められていない）ものがあるか。 */
-    private boolean outrankedFor(List<SpellGramObject> sameCaster, LivingEntity target) {
+    private boolean outrankedFor(List<SpellGramObject> sameCaster, Entity target) {
         for (SpellGramObject object : sameCaster) {
             if (object != this && object.getClass() == getClass() && !object.isEnded()
                     && object instanceof SpellGramCircle other && other.outranks(this)
@@ -360,7 +360,7 @@ public abstract class SpellGramCircle extends SpellGramObject {
         }
 
         List<SpellGramObject> sameCaster = SpellGramIndex.ofCaster(level(), getCasterUuid());
-        List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class, damageArea(horizontalRadius),
+        List<Entity> targets = AttackRules.targetsIn(level(), damageArea(horizontalRadius),
                 target -> canDamageEntity(caster, target) && covers(target) && !outrankedFor(sameCaster, target));
 
         if (targets.isEmpty()) {
@@ -369,15 +369,20 @@ public abstract class SpellGramCircle extends SpellGramObject {
 
         DamageSource source = createAreaDamageSource(caster);
         float damage = getAoEDamage();
-        for (LivingEntity target : targets) {
+        for (Entity target : targets) {
+            if (!(target instanceof LivingEntity living)) {
+                // エンドクリスタル: 術者の攻撃として壊す（AttackRules.harm）。
+                AttackRules.harm(caster, target, attackOptions(), source, damage);
+                continue;
+            }
             if (caster instanceof Player player) {
-                target.setLastHurtByPlayer(player);
+                living.setLastHurtByPlayer(player);
             } else if (caster != null) {
-                target.setLastHurtByMob(caster);
+                living.setLastHurtByMob(caster);
             }
 
-            if (AttackRules.harmWithoutCooldown(caster, target, attackOptions(), source, damage)) {
-                onAreaDamageApplied(target, damage, source);
+            if (AttackRules.harmWithoutCooldown(caster, living, attackOptions(), source, damage)) {
+                onAreaDamageApplied(living, damage, source);
             }
         }
     }

@@ -33,7 +33,7 @@ import vazkii.psi.api.spell.piece.PieceTrick;
  * Vaporises the liquid inside the target so it bursts from within: armour-piercing damage, more against a wet creature
  * ({@link LivingEntity#isInWaterOrRain}). A creature killed by it bursts and hits hostile creatures nearby. Bosses and
  * riders are fair targets ({@link AttackRules#verifyTarget}); given a part of a multipart creature such as the Ender
- * Dragon's head, it bursts that part.
+ * Dragon's head, it bursts that part. An End Crystal bursts too, and blows up as it does.
  */
 public class PieceTrickBurst extends PieceTrick {
     private static final double MIN_POWER = 0.5;
@@ -84,7 +84,7 @@ public class PieceTrickBurst extends PieceTrick {
             return null;
         }
         AttackRules.verifyTarget(context, creature);
-        if (!(creature instanceof LivingEntity living)) {
+        if (!AttackRules.isTargetable(creature)) {
             throw new SpellRuntimeException(SpellRuntimeException.NULL_TARGET);
         }
         if (!context.isInRadius(targetVal)) {
@@ -95,7 +95,7 @@ public class PieceTrickBurst extends PieceTrick {
         }
         LivingEntity caster = context.caster;
         AttackRules.Options options = AttackRules.Options.from(context);
-        if (!AttackRules.canHarm(caster, living, options)) {
+        if (!AttackRules.canHarm(caster, creature, options)) {
             return null;
         }
 
@@ -107,13 +107,13 @@ public class PieceTrickBurst extends PieceTrick {
         float size = Math.max(targetVal.getBbWidth(), targetVal.getBbHeight());
         int color = CombatSpellHelper.spellColor(caster);
 
-        boolean wasAlive = living.isAlive();
+        boolean wasAlive = creature.isAlive();
         // A part takes the hit itself, so the Ender Dragon's head takes it in full as from any other attack.
-        AttackRules.harm(caster, targetVal, options, source, damage * damageFactor(living));
+        AttackRules.harm(caster, targetVal, options, source, damage * damageFactor(creature));
         burstEffects(level, center, size, color, false);
 
-        if (wasAlive && !living.isAlive()) {
-            splash(level, caster, living, center, damage * SPLASH_FACTOR, options, source);
+        if (wasAlive && !creature.isAlive()) {
+            splash(level, caster, creature, center, damage * SPLASH_FACTOR, options, source);
             burstEffects(level, center, size, color, true);
         }
         return null;
@@ -123,14 +123,14 @@ public class PieceTrickBurst extends PieceTrick {
         return ColorParticleOption.create(PsitweaksParticles.TINTED_CLOUD.get(), color[0], color[1], color[2]);
     }
 
-    private static float damageFactor(LivingEntity living) {
-        return living.isInWaterOrRain() ? WET_FACTOR : 1.0F;
+    private static float damageFactor(Entity target) {
+        return target.isInWaterOrRain() ? WET_FACTOR : 1.0F;
     }
 
-    private static void splash(ServerLevel level, LivingEntity caster, LivingEntity origin, Vec3 center, float damage,
+    private static void splash(ServerLevel level, LivingEntity caster, Entity origin, Vec3 center, float damage,
                                AttackRules.Options options, DamageSource source) {
         AABB area = new AABB(center, center).inflate(SPLASH_RADIUS);
-        for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class, area)) {
+        for (Entity nearby : AttackRules.targetsIn(level, area)) {
             if (nearby == origin || !AttackRules.isHostileTarget(caster, nearby, options)) {
                 continue;
             }

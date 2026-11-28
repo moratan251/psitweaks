@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -101,7 +100,7 @@ public class PieceTrickMolecularDivider extends PieceTrick {
         double maxZ = Math.max(Math.max(v1.z, v2.z), v3.z) + 0.5;
 
         AABB boundingBox = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-        List<Entity> entities = world.getEntities(context.caster, boundingBox, entity -> entity instanceof LivingEntity);
+        List<Entity> entities = AttackRules.targetsIn(world, boundingBox, entity -> entity != context.caster);
 
         // 個別倍率 x 全体倍率 x 事象干渉力
         double damageMul = AttackRules.multiplier(PsitweaksConfig.COMMON.molecularDividerDamageMultiplier.get(), context.caster);

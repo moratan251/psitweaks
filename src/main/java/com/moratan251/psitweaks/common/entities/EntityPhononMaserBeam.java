@@ -19,6 +19,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -233,7 +234,10 @@ public class EntityPhononMaserBeam extends Entity {
         DamageSource damageSource = createLaserDamageSource(caster);
 
         for (Entity entity : entities) {
-            if (entity instanceof LivingEntity living) {
+            if (entity instanceof EndCrystal) {
+                // エンドクリスタルは術者の攻撃として壊す（共通の判定は通っている）。
+                AttackRules.harm(caster, entity, attackCaster.options(), damageSource, damagePerTick);
+            } else if (entity instanceof LivingEntity living) {
                 Vec3 oldDeltaMovement = living.getDeltaMovement();
 
                 AttackRules.harmWithoutCooldown(caster, living, attackCaster.options(), damageSource, damagePerTick);

@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Creeper;
@@ -70,7 +71,8 @@ public class PieceTrickGuillotine extends PieceTrick {
         Entity targetVal = getParamValue(context, target);
         AttackRules.verifyTarget(context, targetVal);
 
-        if (!(targetVal instanceof LivingEntity livingEntity)) {
+        // 生物とエンドクリスタル。エンダードラゴンの部位など、生物の一部には今までどおり当てない。
+        if (!(targetVal instanceof LivingEntity) && !(targetVal instanceof EndCrystal)) {
             throw new SpellRuntimeException("psi.spellerror.nulltarget");
         }
         if (!context.isInRadius(targetVal)) {
@@ -82,16 +84,17 @@ public class PieceTrickGuillotine extends PieceTrick {
 
         // 攻撃術式で共通の命中判定（術者側・防具立て・プレイヤーに安全・受ける側の PvP）。
         AttackRules.Options options = AttackRules.Options.from(context);
-        if (!AttackRules.canHarm(context.caster, livingEntity, options)) {
+        if (!AttackRules.canHarm(context.caster, targetVal, options)) {
             return null;
         }
 
         float damage = AttackRules.scale(BASE_DAMAGE, PsitweaksConfig.COMMON.guillotineDamageMultiplier.get(), context.caster);
-        playSlashEffect(livingEntity);
-        boolean wasAlive = livingEntity.isAlive();
-        boolean damaged = AttackRules.harm(context.caster, livingEntity, options,
+        playSlashEffect(targetVal);
+        boolean wasAlive = targetVal.isAlive();
+        boolean damaged = AttackRules.harm(context.caster, targetVal, options,
                 context.caster.damageSources().indirectMagic(context.caster, context.caster), damage);
-        if (damaged && wasAlive && !livingEntity.isAlive()) {
+        // 首が落ちるのは生物だけ（エンドクリスタルは壊れて爆発するだけ）。
+        if (damaged && wasAlive && !targetVal.isAlive() && targetVal instanceof LivingEntity livingEntity) {
             ItemStack headStack = resolveHeadDrop(livingEntity);
             if (!headStack.isEmpty()) {
                 livingEntity.spawnAtLocation(headStack);
@@ -123,7 +126,7 @@ public class PieceTrickGuillotine extends PieceTrick {
         return playerHead;
     }
 
-    private void playSlashEffect(LivingEntity target) {
+    private void playSlashEffect(Entity target) {
         if (target.level() instanceof ServerLevel serverLevel) {
             double x = target.getX();
             double y = target.getY() + target.getBbHeight() * 0.6;

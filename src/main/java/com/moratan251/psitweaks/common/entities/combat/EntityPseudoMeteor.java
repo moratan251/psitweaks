@@ -164,21 +164,21 @@ public class EntityPseudoMeteor extends CombatSpellEntity {
         LivingEntity caster = getCaster();
         DamageSource source = AttackRules.source(level, PsitweaksDamageTypes.PSEUDO_METEOR, this, caster);
         AABB area = new AABB(at, at).inflate(IMPACT_RADIUS + 1.0);
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (!canAffect(caster, living)) {
+        for (Entity target : AttackRules.targetsIn(level, area)) {
+            if (!canAffect(caster, target)) {
                 continue;
             }
-            Vec3 center = CombatSpellHelper.center(living);
-            double distance = Math.max(0.0, center.distanceTo(at) - living.getBbWidth() * 0.5);
+            Vec3 center = CombatSpellHelper.center(target);
+            double distance = Math.max(0.0, center.distanceTo(at) - target.getBbWidth() * 0.5);
             if (distance > IMPACT_RADIUS) {
                 continue;
             }
-            if (harm(caster, living, source, CombatSpellHelper.falloff(getDamage(), distance, IMPACT_RADIUS, EDGE_DAMAGE_FACTOR))) {
-                living.igniteForSeconds(BURN_SECONDS);
+            if (harm(caster, target, source, CombatSpellHelper.falloff(getDamage(), distance, IMPACT_RADIUS, EDGE_DAMAGE_FACTOR))) {
+                target.igniteForSeconds(BURN_SECONDS);
                 Vec3 away = center.subtract(at);
                 Vec3 horizontal = new Vec3(away.x, 0.0, away.z);
                 horizontal = horizontal.lengthSqr() < 1.0E-4 ? Vec3.ZERO : horizontal.normalize().scale(0.6);
-                CombatSpellHelper.push(living, horizontal.add(0.0, 0.35, 0.0));
+                CombatSpellHelper.push(target, horizontal.add(0.0, 0.35, 0.0));
             }
         }
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 3, 0.8, 0.4, 0.8, 0.0);

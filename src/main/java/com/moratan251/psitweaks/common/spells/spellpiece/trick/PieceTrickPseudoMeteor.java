@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import vazkii.psi.api.internal.Vector3;
@@ -115,13 +115,13 @@ public class PieceTrickPseudoMeteor extends PieceTrick {
         int color = CombatSpellHelper.spellColor(context.caster);
 
         Vec3 center = positionVal.toVec3D();
-        List<LivingEntity> prey = prey(level, context, center, aimRange(meteors), options, anyCreature);
+        List<Entity> prey = prey(level, context, center, aimRange(meteors), options, anyCreature);
         Vec3 look = context.caster.getLookAngle();
         Vec3 behind = new Vec3(-look.x, 0.0, -look.z);
         behind = behind.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : behind.normalize();
         RandomSource random = level.getRandom();
         for (int i = 0; i < meteors; i++) {
-            LivingEntity chased = prey.isEmpty() ? null : prey.get(i % prey.size());
+            Entity chased = prey.isEmpty() ? null : prey.get(i % prey.size());
             Vec3 impact;
             if (chased != null) {
                 impact = chased.position();
@@ -160,9 +160,9 @@ public class PieceTrickPseudoMeteor extends PieceTrick {
      * radius, the ones an auto-aimed attack may pick ({@link AttackRules#isAutoTarget}), and not hiding behind a Trick:
      * Parade lookalike from the caster.
      */
-    private static List<LivingEntity> prey(ServerLevel level, SpellContext context, Vec3 center, double range,
-                                           AttackRules.Options options, boolean anyCreature) {
-        return level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(range), candidate ->
+    private static List<Entity> prey(ServerLevel level, SpellContext context, Vec3 center, double range,
+                                     AttackRules.Options options, boolean anyCreature) {
+        return AttackRules.targetsIn(level, new AABB(center, center).inflate(range), candidate ->
                         CombatSpellHelper.center(candidate).distanceToSqr(center) <= range * range
                                 && context.isInRadius(candidate)
                                 && AttackRules.isAutoTarget(context.caster, candidate, options, anyCreature)
