@@ -39,7 +39,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addFilterCardTranslations(root);
         addBladePouchTranslations(root);
         addAdvancementTranslations(root);
-        root.addProperty("creativetabs.psitweaks", "Psi: Tweaks and Additions");
+        root.addProperty("creativetabs.psitweaks", "Psi: Magian Panoply");
         addMysticalAgricultureTranslations(root);
         for (PsitweaksDatagenBlocks.GeneratedBlock block : PsitweaksDatagenBlocks.blocks()) {
             root.addProperty("block.psitweaks." + block.id(), switch (locale) {
@@ -739,7 +739,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
 
     private void addConfigTranslations(JsonObject root) {
         addConfigLabel(root, "psitweaks.configuration.title",
-                "Psi: Tweaks and Additions Configuration", "Psi: Tweaks and Additions 設定");
+                "Psi: Magian Panoply Configuration", "Psi: Magian Panoply 設定");
         addConfigLabel(root, "psitweaks.configuration.section.psitweaks.common.toml",
                 "Common Configuration", "共通設定");
         addConfigLabel(root, "psitweaks.configuration.section.psitweaks.common.toml.title",
@@ -812,8 +812,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addConfigLabel(root, "psitweaks.configuration.spells", "Spell Settings", "スペル設定");
         addConfigValue(root, "psitweaks.configuration.spells.global_spell_power_multiplier",
                 "Global Offensive Spell Multiplier", "攻撃術式の全体倍率",
-                "Multiplier applied to all offensive spells added by PsiTweaks.",
-                "PsiTweaksが追加する全攻撃術式に適用する倍率です.");
+                "Multiplier applied to all offensive spells added by Magian Panoply.",
+                "Magian Panoplyが追加する全攻撃術式に適用する倍率です.");
         addConfigLabel(root, "psitweaks.configuration.spells.unlocks",
                 "Spell Unlock Settings", "スペル解禁設定");
         addConfigValue(root, "psitweaks.configuration.spells.unlocks.require_spell_unlocks",
@@ -1206,24 +1206,24 @@ public class PsitweaksLanguageProvider implements DataProvider {
     }
 
     private static final String[][] LEGACY_PATCHOULI_BOOK_EN_US = {
-            {"psi.book.category.psitweaks", "PsiTweaks"},
-            {"psi.book.category.psitweaks.desc", "$(thing)PsiTweaks$(0) expands Psi with stronger spell bullets, CAD parts, machinery, Mekanism integration, and late-game psionic materials."},
+            {"psi.book.category.psitweaks", "Magian Panoply"},
+            {"psi.book.category.psitweaks.desc", "$(thing)Magian Panoply$(0) expands Psi with stronger spell bullets, CAD parts, machinery, Mekanism integration, and late-game psionic materials."},
             {"psi.book.category.psitweaks_machines", "Machines"},
-            {"psi.book.category.psitweaks_machines.desc", "Machine blocks and infrastructure added by PsiTweaks."},
+            {"psi.book.category.psitweaks_machines.desc", "Machine blocks and infrastructure added by Magian Panoply."},
             {"psi.book.category.psitweaks_spell_pieces", "Additional Spell Pieces"},
-            {"psi.book.category.psitweaks_spell_pieces.desc", "Spell pieces added by PsiTweaks. Many are offensive, industrial, or utility-focused, and some require research depending on the config."},
+            {"psi.book.category.psitweaks_spell_pieces.desc", "Spell pieces added by Magian Panoply. Many are offensive, industrial, or utility-focused, and some require research depending on the config."},
             {"psi.book.entry.psitweaks_auto_casters", "Auto Casters"},
             {"psi.book.entry.psitweaks_cad_and_gear", "CADs and Gear"},
             {"psi.book.entry.psitweaks_inline_casters", "Inline Casters"},
             {"psi.book.entry.psitweaks_magician", "Magician"},
             {"psi.book.entry.psitweaks_mekanism_integration", "Mekanism Integration"},
             {"psi.book.entry.psitweaks_moval_suit", "M.O.V.A.L. Suit"},
-            {"psi.book.entry.psitweaks_overview", "What PsiTweaks Adds"},
+            {"psi.book.entry.psitweaks_overview", "What Magian Panoply Adds"},
             {"psi.book.entry.psitweaks_research", "Research"},
             {"psi.book.entry.psitweaks_spell_bullets", "Upgraded Spell Bullets"},
-            {"psi.book.page.psitweaks_cad_and_gear.0", "Several PsiTweaks items make spellcasting easier to carry, automate, or specialize. Some are direct CAD tools, while others support bullet handling or improve a caster's combat role."},
-            {"psi.book.page.psitweaks_cad_and_gear.2", "PsiTweaks also adds powerful CAD assemblies made from expensive ingots. When ordinary Psi equipment no longer keeps up, use them together with high-tier spell bullets and similar upgrades."},
-            {"psi.book.page.psitweaks_cad_and_gear.3", "$(thing)PsiTweaks$(0) adds five CAD material lines: $(l:components/psitweaks_alloy_psion)Psionic Alloy$(/l), $(l:components/psitweaks_chaotic_psimetal)Chaotic Psimetal$(/l), $(l:components/psitweaks_flashmetal)Flashmetal$(/l), $(l:components/psitweaks_heavy_psimetal)Heavy Psimetal$(/l), and $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal$(/l).$(p)Psionic Alloy CADs have excellent Efficiency but very small Potency. The other CAD assemblies improve in Efficiency and Potency as their materials move into later progression."},
+            {"psi.book.page.psitweaks_cad_and_gear.0", "Several Magian Panoply items make spellcasting easier to carry, automate, or specialize. Some are direct CAD tools, while others support bullet handling or improve a caster's combat role."},
+            {"psi.book.page.psitweaks_cad_and_gear.2", "Magian Panoply also adds powerful CAD assemblies made from expensive ingots. When ordinary Psi equipment no longer keeps up, use them together with high-tier spell bullets and similar upgrades."},
+            {"psi.book.page.psitweaks_cad_and_gear.3", "$(thing)Magian Panoply$(0) adds five CAD material lines: $(l:components/psitweaks_alloy_psion)Psionic Alloy$(/l), $(l:components/psitweaks_chaotic_psimetal)Chaotic Psimetal$(/l), $(l:components/psitweaks_flashmetal)Flashmetal$(/l), $(l:components/psitweaks_heavy_psimetal)Heavy Psimetal$(/l), and $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal$(/l).$(p)Psionic Alloy CADs have excellent Efficiency but very small Potency. The other CAD assemblies improve in Efficiency and Potency as their materials move into later progression."},
             {"psi.book.page.psitweaks_item.blank_program", "Used as the base item for program research. Put it into the $(l:psitweaks_machines/program_researcher)$(o)$(item)Program Research Table$(0)$(/l) with the required materials to create a written program.$(p)It can also be crafted with an existing written program item to duplicate that program."},
             {"psi.book.page.psitweaks_item.flash_charm", "A Curios charm that continually removes Blindness and Darkness from the wearer.$(p)It also works while carried in inventory, making it useful in the Deep Dark and against vision-disrupting effects."},
             {"psi.book.page.psitweaks_item.inline_casters.0", "Inline, Secondary, and Parallel Casters are handheld spellcasting tools with their own bullet sockets. They still require the caster to have a CAD, but the selected bullet is stored in the caster item itself."},
@@ -1232,14 +1232,14 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_item.portable_cad_assembler", "A handheld CAD Assembler. Use it to open an assembler interface without placing the block, making it easy to adjust CAD parts or loaded spell bullets while away from base."},
             {"psi.book.page.psitweaks_item.third_eye_device", "Equips in the Magic Calculation Area slot and removes Psi's normal spell radius check for the caster.$(p)This lets spells target positions far beyond ordinary CAD range limits, so use it carefully."},
             {"psi.book.page.psitweaks_machine.material_mutator", "A Mekanism injecting-style machine that performs material mutation with $(item)Psionic Echo Gas$(0) and energy.$(p)It automates mutations that can also be produced by $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)Trick: Material Mutation$(0)$(/l), such as $(l:components/psitweaks_jade)Jade$(/l) and $(l:components/psitweaks_hypostasis_gem)Hypostasis Gems$(/l)."},
-            {"psi.book.page.psitweaks_machine.program_researcher", "A powered research table for producing PsiTweaks program items. Put the required ingredients in the input slots and supply FE; completed research outputs the program item.$(p)JEI shows each research recipe's energy usage per tick and time."},
+            {"psi.book.page.psitweaks_machine.program_researcher", "A powered research table for producing Magian Panoply program items. Put the required ingredients in the input slots and supply FE; completed research outputs the program item.$(p)JEI shows each research recipe's energy usage per tick and time."},
             {"psi.book.page.psitweaks_machine.psionic_generator", "A generator that links to its Mekanism owner and converts that player's Psi into energy while the owner is online.$(p)Use the GUI to enable the link and set the Psi consumed per tick. Higher consumption gives higher output and drains the owner faster.$(p)By default, generated energy auto-outputs from the back, up to 25600 FE/tick."},
             {"psi.book.page.psitweaks_machine.spellmachinery_casing", "A casing block used to execute advanced magic through machinery."},
             {"psi.book.page.psitweaks_material.alloy_hypostasis", "Made by infusing $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)Echo Alloy$(0)$(/l) with Hypostasis.$(p)Used for $(l:components/psitweaks_hypostasis_control_circuit)$(o)$(item)Hypostasis Control Circuits$(0)$(/l) and high-tier psionic machinery."},
             {"psi.book.page.psitweaks_material.alloy_psion", "Made by infusing Mekanism's Reinforced Alloy with Psigem.$(p)Used for $(l:components/psitweaks_psionic_control_circuit)$(o)$(item)Psionic Control Circuits$(0)$(/l), Psionic Alloy CAD assemblies, and the next alloy tier."},
             {"psi.book.page.psitweaks_material.alloy_psionic_echo", "Made by infusing $(l:components/psitweaks_alloy_psion)$(o)$(item)Psionic Alloy$(0)$(/l) with $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l).$(p)Used for $(l:components/psitweaks_echo_control_circuit)$(o)$(item)Echo Control Circuits$(0)$(/l) and as the base for $(l:components/psitweaks_alloy_hypostasis)Hypostasis Alloy$(/l)."},
             {"psi.book.page.psitweaks_material.antinite_ingot", "Smelted from Antinite ore or recovered from Antinite blocks. The dust, shard, clump, crystal, and dirty dust forms are intermediate products in Mekanism-style ore processing.$(p)Used as a material for $(l:components/psitweaks_hypostasis_gem)Hypostasis Gems$(/l) and the $(l:items/psitweaks_philosophers_stone)$(o)$(item)Philosopher's Stone$(0)$(/l)."},
-            {"psi.book.page.psitweaks_material.chaotic_factor", "$(item)Chaotic Factor$(0) starts with infusing an $(item)Ender Pearl$(0) with Psigem to make $(item)Psionic Factor$(0). Infuse that with Ivory or Ebony to make the aligned factor variants, then cross the opposite alignment to create $(item)Chaotic Factor$(0).$(p)Used as the infusion source for $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), the first major PsiTweaks metal above ordinary Psimetal."},
+            {"psi.book.page.psitweaks_material.chaotic_factor", "$(item)Chaotic Factor$(0) starts with infusing an $(item)Ender Pearl$(0) with Psigem to make $(item)Psionic Factor$(0). Infuse that with Ivory or Ebony to make the aligned factor variants, then cross the opposite alignment to create $(item)Chaotic Factor$(0).$(p)Used as the infusion source for $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), the first major Magian Panoply metal above ordinary Psimetal."},
             {"psi.book.page.psitweaks_material.chaotic_psimetal", "Made by infusing ordinary $(item)Psimetal$(0) with $(l:components/psitweaks_chaotic_factor)Chaotic Factor$(/l).$(p)Used in recipes for Chaotic Psimetal CAD assemblies and $(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)Unrefined Flashmetal$(0)$(/l)."},
             {"psi.book.page.psitweaks_material.dimensional_crystal", "Occasionally, casting a spell yields a $(item)Dimensional Crystal$(0). The chance increases in proportion to the amount of Psi the cast consumes.$(p)It cannot be crafted. If you want to gather them steadily, you need to make spellcasting part of your daily life."},
             {"psi.book.page.psitweaks_material.echo_control_circuit", "Crafted from $(l:components/psitweaks_psionic_control_circuit)$(o)$(item)Psionic Control Circuit$(0)$(/l), $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)Echo Alloy$(0)$(/l), and $(l:components/psitweaks_echo_sheet)HDΨE Sheets$(/l).$(p)Used in recipes for advanced spell bullets and machinery."},
@@ -1255,15 +1255,15 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_material.magatama", "Crafted from $(l:components/psitweaks_jade)$(o)$(item)Jade$(0)$(/l) surrounding a $(l:components/psitweaks_hypostasis_gem)$(o)$(item)Hypostasis Gem$(0)$(/l).$(p)Used in $(l:psitweaks_machines/spellmachinery_casing)Spellmachinery Casings$(/l), making it a bridge between material mutation and advanced psionic machinery."},
             {"psi.book.page.psitweaks_material.pellet_americium", "Made by mutating a $(item)Plutonium Block$(0) with $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)Trick: Material Mutation$(0)$(/l), or by processing it in the $(l:psitweaks_machines/material_mutator)$(o)Material Mutator$(0)$(/l).$(p)Used for Psycheonic Metal CAD Assemblies and other late-game psionic recipes."},
             {"psi.book.page.psitweaks_material.pellet_neptunium", "Made by mutating a $(item)Polonium Block$(0) with $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)Trick: Material Mutation$(0)$(/l), or by processing it in the $(l:psitweaks_machines/material_mutator)$(o)Material Mutator$(0)$(/l).$(p)Used for the $(l:psitweaks_machines/transcendent_universal_cable)$(o)$(item)Transcendent Universal Cable$(0)$(/l) and the MekaSuit $(item)Phenomenon Interference Enhancement Unit$(0)."},
-            {"psi.book.page.psitweaks_material.psionic_control_circuit", "Crafted from $(l:components/psitweaks_alloy_psion)$(o)$(item)Psionic Alloy$(0)$(/l) and a Mekanism Elite Control Circuit.$(p)Used in PsiTweaks machines, upgraded spell bullets, and similar recipes."},
+            {"psi.book.page.psitweaks_material.psionic_control_circuit", "Crafted from $(l:components/psitweaks_alloy_psion)$(o)$(item)Psionic Alloy$(0)$(/l) and a Mekanism Elite Control Circuit.$(p)Used in Magian Panoply machines, upgraded spell bullets, and similar recipes."},
             {"psi.book.page.psitweaks_material.psionic_echo", "Made by infusing an $(item)Echo Shard$(0) with Psionic Echo infusion, or by using the $(l:psitweaks_spell_pieces/trick_supreme_infusion)$(o)Trick: Supreme Infusion$(0)$(/l).$(p)Used as the base catalyst for $(l:components/psitweaks_alloy_psionic_echo)echo-tier alloys$(/l), HDΨE materials, gas processing, and advanced psionic machinery."},
             {"psi.book.page.psitweaks_material.psycheonic_metal_ingot", "Infuse $(l:components/psitweaks_heavy_psimetal)$(o)$(item)Heavy Psimetal$(0)$(/l) with Hypostasis to make $(item)Psycheonic Metal Nuggets$(0), then craft nine nuggets into an ingot.$(p)Used for $(l:items/psitweaks_spell_bullets)transcendent spell bullets$(/l), Psycheonic Metal CAD assemblies, and the highest psionic material tier."},
             {"psi.book.page.psitweaks_material.unrefined_flashmetal", "Crafted from $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l) and Refined Glowstone.$(p)Enrich it to obtain usable $(l:components/psitweaks_flashmetal)$(o)$(item)Flashmetal$(0)$(/l)."},
-            {"psi.book.page.psitweaks_mekanism_integration.1", "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with PsiTweaks infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l)."},
-            {"psi.book.page.psitweaks_mekanism_integration.2", "PsiTweaks adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference."},
-            {"psi.book.page.psitweaks_research.0", "Some spell pieces added by $(thing)PsiTweaks$(0) must be unlocked through research before they can be used in spell programs.$(p)Research creates program items that correspond to those spell pieces. Right-clicking with a program unlocks its spell piece, and the program is not consumed."},
+            {"psi.book.page.psitweaks_mekanism_integration.1", "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with Magian Panoply infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l)."},
+            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference."},
+            {"psi.book.page.psitweaks_research.0", "Some spell pieces added by $(thing)Magian Panoply$(0) must be unlocked through research before they can be used in spell programs.$(p)Research creates program items that correspond to those spell pieces. Right-clicking with a program unlocks its spell piece, and the program is not consumed."},
             {"psi.book.page.psitweaks_research.1", "Place the required ingredients in the $(l:psitweaks_machines/program_researcher)$(o)$(item)Program Research Table$(0)$(/l) and supply FE to craft a program.$(p)JEI lists each research recipe's required materials, energy usage per tick, and processing time."},
-            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)PsiTweaks$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available."},
+            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)Magian Panoply$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available."},
             {"psi.book.page.psitweaks_spell_bullets.1", "Upgrading a spell bullet requires four bullets from the previous tier, making it very expensive."},
             {"psi.book.page.psitweaks_spell_bullets.2", "Higher tiers greatly improve cost efficiency, making powerful spells easier to cast."},
             {"psi.book.page.psitweaks_spellpiece.selector_nearby_spellgram", "Gets SpellGram objects (Resident SpellGrams, Meteor Lines, and Micro Black Holes) around the specified coordinates. It is mainly used by tricks that control placed SpellGram objects."},
@@ -1294,12 +1294,12 @@ public class PsitweaksLanguageProvider implements DataProvider {
     private static final String[][] LEGACY_PATCHOULI_BOOK_JA_JP = {
             {"psi.book.category.basics", "基礎"},
             {"psi.book.category.basics.desc", "$(thing)Psi$(0)を初めてご利用になる方は, こちらのすべての項目を必ずお読みになることをお勧めします. いずれも重要な情報が含まれています."},
-            {"psi.book.category.psitweaks", "PsiTweaks"},
-            {"psi.book.category.psitweaks.desc", "$(thing)PsiTweaks$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します."},
+            {"psi.book.category.psitweaks", "Magian Panoply"},
+            {"psi.book.category.psitweaks.desc", "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します."},
             {"psi.book.category.psitweaks_machines", "機械"},
-            {"psi.book.category.psitweaks_machines.desc", "PsiTweaks が追加する機械ブロックと基盤設備です."},
+            {"psi.book.category.psitweaks_machines.desc", "Magian Panoply が追加する機械ブロックと基盤設備です."},
             {"psi.book.category.psitweaks_spell_pieces", "追加術式"},
-            {"psi.book.category.psitweaks_spell_pieces.desc", "PsiTweaks が追加するスペルピースです. 攻撃, 工業処理, 補助用途のものが多く, 設定によっては研究解禁が必要になります."},
+            {"psi.book.category.psitweaks_spell_pieces.desc", "Magian Panoply が追加するスペルピースです. 攻撃, 工業処理, 補助用途のものが多く, 設定によっては研究解禁が必要になります."},
             {"psi.book.entry.cadAssembler", "CAD組立機"},
             {"psi.book.entry.introduction", "導入"},
             {"psi.book.entry.psitweaks_auto_casters", "術式自動詠唱デバイス"},
@@ -1308,7 +1308,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.entry.psitweaks_magician", "魔法師"},
             {"psi.book.entry.psitweaks_mekanism_integration", "Mekanism連携"},
             {"psi.book.entry.psitweaks_moval_suit", "M.O.V.A.L. スーツ"},
-            {"psi.book.entry.psitweaks_overview", "PsiTweaksの追加要素"},
+            {"psi.book.entry.psitweaks_overview", "Magian Panoplyの追加要素"},
             {"psi.book.entry.psitweaks_research", "研究"},
             {"psi.book.entry.psitweaks_spell_bullets", "強化術式弾"},
             {"psi.book.entry.spellProgrammer", "Spell Programmer"},
@@ -1324,9 +1324,9 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.cadAssembler.5", "A CAD with one bullet loaded"},
             {"psi.book.page.introduction.0", "$(thing)Psi$(0)へようこそ！ 宇宙で最も偉大なスペルプログラムベースの魔法技術MODです！$(p)$(thing)Psi$(0)は(魔法科高校の劣等生シリーズにインスパイアされた)MODで, あなたの命令を実行する$(thing)魔法$(0)$(o)を創造・発動して意のままに操るmodです.$(p)魔法を操る魔法師への道へ踏み出すには, まず$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)という素材が必要です――ただし, これを単純にクラフトできるものではありません."},
             {"psi.book.page.introduction.1", "代わりに, まず$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)と$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を作成してください.$(p)$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)を配置し, 開いて$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を挿入し, 非常に簡素な$(thing)術式補助演算機$(0)(略して$(thing)CAD$(0))を構築します.$(p)そこから地面に$(item)レッドストーンダスト$(0)を数個落とし, 新しく作成した$(thing)CAD$(0)をダストに向けて, $(k:use)を発動して$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)を生成します."},
-            {"psi.book.page.psitweaks_cad_and_gear.0", "PsiTweaks には, 術式の携行, 自動化, 専門化を助けるアイテムが複数あります. CADに直接関わる道具もあれば, 術式弾の管理や魔法師の戦闘能力を支える装備もあります."},
-            {"psi.book.page.psitweaks_cad_and_gear.2", "PsiTweaks は, 高コストなインゴットを素材とした強力なCAD素体を追加します. 通常のPsi装備では物足りなくなったら, 高位術式弾などと組み合わせて使ってください."},
-            {"psi.book.page.psitweaks_cad_and_gear.3", "$(thing)PsiTweaks$(0) はCAD素材として, $(l:components/psitweaks_alloy_psion)サイオニック合金$(/l), $(l:components/psitweaks_chaotic_psimetal)カオティックサイメタル$(/l), $(l:components/psitweaks_flashmetal)フラッシュメタル$(/l), $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル$(/l) の5系統を追加します.$(p)サイオニック合金CADは効率が非常に優れる一方で, 規模は非常に小さいCADです. 他のCAD素体は, 後半の素材ほど効率と規模が相応に強化されています."},
+            {"psi.book.page.psitweaks_cad_and_gear.0", "Magian Panoply には, 術式の携行, 自動化, 専門化を助けるアイテムが複数あります. CADに直接関わる道具もあれば, 術式弾の管理や魔法師の戦闘能力を支える装備もあります."},
+            {"psi.book.page.psitweaks_cad_and_gear.2", "Magian Panoply は, 高コストなインゴットを素材とした強力なCAD素体を追加します. 通常のPsi装備では物足りなくなったら, 高位術式弾などと組み合わせて使ってください."},
+            {"psi.book.page.psitweaks_cad_and_gear.3", "$(thing)Magian Panoply$(0) はCAD素材として, $(l:components/psitweaks_alloy_psion)サイオニック合金$(/l), $(l:components/psitweaks_chaotic_psimetal)カオティックサイメタル$(/l), $(l:components/psitweaks_flashmetal)フラッシュメタル$(/l), $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル$(/l) の5系統を追加します.$(p)サイオニック合金CADは効率が非常に優れる一方で, 規模は非常に小さいCADです. 他のCAD素体は, 後半の素材ほど効率と規模が相応に強化されています."},
             {"psi.book.page.psitweaks_item.blank_program", "プログラム研究の基礎素材です. $(l:psitweaks_machines/program_researcher)$(o)$(item)プログラム研究台$(0)$(/l) に必要素材と一緒に入れることで, 記入済みのプログラムを作成できます.$(p)既存の記入済みプログラムアイテムとクラフトすると, そのプログラムを複製することもできます."},
             {"psi.book.page.psitweaks_item.flash_charm", "装備者の盲目と暗闇を継続的に解除するCuriosチャームです.$(p)インベントリ内に持っているだけでも機能するため, ディープダークや視界妨害効果への対策になります."},
             {"psi.book.page.psitweaks_item.inline_casters.0", "インライン, セカンダリ, パラレルキャスターは, 自身に術式弾スロットを持つ手持ち詠唱具です. 詠唱には通常通りCADが必要ですが, 選択中の術式弾はキャスター側に保存されます."},
@@ -1335,14 +1335,14 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_item.portable_cad_assembler", "手持ちで使えるCAD組立機です. ブロックを設置せずに組立機画面を開けるため, 拠点外でも簡単にCAD部品や装填済み術式弾を調整できます."},
             {"psi.book.page.psitweaks_item.third_eye_device", "魔法演算領域スロットに装備し, 術者に対する通常の術式射程チェックを無効化します.$(p)通常のCAD射程を大きく超える位置を対象にできるため, 扱いには注意してください."},
             {"psi.book.page.psitweaks_machine.material_mutator", "$(item)気化サイオニックエコー$(0) と電力を使い, 物質変成を実行するMekanism注入形式の機械です.$(p)$(l:psitweaks_spell_pieces/trick_material_mutation)$(o)作動式: 物質変成$(0)$(/l)でも得られる$(l:components/psitweaks_jade)翡翠$(/l)や$(l:components/psitweaks_hypostasis_gem)ヒュポスタシスジェム$(/l)などの変成を自動化できます."},
-            {"psi.book.page.psitweaks_machine.program_researcher", "PsiTweaksのプログラムアイテムを作成するための電力式研究台です. 必要素材を入力スロットに入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究のtickあたりの消費電力と時間はJEIで確認できます."},
+            {"psi.book.page.psitweaks_machine.program_researcher", "Magian Panoplyのプログラムアイテムを作成するための電力式研究台です. 必要素材を入力スロットに入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究のtickあたりの消費電力と時間はJEIで確認できます."},
             {"psi.book.page.psitweaks_machine.psionic_generator", "所有者にリンクし, 所有者がオンラインの間, そのプレイヤーのPsiをエネルギーへ変換する発電機です.$(p)GUIからリンクの有効化とtickあたりのPsi消費量を設定します. 消費量を増やすほど出力も増えますが, 所有者のPsiも速く減ります.$(p)発電したFEは, 初期設定では背面から最大25600 FE/tickで自動出力します."},
             {"psi.book.page.psitweaks_machine.spellmachinery_casing", "高度な魔法を機械により実行するための筐体ブロックです."},
             {"psi.book.page.psitweaks_material.alloy_hypostasis", "$(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l) にヒュポスタシスを注入して作ります.$(p)$(l:components/psitweaks_hypostasis_control_circuit)$(o)$(item)位格制御回路$(0)$(/l) や高 tier のサイオニック機械に使います."},
             {"psi.book.page.psitweaks_material.alloy_psion", "Mekanism の強化合金にサイジェムを注入して作ります.$(p)$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), サイオニック合金 CAD 素体, 次 tier の合金素材に使います."},
             {"psi.book.page.psitweaks_material.alloy_psionic_echo", "$(l:components/psitweaks_alloy_psion)$(o)$(item)サイオニック合金$(0)$(/l) に$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)を注入して作ります.$(p)$(l:components/psitweaks_echo_control_circuit)$(o)$(item)感応制御回路$(0)$(/l) や$(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)の素材に使います."},
             {"psi.book.page.psitweaks_material.antinite_ingot", "アンティナイトの鉱石を精錬するか, アンティナイトブロックから戻して入手します. 粉, 欠片, 凝塊, 結晶, 汚れた粉は Mekanism 式鉱石処理の中間素材です.$(p)$(l:components/psitweaks_hypostasis_gem)ヒュポスタシスジェム$(/l)や$(l:items/psitweaks_philosophers_stone)賢者の石$(/l)の素材になります."},
-            {"psi.book.page.psitweaks_material.chaotic_factor", "$(item)カオティック因子$(0) は, $(item)エンダーパール$(0) にサイジェムを注入して $(item)サイオニック因子$(0) を作るところから始まります. そこへアイボリーまたはエボニーを注入して偏向因子を作り, 反対属性を重ねると $(item)カオティック因子$(0) になります.$(p)通常のサイメタルを上回る最初の PsiTweaks 金属, $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l) の注入源です."},
+            {"psi.book.page.psitweaks_material.chaotic_factor", "$(item)カオティック因子$(0) は, $(item)エンダーパール$(0) にサイジェムを注入して $(item)サイオニック因子$(0) を作るところから始まります. そこへアイボリーまたはエボニーを注入して偏向因子を作り, 反対属性を重ねると $(item)カオティック因子$(0) になります.$(p)通常のサイメタルを上回る最初の Magian Panoply 金属, $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l) の注入源です."},
             {"psi.book.page.psitweaks_material.chaotic_psimetal", "通常の $(item)サイメタル$(0) に$(l:components/psitweaks_chaotic_factor)カオティック因子$(/l)を注入して作ります.$(p)カオティックサイメタル CAD 素体や $(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)未精製フラッシュメタル$(0)$(/l) のレシピに使います."},
             {"psi.book.page.psitweaks_material.dimensional_crystal", "術式の詠唱時に, まれに $(item)次元の結晶$(0) が手に入ります. 確率は詠唱が消費した Psi の量に比例して上がります.$(p)クラフトでは作れません. 安定して集めたいなら, 日常的に魔法を使って生活する必要があります."},
             {"psi.book.page.psitweaks_material.echo_control_circuit", "$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l), $(l:components/psitweaks_echo_sheet)HDΨE シート$(/l)からクラフトします.$(p) 上位の術式弾や機械のレシピに使います."},
@@ -1358,14 +1358,14 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_material.magatama", "$(l:components/psitweaks_jade)$(o)$(item)翡翠$(0)$(/l) で $(l:components/psitweaks_hypostasis_gem)$(o)$(item)ヒュポスタシスジェム$(0)$(/l) を囲んでクラフトします.$(p)$(l:psitweaks_machines/spellmachinery_casing)魔導機構ケーシング$(/l)に使うため, 物質変成素材と上位サイオニック機械をつなぐ素材です."},
             {"psi.book.page.psitweaks_material.pellet_americium", "$(item)プルトニウムブロック$(0) を $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)作動式: 物質変成$(0)$(/l) で変成するか, $(l:psitweaks_machines/material_mutator)$(o)物質変成機$(0)$(/l) で加工して作ります.$(p)プシオニックメタルCAD素体など, 終盤のサイオニックレシピに使います."},
             {"psi.book.page.psitweaks_material.pellet_neptunium", "$(item)ポロニウムブロック$(0) を $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)作動式: 物質変成$(0)$(/l) で変成するか, $(l:psitweaks_machines/material_mutator)$(o)物質変成機$(0)$(/l) で加工して作ります.$(p)$(l:psitweaks_machines/transcendent_universal_cable)$(o)$(item)超越ユニバーサルケーブル$(0)$(/l) や MekaSuit の $(item)事象干渉力増大ユニット$(0) に使います."},
-            {"psi.book.page.psitweaks_material.psionic_control_circuit", "$(l:components/psitweaks_alloy_psion)$(o)$(item)サイオニック合金$(0)$(/l) と Mekanism の精鋭制御回路からクラフトします.$(p)PsiTweaks の機械, 強化術式弾などのレシピに使います."},
+            {"psi.book.page.psitweaks_material.psionic_control_circuit", "$(l:components/psitweaks_alloy_psion)$(o)$(item)サイオニック合金$(0)$(/l) と Mekanism の精鋭制御回路からクラフトします.$(p)Magian Panoply の機械, 強化術式弾などのレシピに使います."},
             {"psi.book.page.psitweaks_material.psionic_echo", "$(item)残響の欠片$(0) にサイオニックエコーを注入するか, $(l:psitweaks_spell_pieces/trick_supreme_infusion)$(o)作動式: 超位注入$(0)$(/l)で作成します.$(p)$(l:components/psitweaks_alloy_psionic_echo)感応系合金$(/l), HDΨE 素材, 気体加工, 上位のサイオニック機械の基礎触媒です."},
             {"psi.book.page.psitweaks_material.psycheonic_metal_ingot", "$(l:components/psitweaks_heavy_psimetal)$(o)$(item)ヘビーサイメタル$(0)$(/l) にヒュポスタシスを注入して $(item)プシオニックメタルナゲット$(0) を作り, 9個クラフトするとインゴットになります.$(p)$(l:items/psitweaks_spell_bullets)超越 tier の術式弾$(/l), プシオニックメタル CAD 素体, 最上位のサイオニック素材に使います."},
             {"psi.book.page.psitweaks_material.unrefined_flashmetal", "$(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l) と精製グロウストーンからクラフトします.$(p)濃縮すると使用可能な $(l:components/psitweaks_flashmetal)$(o)$(item)フラッシュメタル$(0)$(/l) になります."},
-            {"psi.book.page.psitweaks_mekanism_integration.2", "PsiTweaks は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます."},
-            {"psi.book.page.psitweaks_research.0", "$(thing)PsiTweaks$(0) が追加する一部のスペルピースは, 術式プログラムで使う前に研究によるアンロックが必要です.$(p)研究では, それらのスペルピースに対応するプログラムアイテムを作成します. プログラムを右クリックで使用することでスペルピースをアンロックできます(プログラムは消費しません)."},
+            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます."},
+            {"psi.book.page.psitweaks_research.0", "$(thing)Magian Panoply$(0) が追加する一部のスペルピースは, 術式プログラムで使う前に研究によるアンロックが必要です.$(p)研究では, それらのスペルピースに対応するプログラムアイテムを作成します. プログラムを右クリックで使用することでスペルピースをアンロックできます(プログラムは消費しません)."},
             {"psi.book.page.psitweaks_research.1", "$(l:psitweaks_machines/program_researcher)$(o)$(item)プログラム研究台$(0)$(/l) に必要素材を入れて FE を供給すると, プログラムをクラフトできます.$(p)各研究に必要な素材, tickあたりの消費電力, 処理時間は JEI で確認できます."},
-            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)PsiTweaks$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています."},
+            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています."},
             {"psi.book.page.psitweaks_spell_bullets.1", "術式弾の強化は前段階の術式弾を4つ必要とするため, 非常に高コストです."},
             {"psi.book.page.psitweaks_spell_bullets.2", "上位のTierになるほどコスト効率が著しく改善し, 強力な魔法を簡単に発動できるようになります."},
             {"psi.book.page.psitweaks_spellpiece.selector_nearby_spellgram", "指定座標の周囲にある魔法式オブジェクト(常駐魔法式, 流星群, マイクロブラックホール)を取得します. 設置済みの魔法式オブジェクトを制御する術式で主に使います."},
@@ -1452,28 +1452,28 @@ public class PsitweaksLanguageProvider implements DataProvider {
 
     private void addPsitweaksCategoryBook(JsonObject root) {
         root.addProperty("psi.book.category.psitweaks", switch (locale) {
-            case "ja_jp" -> "PsiTweaks";
-            default -> "PsiTweaks";
+            case "ja_jp" -> "Magian Panoply";
+            default -> "Magian Panoply";
         });
         root.addProperty("psi.book.category.psitweaks.desc", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します.";
-            default -> "$(thing)PsiTweaks$(0) expands Psi with stronger spell bullets, CAD parts, machinery, Mekanism integration, and late-game psionic materials.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します.";
+            default -> "$(thing)Magian Panoply$(0) expands Psi with stronger spell bullets, CAD parts, machinery, Mekanism integration, and late-game psionic materials.";
         });
         root.addProperty("psi.book.entry.psitweaks_overview", switch (locale) {
-            case "ja_jp" -> "PsiTweaksの追加要素";
-            default -> "What PsiTweaks Adds";
+            case "ja_jp" -> "Magian Panoplyの追加要素";
+            default -> "What Magian Panoply Adds";
         });
         root.addProperty("psi.book.page.psitweaks_overview.0", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) は $(thing)Psi$(0) の拡張modです. 高位術式弾, 新しいCAD素体や詠唱補助具, 新しい術式, 加工機械や発電機などを追加します.$(p)Psiを工業環境とつなぎ, 通常のCADや基本術式弾で終わらず, 終盤まで戦闘とユーティリティの両面で使えるようにすることを目指しています.";
-            default -> "$(thing)PsiTweaks$(0) is an expansion for $(thing)Psi$(0). It adds higher-tier spell bullets, new CAD assemblies and casting support tools, new spells, processing machines, and generators.$(p)It ties Psi into industrial setups and keeps it strong for combat and utility through the late game, beyond ordinary CADs and basic spell bullets.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は $(thing)Psi$(0) の拡張modです. 高位術式弾, 新しいCAD素体や詠唱補助具, 新しい術式, 加工機械や発電機などを追加します.$(p)Psiを工業環境とつなぎ, 通常のCADや基本術式弾で終わらず, 終盤まで戦闘とユーティリティの両面で使えるようにすることを目指しています.";
+            default -> "$(thing)Magian Panoply$(0) is an expansion for $(thing)Psi$(0). It adds higher-tier spell bullets, new CAD assemblies and casting support tools, new spells, processing machines, and generators.$(p)It ties Psi into industrial setups and keeps it strong for combat and utility through the late game, beyond ordinary CADs and basic spell bullets.";
         });
         root.addProperty("psi.book.entry.psitweaks_changes", switch (locale) {
-            case "ja_jp" -> "PsiTweaksによる変更";
-            default -> "Changes by PsiTweaks";
+            case "ja_jp" -> "Magian Panoplyによる変更";
+            default -> "Changes by Magian Panoply";
         });
         root.addProperty("psi.book.page.psitweaks_changes.0", switch (locale) {
-            case "ja_jp" -> "$(thing)Psi: Tweaks And Additions$(0) を導入することによって QOL を改善するためのいくつかの調整が加えられます.$(p)ダメージを受けた際に Psi量 が減少しなくなり, 詠唱時の Psi回復クールタイムも撤廃されます.$(p)スペルプログラム画面では, 現在の設定言語に関わらず英語でスペルピースを検索することができます.";
-            default -> "Installing $(thing)Psi: Tweaks And Additions$(0) applies several adjustments to improve QOL.$(p)Psi is no longer reduced when you take damage, and the Psi regeneration cooldown after casting is removed.$(p)In the Spell Programmer screen, spell pieces can be searched in English regardless of the current language setting.";
+            case "ja_jp" -> "$(thing)Psi: Magian Panoply$(0) を導入することによって QOL を改善するためのいくつかの調整が加えられます.$(p)ダメージを受けた際に Psi量 が減少しなくなり, 詠唱時の Psi回復クールタイムも撤廃されます.$(p)スペルプログラム画面では, 現在の設定言語に関わらず英語でスペルピースを検索することができます.";
+            default -> "Installing $(thing)Psi: Magian Panoply$(0) applies several adjustments to improve QOL.$(p)Psi is no longer reduced when you take damage, and the Psi regeneration cooldown after casting is removed.$(p)In the Spell Programmer screen, spell pieces can be searched in English regardless of the current language setting.";
         });
         root.addProperty("psi.book.page.psitweaks_changes.1", switch (locale) {
             case "ja_jp" -> "$(p)スペルプログラム画面では, Shiftを押しながらグリッドを左ドラッグすると, 複数のスペルピースを範囲選択できます. 選択されたスペルピースは青くハイライトされ, コピーされる範囲は青い枠で示されます.$(p)Ctrlを押しながらスペルピースを左クリックすると, そのピースを選択に追加したり, 選択から外したりできます. 複数選択中は Ctrl+C でコピー, Ctrl+X で切り取り, Ctrl+V で貼り付けを行えます. 貼り付けは, Psiで現在選択されているセルをコピー範囲の左上として行われます.";
@@ -1484,8 +1484,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Research";
         });
         root.addProperty("psi.book.page.psitweaks_research.0", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) が追加する一部のスペルピースは, 術式プログラムで使う前に研究によるアンロックが必要です.$(p)研究では, それらのスペルピースに対応するプログラムアイテムを作成します. プログラムを右クリックで使用することでスペルピースをアンロックできます(プログラムは消費しません).";
-            default -> "Some spell pieces added by $(thing)PsiTweaks$(0) must be unlocked through research before they can be used in spell programs.$(p)Research creates program items that correspond to those spell pieces. Right-clicking with a program unlocks its spell piece, and the program is not consumed.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) が追加する一部のスペルピースは, 術式プログラムで使う前に研究によるアンロックが必要です.$(p)研究では, それらのスペルピースに対応するプログラムアイテムを作成します. プログラムを右クリックで使用することでスペルピースをアンロックできます(プログラムは消費しません).";
+            default -> "Some spell pieces added by $(thing)Magian Panoply$(0) must be unlocked through research before they can be used in spell programs.$(p)Research creates program items that correspond to those spell pieces. Right-clicking with a program unlocks its spell piece, and the program is not consumed.";
         });
         root.addProperty("psi.book.page.psitweaks_research.1", switch (locale) {
             case "ja_jp" -> "$(l:psitweaks_machines/program_researcher)$(o)$(item)プログラム研究台$(0)$(/l) に必要素材を入れて FE を供給すると, プログラムをクラフトできます.$(p)各研究に必要な素材, tickあたりの消費電力, 処理時間は JEI で確認できます.";
@@ -1512,34 +1512,34 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Magician";
         });
         root.addProperty("psi.book.page.psitweaks_magician.1", switch (locale) {
-            case "ja_jp" -> "$(thing)魔法師$(0) は PsiTweaks が追加する村人の職業です. 無職の村人は, $(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l) を職業ブロックとして取得すると魔法師になります. 村人が到達できる場所に置いてください.";
-            default -> "$(thing)Magicians$(0) are a villager profession added by PsiTweaks. An unemployed villager becomes one by claiming a $(l:basics/cad_assembler)$(o)$(item)CAD Assembler$(0)$(/l) as its job site; place it where a villager can reach it.";
+            case "ja_jp" -> "$(thing)魔法師$(0) は Magian Panoply が追加する村人の職業です. 無職の村人は, $(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l) を職業ブロックとして取得すると魔法師になります. 村人が到達できる場所に置いてください.";
+            default -> "$(thing)Magicians$(0) are a villager profession added by Magian Panoply. An unemployed villager becomes one by claiming a $(l:basics/cad_assembler)$(o)$(item)CAD Assembler$(0)$(/l) as its job site; place it where a villager can reach it.";
         });
         root.addProperty("psi.book.entry.psitweaks_cad_and_gear", switch (locale) {
             case "ja_jp" -> "CADと装備";
             default -> "CADs and Gear";
         });
         root.addProperty("psi.book.page.psitweaks_cad_and_gear.0", switch (locale) {
-            case "ja_jp" -> "PsiTweaks には, 術式の携行, 自動化, 専門化を助けるアイテムが複数あります. CADに直接関わる道具もあれば, 術式弾の管理や魔法師の戦闘能力を支える装備もあります.";
-            default -> "Several PsiTweaks items make spellcasting easier to carry, automate, or specialize. Some are direct CAD tools, while others support bullet handling or improve a caster's combat role.";
+            case "ja_jp" -> "Magian Panoply には, 術式の携行, 自動化, 専門化を助けるアイテムが複数あります. CADに直接関わる道具もあれば, 術式弾の管理や魔法師の戦闘能力を支える装備もあります.";
+            default -> "Several Magian Panoply items make spellcasting easier to carry, automate, or specialize. Some are direct CAD tools, while others support bullet handling or improve a caster's combat role.";
         });
         root.addProperty("psi.book.page.psitweaks_cad_and_gear.2", switch (locale) {
-            case "ja_jp" -> "PsiTweaks は, 高コストなインゴットを素材とした強力なCAD素体を追加します. 通常のPsi装備では物足りなくなったら, 高位術式弾などと組み合わせて使ってください.";
-            default -> "PsiTweaks also adds powerful CAD assemblies made from expensive ingots. When ordinary Psi equipment no longer keeps up, use them together with high-tier spell bullets and similar upgrades.";
+            case "ja_jp" -> "Magian Panoply は, 高コストなインゴットを素材とした強力なCAD素体を追加します. 通常のPsi装備では物足りなくなったら, 高位術式弾などと組み合わせて使ってください.";
+            default -> "Magian Panoply also adds powerful CAD assemblies made from expensive ingots. When ordinary Psi equipment no longer keeps up, use them together with high-tier spell bullets and similar upgrades.";
         });
         root.addProperty("psi.book.page.psitweaks_cad_and_gear.3", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) はCAD素材として, $(l:components/psitweaks_alloy_psion)サイオニック合金$(/l), $(l:components/psitweaks_chaotic_psimetal)カオティックサイメタル$(/l), $(l:components/psitweaks_flashmetal)フラッシュメタル$(/l), $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル$(/l) の5系統を追加します.$(p)サイオニック合金CADは効率が非常に優れる一方で, 規模は非常に小さいCADです. 他のCAD素体は, 後半の素材ほど効率と規模が相応に強化されています.";
-            default -> "$(thing)PsiTweaks$(0) adds five CAD material lines: $(l:components/psitweaks_alloy_psion)Psionic Alloy$(/l), $(l:components/psitweaks_chaotic_psimetal)Chaotic Psimetal$(/l), $(l:components/psitweaks_flashmetal)Flashmetal$(/l), $(l:components/psitweaks_heavy_psimetal)Heavy Psimetal$(/l), and $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal$(/l).$(p)Psionic Alloy CADs have excellent Efficiency but very small Potency. The other CAD assemblies improve in Efficiency and Potency as their materials move into later progression.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) はCAD素材として, $(l:components/psitweaks_alloy_psion)サイオニック合金$(/l), $(l:components/psitweaks_chaotic_psimetal)カオティックサイメタル$(/l), $(l:components/psitweaks_flashmetal)フラッシュメタル$(/l), $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル$(/l) の5系統を追加します.$(p)サイオニック合金CADは効率が非常に優れる一方で, 規模は非常に小さいCADです. 他のCAD素体は, 後半の素材ほど効率と規模が相応に強化されています.";
+            default -> "$(thing)Magian Panoply$(0) adds five CAD material lines: $(l:components/psitweaks_alloy_psion)Psionic Alloy$(/l), $(l:components/psitweaks_chaotic_psimetal)Chaotic Psimetal$(/l), $(l:components/psitweaks_flashmetal)Flashmetal$(/l), $(l:components/psitweaks_heavy_psimetal)Heavy Psimetal$(/l), and $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal$(/l).$(p)Psionic Alloy CADs have excellent Efficiency but very small Potency. The other CAD assemblies improve in Efficiency and Potency as their materials move into later progression.";
         });
     }
 
     private void addProgrammingConceptsBook(JsonObject root) {
         addLocalized(root, "psi.book.entry.psitweaks_programming_types",
-                "Types Added by PsiTweaks",
-                "PsiTweaks 追加の型");
+                "Types Added by Magian Panoply",
+                "Magian Panoply 追加の型");
         addLocalized(root, "psi.book.page.psitweaks_programming_types.0",
-                "$(thing)PsiTweaks$(0) adds String, Block, Item, and Matrix types to Psi spell programming.$(p)Values split into Plain Values (Number, Vector, String, Matrix, etc.), which can be stored in CAD memory, and world-dependent Contextual Values (Entity, Block, Item, etc.).",
-                "$(thing)PsiTweaks$(0) は Psi のスペルプログラミングに String・Block・Item・Matrix 型を追加します.$(p)値はワールドに依存せず CAD メモリへ保存できる Plain Value (Number・Vector・String・Matrix 等) と, ワールドに依存する Contextual Value (Entity・Block・Item 等) に分かれます.");
+                "$(thing)Magian Panoply$(0) adds String, Block, Item, and Matrix types to Psi spell programming.$(p)Values split into Plain Values (Number, Vector, String, Matrix, etc.), which can be stored in CAD memory, and world-dependent Contextual Values (Entity, Block, Item, etc.).",
+                "$(thing)Magian Panoply$(0) は Psi のスペルプログラミングに String・Block・Item・Matrix 型を追加します.$(p)値はワールドに依存せず CAD メモリへ保存できる Plain Value (Number・Vector・String・Matrix 等) と, ワールドに依存する Contextual Value (Entity・Block・Item 等) に分かれます.");
         addLocalized(root, "psi.book.page.psitweaks_programming_types.1",
                 "String holds text such as IDs, names, NBT paths, and filter patterns.$(p)Runtime Strings cap at 8,192 characters, and Constant: String pieces cap at 1,024. Pattern matching (* ? [abc]) enforces a per-cast comparison limit.",
                 "String 型は ID・名前・NBT パス・検索条件などの文字列を扱います.$(p)実行時の上限は8,192文字, 定数子: 文字列は1ピース最大1,024文字です. パターン照合 (* ? [abc]) には1詠唱あたりの比較回数上限があります.");
@@ -1554,18 +1554,18 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "About Lists",
                 "List について");
         addLocalized(root, "psi.book.page.psitweaks_lists.0",
-                "A List groups multiple values of the same type.$(p)Psi mostly uses Entity List; PsiTweaks also supports String List, Number List, Vector List, Item List, and Block List.",
-                "List は同じ種類の値を複数まとめて扱う型です.$(p)Psi では Entity List がよく使われますが, PsiTweaks では String List, Number List, Vector List, Item List, Block List も扱えるようになります.");
+                "A List groups multiple values of the same type.$(p)Psi mostly uses Entity List; Magian Panoply also supports String List, Number List, Vector List, Item List, and Block List.",
+                "List は同じ種類の値を複数まとめて扱う型です.$(p)Psi では Entity List がよく使われますが, Magian Panoply では String List, Number List, Vector List, Item List, Block List も扱えるようになります.");
         addLocalized(root, "psi.book.page.psitweaks_lists.2",
-                "PsiTweaks adds operators for working with Lists.$(p)They can retrieve elements or list size, add, remove, insert, slice, search, exclude, intersect, and concatenate values.",
-                "PsiTweaks には List を操作するための演算子が追加されています.$(p)要素の取得, 要素数の取得, 追加, 削除, 挿入, 切り取り, 検索, 除外, 交差, 結合などを行えます.");
+                "Magian Panoply adds operators for working with Lists.$(p)They can retrieve elements or list size, add, remove, insert, slice, search, exclude, intersect, and concatenate values.",
+                "Magian Panoply には List を操作するための演算子が追加されています.$(p)要素の取得, 要素数の取得, 追加, 削除, 挿入, 切り取り, 検索, 除外, 交差, 結合などを行えます.");
 
         addLocalized(root, "psi.book.entry.psitweaks_mode_selection",
                 "Mode-Selectable Spell Pieces",
                 "モード選択スペルピース");
         addLocalized(root, "psi.book.page.psitweaks_mode_selection.0",
-                "Some PsiTweaks spell pieces support mode selection.$(p)A mode-selectable spell piece can switch the type it handles without changing to a different piece.",
-                "一部の PsiTweaks のスペルピースには, モード選択機能があります.$(p)モード選択に対応したスペルピースは, 同じピースでも扱う型を切り替えることができます.");
+                "Some Magian Panoply spell pieces support mode selection.$(p)A mode-selectable spell piece can switch the type it handles without changing to a different piece.",
+                "一部の Magian Panoply のスペルピースには, モード選択機能があります.$(p)モード選択に対応したスペルピースは, 同じピースでも扱う型を切り替えることができます.");
         addLocalized(root, "psi.book.page.psitweaks_mode_selection.1",
                 "For example, List operators can switch between String List, Number List, Vector List, Item List, and Block List.$(p)The selected mode changes the input and output types of operations such as Add to List and List Concatenation.",
                 "例えば List 操作系のスペルピースでは, String List, Number List, Vector List, Item List, Block List などをモードで切り替えて使用します.$(p)同じ「リストへ追加」や「リスト結合」でも, 選択しているモードによって入力と出力の型が変わります.");
@@ -1583,12 +1583,12 @@ public class PsitweaksLanguageProvider implements DataProvider {
 
     private void addMachineTranslations(JsonObject root) {
         root.addProperty("psi.book.category.psitweaks_machines", switch (locale) {
-            case "ja_jp" -> "PsiTweaks機械";
-            default -> "PsiTweaks Machines";
+            case "ja_jp" -> "Magian Panoply機械";
+            default -> "Magian Panoply Machines";
         });
         root.addProperty("psi.book.category.psitweaks_machines.desc", switch (locale) {
-            case "ja_jp" -> "PsiTweaks が追加する機械です. Psi, FE, Mekanism 資源を扱う加工・研究装置が含まれます.";
-            default -> "Machines added by PsiTweaks. They cover processing and research workflows involving Psi, FE, and Mekanism resources.";
+            case "ja_jp" -> "Magian Panoply が追加する機械です. Psi, FE, Mekanism 資源を扱う加工・研究装置が含まれます.";
+            default -> "Machines added by Magian Panoply. They cover processing and research workflows involving Psi, FE, and Mekanism resources.";
         });
         root.addProperty("container.psitweaks.program_researcher", switch (locale) {
             case "ja_jp" -> "プログラム研究台";
@@ -1790,8 +1790,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Producing: %1$s / %2$s FE/t";
         });
         root.addProperty("psi.book.page.psitweaks_machine.program_researcher", switch (locale) {
-            case "ja_jp" -> "PsiTweaks のプログラムアイテムを作成するための電力式研究台です. 入力スロットに必要素材を入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究の素材, tickあたりの消費電力, 時間はJEIのプログラム研究レシピで確認できます.";
-            default -> "A powered research table for producing PsiTweaks program items. Put the required ingredients in the input slots and supply FE; completed research outputs the program item.$(p)JEI shows each research recipe's energy usage per tick and time.";
+            case "ja_jp" -> "Magian Panoply のプログラムアイテムを作成するための電力式研究台です. 入力スロットに必要素材を入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究の素材, tickあたりの消費電力, 時間はJEIのプログラム研究レシピで確認できます.";
+            default -> "A powered research table for producing Magian Panoply program items. Put the required ingredients in the input slots and supply FE; completed research outputs the program item.$(p)JEI shows each research recipe's energy usage per tick and time.";
         });
         root.addProperty("psi.book.page.psitweaks_machine.sculk_eroder", switch (locale) {
             case "ja_jp" -> "石, 土, 砂系などのブロックアイテムをスカルク系の出力へ侵食加工する機械です.";
@@ -2047,7 +2047,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addSpellPiece(root, "operator_item_total_count", "Operator: Item Total Count", "Outputs the total count of matching items in an Item List.", "演算子: アイテム合計個数", "Item List 内の指定 ID と一致するアイテムの合計個数を Number として出力します.");
         addSpellPiece(root, "selector_held_items", "Selector: Carried Items", "Outputs the target entity's carried items as an Item List.", "取得子: 所持アイテム", "対象 Entity の所持アイテムを Item List として取得します.");
         addSpellPiece(root, "selector_internal_items", "Selector: Internal Items", "Outputs the target block's internal inventory as an Item List.", "取得子: 内部アイテム", "対象ブロックの内部インベントリを Item List として取得します.");
-        addSpellPiece(root, "selector_indexed_element", "Selector: Indexed Element (PT)", "Outputs the element at a zero-based index from the selected List mode. Negative indexes count back from the end.", "取得子: インデックス要素 (PT)", "選択中の List モードから0始まりのインデックスにある要素を取得します. 負のインデックスは末尾から数えます.");
+        addSpellPiece(root, "selector_indexed_element", "Selector: Indexed Element (MP)", "Outputs the element at a zero-based index from the selected List mode. Negative indexes count back from the end.", "取得子: インデックス要素 (MP)", "選択中の List モードから0始まりのインデックスにある要素を取得します. 負のインデックスは末尾から数えます.");
         addSpellPiece(root, "selector_nbt", "Selector: NBT", "Outputs the entries of the compound or list at the NBT Path (the whole NBT when unconnected) as a String List.", "取得子: NBT", "NBTパスにある複合タグかリストの中身を String List で出力します(未接続なら全体).");
         addSpellPiece(root, "selector_nbt_keys", "Selector: NBT Keys", "Outputs the keys of the compound at the NBT Path, or the indexes of a list, as a String List.", "取得子: NBTキー", "NBTパスにある複合タグのキー, またはリストの番号を String List で出力します.");
         addSpellPiece(root, "selector_nbt_value", "Selector: NBT Value", "Outputs the value at the NBT Path as a String or a Number, chosen by the mode. Outputs the Fallback when nothing is found.", "取得子: NBT値", "NBTパスにある値を, モードに応じて文字列か数値で出力します. 見つからないときは既定値を出力します.");
@@ -2078,8 +2078,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addSpellPiece(root, "operator_list_value_range", "Operator: List Keep In Value Range", "Keeps the List elements whose value in Values is between Min and Max. An unconnected bound is open.", "演算子: 基準値範囲抽出", "基準値が最小以上・最大以下の要素だけを残します. 未接続の側は制限しません.");
         addSpellPiece(root, "operator_list_value_keep", "Operator: List Keep By Value", "Keeps the Number elements with the smallest values. A negative Number keeps the largest ones.", "演算子: 基準値順抽出", "基準値の小さい順に, 数値の分だけ要素を残します. 数値が負なら大きい順に残します.");
         addSpellPiece(root, "operator_list_value_element", "Operator: Value-Ranked Element", "Outputs the element at the index when the List is sorted by value, smallest first. 0 is the smallest; negative numbers count from the largest.", "演算子: 基準値順要素", "基準値の小さい順に並べたときの, 指定番号の要素を出力します. 0が一番小さく, 負の数は大きい方から数えます.");
-        addSpellPiece(root, "operator_list_add", "Operator: Add To List (PT)", "Adds up to three elements to the input List.", "リストへ追加 (PT)", "入力した List に最大3つの要素を追加します.");
-        addSpellPiece(root, "operator_list_remove", "Operator: Remove From List (PT)", "Removes up to two elements from the input List.", "リストから削除 (PT)", "入力した List から最大2つの要素を削除します.");
+        addSpellPiece(root, "operator_list_add", "Operator: Add To List (MP)", "Adds up to three elements to the input List.", "リストへ追加 (MP)", "入力した List に最大3つの要素を追加します.");
+        addSpellPiece(root, "operator_list_remove", "Operator: Remove From List (MP)", "Removes up to two elements from the input List.", "リストから削除 (MP)", "入力した List から最大2つの要素を削除します.");
         addSpellPiece(root, "operator_list_remove_indices", "Operator: Remove Indexed Elements", "Removes the elements at Number A and Number B from the input List.", "演算子: インデックス要素削除", "入力した List から数値Aと数値Bに対応するインデックスの要素を削除します.");
         addSpellPiece(root, "operator_list_insert", "Operator: List Insert", "Inserts the input element at the specified index in the input List.", "演算子: リストに挿入", "入力した List の指定インデックスへ要素を挿入します.");
         addSpellPiece(root, "operator_list_slice", "Operator: List Slice", "Returns the part of the List from Number A to Number B.", "演算子: リストスライス", "List を 数値A:数値B の範囲で切り出します.");
@@ -2087,10 +2087,10 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addSpellPiece(root, "operator_list_remove_duplicates", "Operator: List Remove Duplicates", "Removes repeated elements from the List, keeping the first of each.", "演算子: リスト重複排除", "List の重複した要素を取り除き, それぞれ最初の1つだけを残します.");
         addSpellPiece(root, "operator_list_reverse", "Operator: List Reverse", "Reverses the order of the List.", "演算子: リスト逆順", "List の並び順を逆にします.");
         addSpellPiece(root, "operator_list_index_of", "Operator: List Index Of", "Returns the index of the first element equal to the input element, or -1.", "演算子: リスト要素検索", "入力した要素と等しい最初の要素のインデックスを返します. 見つからなければ -1 です.");
-        addSpellPiece(root, "operator_list_size", "Operator: List Size (PT)", "Outputs the number of elements in the input List.", "演算子: リストサイズ (PT)", "入力した任意の List の要素数を出力します.");
-        addSpellPiece(root, "operator_list_exclusion", "Operator: List Exclusion (PT)", "Removes the elements in List 2 from the input List 1.", "演算子: リスト除外 (PT)", "入力したリスト1からリスト2に含まれる要素を除外します.");
-        addSpellPiece(root, "operator_list_intersection", "Operator: List Intersection (PT)", "Outputs the elements shared by the two input Lists.", "演算子: リスト共通部分 (PT)", "入力した2つの List に共通する要素を出力します.");
-        addSpellPiece(root, "operator_list_concatenation", "Operator: List Concatenation (PT)", "Combines the two input Lists.", "演算子: リスト結合 (PT)", "入力した2つの List を結合します.");
+        addSpellPiece(root, "operator_list_size", "Operator: List Size (MP)", "Outputs the number of elements in the input List.", "演算子: リストサイズ (MP)", "入力した任意の List の要素数を出力します.");
+        addSpellPiece(root, "operator_list_exclusion", "Operator: List Exclusion (MP)", "Removes the elements in List 2 from the input List 1.", "演算子: リスト除外 (MP)", "入力したリスト1からリスト2に含まれる要素を除外します.");
+        addSpellPiece(root, "operator_list_intersection", "Operator: List Intersection (MP)", "Outputs the elements shared by the two input Lists.", "演算子: リスト共通部分 (MP)", "入力した2つの List に共通する要素を出力します.");
+        addSpellPiece(root, "operator_list_concatenation", "Operator: List Concatenation (MP)", "Combines the two input Lists.", "演算子: リスト結合 (MP)", "入力した2つの List を結合します.");
         addSpellPiece(root, "operator_entity_position_list", "Operator: Entity Position List", "Returns the position of each entity in an Entity List as a Vector List.", "演算子: エンティティ位置リスト", "Entity List の各エンティティの位置を Vector List で返します.");
         addSpellPiece(root, "operator_list_sum", "Operator: List Sum", "Adds up all elements of a Number List or Vector List.", "演算子: リスト合計", "Number List または Vector List の要素をすべて足します.");
         addSpellPiece(root, "operator_list_average", "Operator: List Average", "Returns the average of a Number List or Vector List.", "演算子: リスト平均", "Number List または Vector List の平均を返します.");
@@ -2302,8 +2302,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Additional Spell Pieces";
         });
         root.addProperty("psi.book.category.psitweaks_spell_pieces.desc", switch (locale) {
-            case "ja_jp" -> "PsiTweaks が追加するスペルピースです. 攻撃, 工業処理, 補助用途のものが多く, 設定によっては研究解禁が必要になります.";
-            default -> "Spell pieces added by PsiTweaks. Many are offensive, industrial, or utility-focused, and some require research depending on the config.";
+            case "ja_jp" -> "Magian Panoply が追加するスペルピースです. 攻撃, 工業処理, 補助用途のものが多く, 設定によっては研究解禁が必要になります.";
+            default -> "Spell pieces added by Magian Panoply. Many are offensive, industrial, or utility-focused, and some require research depending on the config.";
         });
 
         addBookPage(root, "trick_explode_no_destroy", "Creates an explosion that deals damage without destroying blocks. Dropped items and experience orbs are not erased by the blast.", "ブロックを破壊しない爆発を起こしてダメージを与えます. ドロップアイテムや経験値オーブは爆発で消滅しません.");
@@ -2535,7 +2535,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "operator_list_replace_element", "Replaces the element at a zero-based index of the selected List mode with Element 1. Negative indexes count back from the end, so -1 is the last element. An index out of range is an error. An Entity List keeps a fixed order, so the new entity may move to another position. Entity Lists and Block Lists cannot hold the same element twice, so replacing with an element already in the List makes it one shorter.", "選択中の List モードで, 0始まりのインデックスにある要素を 要素1 に置き換えます. 負のインデックスは末尾から数え, -1 は末尾の要素です. 範囲外のインデックスはエラーになります. Entity List は並び順が固定なので, 置き換えたエンティティの位置は変わることがあります. Entity List と Block List は同じ要素を2つ持てません. すでに入っている要素で置き換えると, 要素数が1つ減ります.");
         addBookPage(root, "operator_list_remove_duplicates", "Removes repeated elements from the List. The first of each group of equal elements stays, and the order is kept. Elements are compared like Operator: Equal. Entity Lists and Block Lists never hold duplicates, so they are not in the mode menu.", "List から重複した要素を取り除きます. 等しい要素のうち最初の1つだけが残り, 並び順は変わりません. 等しいかどうかは 演算子: 等しい と同じ基準で比べます. Entity List と Block List はもともと重複を持たないので, モードにありません.");
         addBookPage(root, "operator_list_reverse", "Returns the List with its elements in reverse order. Psi always keeps an Entity List in a fixed order, so Entity is not in the mode menu.", "List の要素を逆の順に並べて返します. Entity List は Psi が並び順を固定しているので, モードにありません.");
-        addBookPage(root, "operator_list_index_of", "Searches the List for Element 1 and returns the zero-based index of the first equal element. It returns -1 when nothing matches. Elements are compared like Operator: Equal. The index can go into Selector: Indexed Element (PT) or Operator: List Replace Element.", "List の中から 要素1 を探し, 等しい最初の要素の0始まりのインデックスを返します. 見つからないときは -1 を返します. 等しいかどうかは 演算子: 等しい と同じ基準で比べます. 結果は 取得子: インデックス要素 (PT) や 演算子: リスト要素置換 に渡せます.");
+        addBookPage(root, "operator_list_index_of", "Searches the List for Element 1 and returns the zero-based index of the first equal element. It returns -1 when nothing matches. Elements are compared like Operator: Equal. The index can go into Selector: Indexed Element (MP) or Operator: List Replace Element.", "List の中から 要素1 を探し, 等しい最初の要素の0始まりのインデックスを返します. 見つからないときは -1 を返します. 等しいかどうかは 演算子: 等しい と同じ基準で比べます. 結果は 取得子: インデックス要素 (MP) や 演算子: リスト要素置換 に渡せます.");
         addBookPage(root, "operator_list_size", "Outputs the number of elements in the List.", "List の要素数を出力します.");
         addBookPage(root, "operator_list_exclusion", "Returns a new List by removing elements from List 1 when they are also present in List 2.", "入力したList 1 の要素のうち, List 2 にも含まれる要素を除外して新しいリストとして返します.");
         addBookPage(root, "operator_list_intersection", "Returns a new List containing elements that are present in both input Lists.", "入力した2つのリストでどちらにも含まれる要素を新しいリストとして返します.");
@@ -2806,16 +2806,16 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "MekaSuit Modules";
         });
         root.addProperty("psi.book.page.psitweaks_mekanism_integration.0", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) は $(thing)Psi$(0) を $(thing)Mekanism$(0) の進行へ接続します. 連携要素には, Psi素材を作る冶金吹き込みレシピ, 魔法師能力を伸ばすMekaSuitモジュール, Psi・FE・サイオニック資源を扱う機械があります.$(p)正確なレシピはJEIで確認してください.";
-            default -> "$(thing)PsiTweaks$(0) ties $(thing)Psi$(0) into $(thing)Mekanism$(0) progression. Its integration covers Metallurgic Infusing recipes for Psi materials, MekaSuit modules that improve caster stats, and machines that exchange Psi, FE, and psionic resources.$(p)See JEI for exact recipes.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は $(thing)Psi$(0) を $(thing)Mekanism$(0) の進行へ接続します. 連携要素には, Psi素材を作る冶金吹き込みレシピ, 魔法師能力を伸ばすMekaSuitモジュール, Psi・FE・サイオニック資源を扱う機械があります.$(p)正確なレシピはJEIで確認してください.";
+            default -> "$(thing)Magian Panoply$(0) ties $(thing)Psi$(0) into $(thing)Mekanism$(0) progression. Its integration covers Metallurgic Infusing recipes for Psi materials, MekaSuit modules that improve caster stats, and machines that exchange Psi, FE, and psionic resources.$(p)See JEI for exact recipes.";
         });
         root.addProperty("psi.book.page.psitweaks_mekanism_integration.1", switch (locale) {
-            case "ja_jp" -> "$(item)冶金吹き込み機$(0) では, PsiTweaks の注入タイプを使って主要なPsi素材を作れます. サイジェム注入はレッドストーンを$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)に, 金インゴットを$(item)サイメタル$(0)に変換します.$(p)エボニー注入とアイボリー注入では, $(item)エボニー実体$(0), $(item)アイボリー実体$(0), それぞれのサイメタル派生素材を作れます. さらに$(l:components/psitweaks_chaotic_factor)サイオニック因子$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l), $(l:components/psitweaks_psionic_echo)サイオニックエコー素材$(/l), $(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)へ発展します.";
-            default -> "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with PsiTweaks infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l).";
+            case "ja_jp" -> "$(item)冶金吹き込み機$(0) では, Magian Panoply の注入タイプを使って主要なPsi素材を作れます. サイジェム注入はレッドストーンを$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)に, 金インゴットを$(item)サイメタル$(0)に変換します.$(p)エボニー注入とアイボリー注入では, $(item)エボニー実体$(0), $(item)アイボリー実体$(0), それぞれのサイメタル派生素材を作れます. さらに$(l:components/psitweaks_chaotic_factor)サイオニック因子$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l), $(l:components/psitweaks_psionic_echo)サイオニックエコー素材$(/l), $(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)へ発展します.";
+            default -> "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with Magian Panoply infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l).";
         });
         root.addProperty("psi.book.page.psitweaks_mekanism_integration.2", switch (locale) {
-            case "ja_jp" -> "PsiTweaks は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します. これらはPsi本体のAttributeを使用します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます.";
-            default -> "PsiTweaks adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi. These bonuses use Psi's own attributes.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference.";
+            case "ja_jp" -> "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します. これらはPsi本体のAttributeを使用します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます.";
+            default -> "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi. These bonuses use Psi's own attributes.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference.";
         });
     }
 
@@ -2832,8 +2832,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Upgraded Spell Bullets";
         });
         root.addProperty("psi.book.page.psitweaks_spell_bullets.0", switch (locale) {
-            case "ja_jp" -> "$(thing)PsiTweaks$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています.";
-            default -> "$(thing)PsiTweaks$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています.";
+            default -> "$(thing)Magian Panoply$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available.";
         });
         root.addProperty("psi.book.page.psitweaks_spell_bullets.1", switch (locale) {
             case "ja_jp" -> "術式弾の強化は前段階の術式弾を4つ必要とするため, 非常に高コストです.";
