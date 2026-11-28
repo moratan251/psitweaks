@@ -43,8 +43,8 @@ public class PieceTrickBurst extends PieceTrick {
     private static final float WET_FACTOR = 1.25F;
     private static final double SPLASH_RADIUS = 3.0;
     private static final float SPLASH_FACTOR = 0.4F;
-    private static final double POTENCY_BASE = 1180.0;
-    private static final double POTENCY_PER_POWER = 60.0;
+    private static final double POTENCY_BASE = 850.0;
+    private static final double POTENCY_PER_POWER = 100.0;
     private static final double COST_BASE = 400.0;
     private static final double COST_PER_POWER = 300.0;
     /** The smoke of a killed creature: dark red and near black, for the tinted cloud particle. */

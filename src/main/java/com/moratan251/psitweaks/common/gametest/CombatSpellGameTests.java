@@ -564,7 +564,7 @@ public final class CombatSpellGameTests {
         int[] mine = stats(mineGenesis(Map.of(POWER, 1.0, RADIUS, 3.0)));
         helper.assertTrue(mine[0] == 185 && mine[1] == 990, "Mine Genesis P1 R3: 100+40P+15R / 300+150P+60R², got " + mine[0] + "/" + mine[1]);
         int[] burst = stats(burst(Map.of(POWER, 1.0)));
-        helper.assertTrue(burst[0] == 1240 && burst[1] == 700, "Burst P1: 1180+60P / 400+300P, got " + burst[0] + "/" + burst[1]);
+        helper.assertTrue(burst[0] == 950 && burst[1] == 700, "Burst P1: 850+100P / 400+300P, got " + burst[0] + "/" + burst[1]);
         int[] parade = stats(parade(Map.of(NUMBER, -2.0, TIME, 30.0)));
         helper.assertTrue(parade[0] == 500 && parade[1] == 3150,
                 "Parade N-2 T30: 400+50|N| / T(75+15|N|), got " + parade[0] + "/" + parade[1]);
@@ -587,8 +587,8 @@ public final class CombatSpellGameTests {
     }
 
     /**
-     * The smallest Dancing Blades and Pseudo Meteor need a heavy psimetal CAD (more than flashmetal's 800, within the beta's
-     * 1000); the smallest Burst and Micro Black Hole need a psycheonic metal CAD (more than the heavy alpha's 1200,
+     * The smallest Dancing Blades, Pseudo Meteor and Burst need a heavy psimetal CAD (more than flashmetal's 800, within
+     * the beta's 1000); the smallest Micro Black Hole needs a psycheonic metal CAD (more than the heavy alpha's 1200,
      * within 1500).
      */
     @GameTest(template = TEMPLATE, batch = BATCH)
@@ -598,7 +598,12 @@ public final class CombatSpellGameTests {
         int pseudoMeteor = stats(pseudoMeteor(Map.of(POWER, 0.5, NUMBER, 1.0)))[0];
         helper.assertTrue(pseudoMeteor > 800 && pseudoMeteor <= 1000, "Smallest Pseudo Meteor must need heavy psimetal, got " + pseudoMeteor);
         int burst = stats(burst(Map.of(POWER, 0.5)))[0];
-        helper.assertTrue(burst > 1200 && burst <= 1500, "Smallest Burst must need psycheonic metal, got " + burst);
+        helper.assertTrue(burst > 800 && burst <= 1000, "Smallest Burst must need heavy psimetal, got " + burst);
+        int burstP1 = stats(burst(Map.of(POWER, 1.0)))[0];
+        int heavyBetaPotency = CADComponentLookup.statValue(helper.getLevel().registryAccess(),
+                new ItemStack(PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_BETA.get()), EnumCADStat.POTENCY);
+        helper.assertTrue(burstP1 <= heavyBetaPotency, "Burst at Power 1 must fit a heavy psimetal beta CAD ("
+                + heavyBetaPotency + "), got " + burstP1);
         int gravity = stats(microBlackHole(Map.of(POWER, 0.5, RADIUS, 3.0)))[0];
         helper.assertTrue(gravity > 1200 && gravity <= 1500, "Smallest Micro Black Hole must need psycheonic metal, got " + gravity);
         helper.succeed();
