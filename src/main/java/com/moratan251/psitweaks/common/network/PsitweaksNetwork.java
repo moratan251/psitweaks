@@ -9,7 +9,7 @@ public final class PsitweaksNetwork {
     }
 
     public static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(Psitweaks.MOD_ID).versioned("27");
+        PayloadRegistrar registrar = event.registrar(Psitweaks.MOD_ID).versioned("28");
         registrar.playToClient(MessageSpellUnlockSync.TYPE, MessageSpellUnlockSync.STREAM_CODEC, MessageSpellUnlockSync::handle);
         registrar.playToClient(MessageMaterialMutationSync.TYPE, MessageMaterialMutationSync.STREAM_CODEC,
                 MessageMaterialMutationSync::handle);
@@ -43,6 +43,7 @@ public final class PsitweaksNetwork {
                 MessagePsiLinkGeneratorSettingsSync.STREAM_CODEC,
                 MessagePsiLinkGeneratorSettingsSync::handle
         );
+        registrar.playToServer(MessageDancingBladeThrow.TYPE, MessageDancingBladeThrow.STREAM_CODEC, MessageDancingBladeThrow::handle);
         registrar.playToServer(
                 MessageAutonomousCasterAction.TYPE,
                 MessageAutonomousCasterAction.STREAM_CODEC,

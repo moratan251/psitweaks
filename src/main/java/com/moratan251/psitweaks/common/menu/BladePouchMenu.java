@@ -20,14 +20,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The eight sword slots of a Blade Pouch held in one hand. Every change is written back to the pouch at once; the pouch
+ * The five sword slots of a Blade Pouch held in one hand, laid out like a hopper. Every change is written back to the pouch at once; the pouch
  * itself cannot be moved while the screen is open, and the screen closes if that pouch leaves the hand (or the selected
  * hotbar slot changes), so edits can never land on another item. While the player's blades are out the swords are in
  * use and the sword slots are locked.
  */
 public class BladePouchMenu extends AbstractContainerMenu {
-    public static final int SWORDS_X = 8;
-    public static final int SWORDS_Y = 18;
+    public static final int SWORDS_X = 44;
+    public static final int SWORDS_Y = 20;
     private static final int POUCH_END = BladePouches.SLOT_COUNT;
     private static final int OFFHAND_SWAP_BUTTON = 40;
 
@@ -60,6 +60,8 @@ public class BladePouchMenu extends AbstractContainerMenu {
             }
         };
 
+        // Swords past the five slots (a pouch from when it held eight) go back to the player before the slots are read.
+        BladePouches.returnOverflow(player, pouch);
         if (BladePouches.isPouch(pouch)) {
             List<ItemStack> stored = BladePouches.contents(pouch);
             for (int slot = 0; slot < BladePouches.SLOT_COUNT; slot++) {
@@ -72,16 +74,16 @@ public class BladePouchMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 49 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 51 + row * 18));
             }
         }
         int locked = -1;
         for (int col = 0; col < 9; col++) {
             if (col == hotbarSlot) {
                 locked = slots.size();
-                addSlot(new LockedSlot(playerInventory, col, 8 + col * 18, 107));
+                addSlot(new LockedSlot(playerInventory, col, 8 + col * 18, 109));
             } else {
-                addSlot(new Slot(playerInventory, col, 8 + col * 18, 107));
+                addSlot(new Slot(playerInventory, col, 8 + col * 18, 109));
             }
         }
         this.lockedSlot = locked;

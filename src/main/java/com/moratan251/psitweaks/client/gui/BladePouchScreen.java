@@ -8,20 +8,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The Blade Pouch screen: a one-row chest with eight sword slots, greyed out while the blades are out. */
+/** The Blade Pouch screen: a hopper's five slots holding the swords, greyed out while the blades are out. */
 public class BladePouchScreen extends AbstractContainerScreen<BladePouchMenu> {
     private static final ResourceLocation BACKGROUND =
-            ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
-    private static final int ROW_HEIGHT = 18 + 17;
-    /** The chest row has nine slots; the ninth is painted over with the panel colour. */
-    private static final int PANEL_COLOR = 0xFFC6C6C6;
+            ResourceLocation.withDefaultNamespace("textures/gui/container/hopper.png");
     private static final int LOCKED_SHADE = 0xA0303030;
     private static final int LOCKED_TEXT_COLOR = 0xB02E26;
     private static final Component DEPLOYED = Component.translatable("gui.psitweaks.blade_pouch.deployed");
 
     public BladePouchScreen(BladePouchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        imageHeight = 114 + 18;
+        imageHeight = 133;
         inventoryLabelY = imageHeight - 94;
     }
 
@@ -50,10 +47,6 @@ public class BladePouchScreen extends AbstractContainerScreen<BladePouchMenu> {
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, ROW_HEIGHT);
-        guiGraphics.blit(BACKGROUND, leftPos, topPos + ROW_HEIGHT, 0, 126, imageWidth, 96);
-        int spareX = leftPos + BladePouchMenu.SWORDS_X + BladePouches.SLOT_COUNT * 18 - 1;
-        int spareY = topPos + BladePouchMenu.SWORDS_Y - 1;
-        guiGraphics.fill(spareX, spareY, spareX + 18, spareY + 18, PANEL_COLOR);
+        guiGraphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 }

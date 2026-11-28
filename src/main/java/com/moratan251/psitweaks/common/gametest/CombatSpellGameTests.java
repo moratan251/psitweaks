@@ -70,6 +70,7 @@ import java.util.UUID;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -101,6 +102,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -2180,6 +2182,9 @@ public final class CombatSpellGameTests {
         var player = caster(helper, new BlockPos(2, 0, 2), "blades-caster");
         var context = new SpellContext().setPlayer(player);
         var husk = husk(helper, new BlockPos(4, 0, 4), false);
+        // Five cuts of 4 would fell a husk of 20.
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40.0);
+        husk.setHealth(40.0F);
         var pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(0, 0, 4));
         pig.setNoAi(true);
         AABB area = helper.getBounds().inflate(8);
@@ -2199,17 +2204,17 @@ public final class CombatSpellGameTests {
                 "Casting again must replace the blades with the pouch's swords");
         helper.assertTrue(BladePouches.swords(pouch).size() == 1, "The swords must stay in the pouch");
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(husk.getHealth() <= 16 + EPSILON,
+                .thenWaitUntil(() -> helper.assertTrue(husk.getHealth() <= 36 + EPSILON,
                         "A cut of a wooden sword expected, health " + husk.getHealth()))
                 .thenWaitUntil(() -> {
                     var left = helper.getLevel().getEntitiesOfClass(EntityDancingBlade.class, area);
-                    helper.assertTrue(left.isEmpty(), "Blades must fade after three cuts each: " + left.stream()
+                    helper.assertTrue(left.isEmpty(), "Blades must fade after five cuts each: " + left.stream()
                             .map(blade -> blade.tickCount + "t state " + blade.getState() + " at "
                                     + blade.position().subtract(helper.absoluteVec(Vec3.ZERO)))
                             .toList() + ", husk " + husk.getHealth());
                 })
                 .thenExecute(() -> {
-                    helper.assertTrue(near(husk.getHealth(), 8), "One blade x three cuts x 4 expected, health " + husk.getHealth());
+                    helper.assertTrue(near(husk.getHealth(), 20), "One blade x five cuts x 4 expected, health " + husk.getHealth());
                     helper.assertTrue(near(pig.getHealth(), pig.getMaxHealth()), "Blades must leave animals alone");
                     helper.assertTrue(player.isAlive(), "Caster gone");
                 })
@@ -2229,6 +2234,31 @@ public final class CombatSpellGameTests {
                 "With an empty pouch the spell must fail with the empty-item error naming the Blade Pouch");
         helper.assertTrue(!BladePouches.isSword(new ItemStack(Items.IRON_AXE)) && BladePouches.isSword(new ItemStack(Items.IRON_SWORD)),
                 "Only #minecraft:swords go in a pouch");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void bladePouchHoldsFiveSwordsAndGivesOlderOverflowBack(GameTestHelper helper) {
+        var player = caster(helper, new BlockPos(2, 0, 2), "pouch-overflow");
+        List<ItemStack> eight = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            eight.add(new ItemStack(Items.WOODEN_SWORD));
+        }
+        var pouch = new ItemStack(PsitweaksItems.BLADE_POUCH.get());
+        BladePouches.setContents(pouch, eight);
+        helper.assertTrue(BladePouches.SLOT_COUNT == 5 && BladePouches.swords(pouch).size() == 5,
+                "A pouch must keep five swords, got " + BladePouches.swords(pouch).size());
+
+        // A pouch saved when it held eight swords: only five deploy, and the other three go back to the player.
+        pouch.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(eight));
+        helper.assertTrue(BladePouches.deployableSwords(pouch).size() == 5, "Only the five slots may deploy");
+        player.getInventory().setItem(9, pouch);
+        helper.assertTrue(BladePouches.returnOverflow(player, pouch), "The swords past the slots must be given back");
+        helper.assertTrue(BladePouches.swords(pouch).size() == 5 && pouch.get(DataComponents.CONTAINER).getSlots() <= 5,
+                "The pouch must keep its first five swords");
+        int returned = player.getInventory().countItem(Items.WOODEN_SWORD);
+        helper.assertTrue(returned == 3, "Three swords must come back to the inventory, got " + returned);
+        helper.assertTrue(!BladePouches.returnOverflow(player, pouch), "Nothing more to give back");
         helper.succeed();
     }
 

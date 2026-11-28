@@ -2417,11 +2417,17 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "指定位置から方向へ圧縮した空気の弾を撃ち出します. 弾丸の射程は24ブロックです.$(br)"
                         + "弾が直撃した生物には $(thing)4.5 + 4.5×威力$(0) のダメージを与え, 弾はそこで消えます. 弾の周りの圧力波にかすったときのダメージは直撃の1/3で, 弾はそのまま飛び続けます.");
         addBookPage(root, "trick_dancing_blades.0",
-                "Deploys all swords in your $(l:items/psitweaks_blade_pouch)$(o)$(item)Blade Pouch$(0)$(/l) around you as spectral blades. They dart at hostile creatures within 16 blocks, slash them, and return, fading after 3 attacks or 15 seconds.",
-                "術者の$(l:items/psitweaks_blade_pouch)$(o)$(item)ブレードポーチ$(0)$(/l)に入っている剣をすべて術者の周囲に展開します. 刃は16ブロック以内の敵対的な生物へ飛びかかって斬りつけ, 術者のもとへ戻ります. 刃は3回の攻撃を行うか15秒の経過で消滅します.");
+                "Deploys all swords in your $(l:items/psitweaks_blade_pouch)$(o)$(item)Blade Pouch$(0)$(/l) around you as spectral blades. They dart at hostile creatures within 16 blocks, slash them, and return, fading after 5 attacks or 15 seconds.",
+                "術者の$(l:items/psitweaks_blade_pouch)$(o)$(item)ブレードポーチ$(0)$(/l)に入っている剣をすべて術者の周囲に展開します. 刃は16ブロック以内の敵対的な生物へ飛びかかって斬りつけ, 術者のもとへ戻ります. 刃は5回の攻撃を行うか15秒の経過で消滅します.");
         addBookPage(root, "trick_dancing_blades.1",
                 "Each slash deals the sword's attack damage scaled by Phenomenon Interference and applies enchantments without consuming durability. Recasting redeploys the blades.$(p)Set optional $(thing)Indiscriminate$(0) to non-zero to also target animals and villagers (sparing you, allies, and pets).",
                 "1回の斬撃のダメージは, その剣で攻撃した際のダメージに事象干渉力を掛けたもので, エンチャント効果も働きます. 剣の耐久値は減りません. もう一度唱えると刃を再展開します.$(p)$(thing)無差別$(0) (省略可) に0以外を入れると, 刃は動物や村人を含むあらゆる生物を狙います(術者・味方・ペットは除く).");
+        addBookPage(root, "trick_dancing_blades.2",
+                "When a player casts it, the blades follow their moves. They go for the enemy you look at first.$(br)While you sneak, they gather close. They cut only enemies that come near and knock down arrows and other projectiles flying at you, using up one attack each.",
+                "術者がプレイヤーなら, 展開した刃を動きで操れます. 刃は視線の先にいる敵を優先して斬ります.$(br)スニーク中は刃が術者のそばに集まります. 近づいた敵だけを斬り, 術者へ飛んでくる矢などを弾き落とします. 1回弾くと攻撃1回分を使います.");
+        addBookPage(root, "trick_dancing_blades.3",
+                "Hold sneak for about a second and let go to fire them along your line of sight. They cut every enemy in their path, using up one attack if they cut anything.$(br)Left-click empty space with a CAD in hand to throw just one blade the same way.",
+                "1秒ほどスニークしてから離すと, 刃が視線の方向へ一直線に飛びます. 通り道の敵をまとめて斬り, 何か斬れたら攻撃1回分を使います.$(br)CADを持って何もない所を左クリックすると, 刃が1本だけ同じように飛びます.");
         addBookPage(root, "trick_pseudo_meteor.0",
                 "Calls down Number pseudo meteors (max 16) around the position, homing in on nearby hostile creatures in order or landing near the position.$(p)Set optional Indiscriminate to non-zero to also target animals and villagers (sparing you, allies, and pets).",
                 "数値個(上限16)の疑似隕石を指定位置の周囲へ順に降らせます. 近くの敵対的な生物を近い順に追尾し, 該当がいなければ指定位置周辺に落ちます.$(p)無差別(省略可)に0以外を入れると動物や村人も狙います(術者・味方・ペットは除く).");
@@ -3272,8 +3278,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
         root.addProperty("psitweaks.spellerror.required_item_empty",
                 japanese ? "エラー: %sに術式で使えるものが入っていません." : "ERROR: The %s holds nothing the spell can use.");
         root.addProperty("psi.book.page.psitweaks_item.blade_pouch.0", japanese
-                ? "剣を8本まで入れておけるポーチです. 使うとGUIが開き, $(thing)#minecraft:swords$(0) の剣だけを入れられます.$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)作動式: ダンシングブレイズ$(0)$(/l) は, このポーチの剣をすべて展開して斬りつけます. 刃を展開している間は, ポーチの剣を出し入れできません."
-                : "A pouch that holds up to 8 swords. Using it opens a GUI that only accepts items in $(thing)#minecraft:swords$(0).$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)Trick: Dancing Blades$(0)$(/l) deploys every sword in it. While the blades are out, swords cannot be put in or taken out.");
+                ? "剣を5本まで入れておけるポーチです. 使うとGUIが開き, $(thing)#minecraft:swords$(0) の剣だけを入れられます.$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)作動式: ダンシングブレイズ$(0)$(/l) は, このポーチの剣をすべて展開して斬りつけます. 刃を展開している間は, ポーチの剣を出し入れできません."
+                : "A pouch that holds up to 5 swords. Using it opens a GUI that only accepts items in $(thing)#minecraft:swords$(0).$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)Trick: Dancing Blades$(0)$(/l) deploys every sword in it. While the blades are out, swords cannot be put in or taken out.");
         root.addProperty("psi.book.page.psitweaks_item.blade_pouch.1", japanese
                 ? "使われるポーチは1つだけです. フィルタカードと同じく, Curiosのスロット(どのスロットにも装備できます)を先に, 次にメインハンド, オフハンド, ホットバー, インベントリの順で探し, 最初に見つかったポーチを使います."
                 : "Only one pouch is used at a time. As with the Filter Card, the Curios slots (it fits any slot) are searched first, then the main hand, the offhand, the hotbar and the inventory, and the first pouch found is used.");

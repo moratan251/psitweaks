@@ -12,6 +12,7 @@ import vazkii.psi.api.spell.SpellCastEvent;
 import vazkii.psi.api.spell.PieceKnowledgeEvent;
 
 import com.moratan251.psitweaks.client.BladePouchClient;
+import com.moratan251.psitweaks.client.DancingBladeClient;
 import com.moratan251.psitweaks.client.FilterCardClient;
 import com.moratan251.psitweaks.client.SpellUnlockClientEvents;
 import com.moratan251.psitweaks.client.combat.CombatEffectsClient;
@@ -201,6 +202,7 @@ public class Psitweaks {
             SpellUnlockClientEvents.register();
             FilterCardClient.registerEvents();
             BladePouchClient.registerEvents();
+            DancingBladeClient.registerEvents();
             CombatEffectsClient.registerEvents(modEventBus);
             com.moratan251.psitweaks.client.SilenceZoneSounds.registerEvents();
             com.moratan251.psitweaks.client.SpellGramIntegrityHud.registerEvents(modEventBus);

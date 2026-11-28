@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -16,9 +17,10 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
+import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
-/** Blade Pouch: holds up to eight swords for Trick: Dancing Blades. Using it opens its slots. */
+/** Blade Pouch: holds up to five swords for Trick: Dancing Blades. Using it opens its slots. */
 public class ItemBladePouch extends Item implements ICurioItem {
     public ItemBladePouch(Properties properties) {
         super(properties.stacksTo(1));
@@ -31,6 +33,21 @@ public class ItemBladePouch extends Item implements ICurioItem {
             serverPlayer.openMenu(new BladePouchMenu.Provider(hand, stack.getHoverName()), buf -> buf.writeEnum(hand));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    /** A pouch from when it held eight swords gives the ones past its five slots back to its holder. */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        if (!level.isClientSide && entity instanceof Player player) {
+            BladePouches.returnOverflow(player, stack);
+        }
+    }
+
+    @Override
+    public void curioTick(SlotContext slotContext, ItemStack stack) {
+        if (slotContext.entity() instanceof Player player) {
+            BladePouches.returnOverflow(player, stack);
+        }
     }
 
     /** A pouch burnt or destroyed as an item entity drops its swords, like a shulker box. */

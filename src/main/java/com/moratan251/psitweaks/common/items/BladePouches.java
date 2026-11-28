@@ -16,7 +16,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * same order as Filter Cards ({@link CarriedItems}).
  */
 public final class BladePouches {
-    public static final int SLOT_COUNT = 8;
+    public static final int SLOT_COUNT = 5;
 
     private BladePouches() {
     }
@@ -92,6 +92,34 @@ public final class BladePouches {
             }
         }
         return false;
+    }
+
+    /**
+     * Gives back the swords a pouch holds past its {@link #SLOT_COUNT} slots (pouches made when it held eight), into the
+     * player's inventory or dropped at their feet when it is full, so the slot count going down never eats a sword.
+     *
+     * @return whether anything was given back
+     */
+    public static boolean returnOverflow(Player player, ItemStack pouch) {
+        if (!isPouch(pouch) || player.level().isClientSide) {
+            return false;
+        }
+        ItemContainerContents stored = pouch.get(DataComponents.CONTAINER);
+        if (stored == null || stored.getSlots() <= SLOT_COUNT) {
+            return false;
+        }
+        List<ItemStack> overflow = new ArrayList<>();
+        for (int slot = SLOT_COUNT; slot < stored.getSlots(); slot++) {
+            ItemStack stack = stored.getStackInSlot(slot);
+            if (!stack.isEmpty()) {
+                overflow.add(stack.copy());
+            }
+        }
+        setContents(pouch, contents(pouch));
+        for (ItemStack stack : overflow) {
+            player.getInventory().placeItemBackInInventory(stack);
+        }
+        return !overflow.isEmpty();
     }
 
     /** The pouch spells draw from, or empty when the player carries none. */

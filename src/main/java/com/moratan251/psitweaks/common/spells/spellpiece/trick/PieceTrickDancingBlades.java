@@ -26,11 +26,12 @@ import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.piece.PieceTrick;
 
 /**
- * Deploys every sword in the caster's Blade Pouch (up to eight) as a spectral blade circling the caster. Each one darts
+ * Deploys every sword in the caster's Blade Pouch (up to five) as a spectral blade circling the caster. Each one darts
  * at a hostile creature nearby and cuts it as its sword would, three times, then fades; all of them fade after fifteen
  * seconds at most. The swords stay in the pouch and lose no durability; a sword with no durability left (a broken
  * psimetal sword) is not deployed. With a non-zero Indiscriminate input the blades go after any creature instead (see
- * {@link CombatSpellHelper#isIndiscriminateTarget}).
+ * {@link CombatSpellHelper#isIndiscriminateTarget}). A player caster steers the blades by looking and sneaking (see
+ * {@link EntityDancingBlade}).
  */
 public class PieceTrickDancingBlades extends PieceTrick implements RequiredItemPiece {
     /** Fixed, since how many swords the pouch holds is only known when the spell runs: sized for a full pouch. */
