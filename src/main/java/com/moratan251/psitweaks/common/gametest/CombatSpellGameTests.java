@@ -571,7 +571,7 @@ public final class CombatSpellGameTests {
         int[] airBullet = stats(airBullet(Map.of(POWER, 1.0)));
         helper.assertTrue(airBullet[0] == 120 && airBullet[1] == 420, "Air Bullet P1, got " + airBullet[0] + "/" + airBullet[1]);
         int[] blades = stats(dancingBlades(Map.of()));
-        helper.assertTrue(blades[0] == 900 && blades[1] == 1500, "Dancing Blades has fixed stats, got " + blades[0] + "/" + blades[1]);
+        helper.assertTrue(blades[0] == 900 && blades[1] == 2400, "Dancing Blades has fixed stats, got " + blades[0] + "/" + blades[1]);
         int[] pseudoMeteor = stats(pseudoMeteor(Map.of(POWER, 1.0, NUMBER, 17.0)));
         helper.assertTrue(pseudoMeteor[0] == 1280 && pseudoMeteor[1] == 3280,
                 "Meteors must be capped at 16 (760+40P+30N / 400+N(100+80P)), got " + pseudoMeteor[0] + "/" + pseudoMeteor[1]);

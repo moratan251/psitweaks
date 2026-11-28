@@ -67,9 +67,16 @@ public class EntityDancingBlade extends CombatSpellEntity {
     private static final int VOLLEY_STAGGER = 2;
     /** How close to a creature a volleying blade must pass to cut it. */
     private static final double VOLLEY_MARGIN = 0.5;
-    /** How far out guarding blades watch for projectiles, and how many ticks ahead one must be due to reach the caster. */
+    /**
+     * Guarding blades knock down projectiles flying at the caster (passing within {@link #INTERCEPT_MARGIN} of the
+     * caster's body) once they come within {@link #GUARD_REACH} of the caster's center. A projectile moves its whole
+     * speed in one tick, so a fast one (a full-power arrow flies 3 blocks a tick) could leap from just outside that reach
+     * into the caster between two looks: one due to arrive within {@link #INTERCEPT_DUE_TICKS} ticks is met at the edge of
+     * the reach already. {@link #INTERCEPT_SCAN} is how far out the blades look, enough for projectiles up to about
+     * 10 blocks a tick.
+     */
     private static final double INTERCEPT_SCAN = 12.0;
-    private static final double INTERCEPT_LOOKAHEAD = 5.0;
+    private static final double INTERCEPT_DUE_TICKS = 1.5;
     private static final double INTERCEPT_MARGIN = 1.0;
     /** How far off the line of sight a creature may stand and still count as looked at. */
     private static final double LOOK_MARGIN = 0.5;
@@ -289,8 +296,9 @@ public class EntityDancingBlade extends CombatSpellEntity {
     private void tickStrike(ServerLevel level, LivingEntity caster) {
         Entity target = targetUuid != null ? level.getEntity(targetUuid) : null;
         if (!AttackRules.isTargetable(target) || !target.isAlive() || stateTicks > STRIKE_TIMEOUT
-                || target.distanceToSqr(caster) > (SEEK_RANGE + 8.0) * (SEEK_RANGE + 8.0)
-                || (guarding && !withinGuard(caster, target, 1.0))) {
+                || target.distanceToSqr(caster) > (SEEK_RANGE + 8.0) * (SEEK_RANGE + 8.0)) {
+            // A blade already flying at a creature finishes its cut even when the caster starts sneaking; only then does
+            // it come back to guard.
             setState(RETURN);
             return;
         }
@@ -482,7 +490,7 @@ public class EntityDancingBlade extends CombatSpellEntity {
 
     /**
      * Knocks down a projectile about to reach the caster (not one of the caster's own, their pets' or allies'), using up
-     * one strike.
+     * one strike. The blade meets it within {@link #GUARD_REACH} of the caster.
      *
      * @return whether one was knocked down
      */
@@ -492,8 +500,11 @@ public class EntityDancingBlade extends CombatSpellEntity {
         }
         AABB guard = caster.getBoundingBox().inflate(INTERCEPT_MARGIN);
         for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, caster.getBoundingBox().inflate(INTERCEPT_SCAN),
-                projectile -> projectile.isAlive() && isThreat(caster, projectile, guard))) {
-            Vec3 at = projectile.position();
+                Projectile::isAlive)) {
+            Vec3 at = meetingPoint(caster, projectile, guard);
+            if (at == null) {
+                continue;
+            }
             projectile.discard();
             setPos(at.x, at.y, at.z);
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.3);
@@ -506,17 +517,51 @@ public class EntityDancingBlade extends CombatSpellEntity {
         return false;
     }
 
-    private static boolean isThreat(LivingEntity caster, Projectile projectile, AABB guard) {
+    /**
+     * Where a guarding blade meets a projectile flying at the caster: where it is, once within {@link #GUARD_REACH} of
+     * the caster's center, or where its path comes within that reach, when it is still outside but due to reach the
+     * caster before the blades look again. {@code null} when it is no threat yet.
+     */
+    @Nullable
+    private static Vec3 meetingPoint(LivingEntity caster, Projectile projectile, AABB guard) {
         Vec3 motion = projectile.getDeltaMovement();
-        if (motion.lengthSqr() < 0.01) {
-            return false;
+        double speed = motion.length();
+        if (speed < 0.1) {
+            return null;
         }
         Entity owner = projectile.getOwner();
         if (owner != null && (AttackRules.isCasterOrTheirPet(caster, owner) || AttackRules.isAlly(caster, owner))) {
-            return false;
+            return null;
         }
         Vec3 from = projectile.position();
-        return guard.contains(from) || guard.clip(from, from.add(motion.scale(INTERCEPT_LOOKAHEAD))).isPresent();
+        Vec3 center = CombatSpellHelper.center(caster);
+        double distance = from.distanceTo(center);
+        boolean near = distance <= GUARD_REACH;
+        Vec3 direction = motion.scale(1.0 / speed);
+        double due = speed * INTERCEPT_DUE_TICKS;
+        double impact = 0.0;
+        if (!guard.contains(from)) {
+            // A projectile within reach is judged on the whole way through it, however slow.
+            double look = near ? Math.max(due, distance + GUARD_REACH) : due;
+            var hit = guard.clip(from, from.add(direction.scale(look)));
+            if (hit.isEmpty()) {
+                return null;
+            }
+            impact = hit.get().distanceTo(from);
+            // A wall in between stops it anyway; this also passes over an arrow stuck in a block, which keeps the motion it hit with.
+            HitResult wall = projectile.level().clip(new ClipContext(from, hit.get(), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, projectile));
+            if (wall.getType() != HitResult.Type.MISS) {
+                return null;
+            }
+        }
+        if (near) {
+            return from;
+        }
+        // The guard box lies inside the reach, so a path into it crosses the reach's edge before it gets there.
+        double along = direction.dot(center.subtract(from));
+        double entry = along - Math.sqrt(Math.max(0.0, along * along - (distance * distance - GUARD_REACH * GUARD_REACH)));
+        return from.add(direction.scale(Mth.clamp(entry, 0.0, impact)));
     }
 
     private void setState(byte state) {

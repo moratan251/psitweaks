@@ -36,7 +36,7 @@ import vazkii.psi.api.spell.piece.PieceTrick;
 public class PieceTrickDancingBlades extends PieceTrick implements RequiredItemPiece {
     /** Fixed, since how many swords the pouch holds is only known when the spell runs: sized for a full pouch. */
     public static final int POTENCY = 900;
-    public static final int COST = 1500;
+    public static final int COST = 2400;
 
     private SpellParam<Number> indiscriminate;
 

@@ -4,6 +4,7 @@ import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.entities.combat.EntityDancingBlade;
 import com.moratan251.psitweaks.common.items.BladePouches;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
+import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickDancingBlades;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,31 +105,114 @@ public final class DancingBladeGestureGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * An arrow from nobody, flying level from {@code from} (relative) along {@code motion} (blocks a tick, horizontal).
+     * The test box is walled in, so the arrows stay inside it.
+     */
+    private static Arrow arrow(GameTestHelper helper, Vec3 from, Vec3 motion) {
+        Vec3 at = helper.absoluteVec(from);
+        Arrow arrow = EntityType.ARROW.create(helper.getLevel());
+        arrow.setNoGravity(true);
+        arrow.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        arrow.setDeltaMovement(motion);
+        helper.getLevel().addFreshEntity(arrow);
+        return arrow;
+    }
+
+    /** Remembers where the caster's one blade stood the tick the arrow vanished: where it met the arrow. */
+    private static void waitForTheBlock(GameTestHelper helper, ServerPlayer player, Arrow[] arrow, Vec3[] met) {
+        if (met[0] == null && arrow[0].isRemoved()) {
+            met[0] = blades(helper, player).get(0).position();
+        }
+        helper.assertTrue(met[0] != null, "The arrow must be knocked down");
+    }
+
     @GameTest(template = TEMPLATE, batch = BATCH + "_guard", timeoutTicks = 200)
-    public static void sneakingCasterHasItsBladesKnockDownArrows(GameTestHelper helper) throws Exception {
-        ServerPlayer player = caster(helper, "blade-guard", new Vec3(2.5, 1.0, 2.5), -90.0F, 1);
+    public static void sneakingCasterHasItsBladesKnockDownArrowsNearby(GameTestHelper helper) throws Exception {
+        ServerPlayer player = caster(helper, "blade-guard", new Vec3(0.5, 1.0, 0.5), 135.0F, 1);
         Runnable cleanup = cleanup(helper, player);
         player.setShiftKeyDown(true);
         deploy(player);
         Arrow[] arrow = new Arrow[1];
-        helper.runAfterDelay(AFTER_SPAWN_INVULNERABILITY, () -> {
-            // An arrow from nobody, flying straight at the caster's chest from 5 blocks out.
-            Vec3 from = helper.absoluteVec(new Vec3(7.5, 2.2, 2.5));
-            arrow[0] = EntityType.ARROW.create(helper.getLevel());
-            arrow[0].setNoGravity(true);
-            arrow[0].moveTo(from.x, from.y, from.z, 90.0F, 0.0F);
-            arrow[0].setDeltaMovement(-1.5, 0.0, 0.0);
-            helper.getLevel().addFreshEntity(arrow[0]);
-        });
+        Vec3[] met = new Vec3[1];
+        // A slow arrow from the far corner, about 5.7 blocks out: the blades wait until it comes within about 3 blocks.
+        double speed = 0.5 / Math.sqrt(2.0);
+        helper.runAfterDelay(AFTER_SPAWN_INVULNERABILITY,
+                () -> arrow[0] = arrow(helper, new Vec3(4.5, 2.2, 4.5), new Vec3(-speed, 0.0, -speed)));
         helper.startSequence()
                 .thenIdle(AFTER_SPAWN_INVULNERABILITY + 1)
-                .thenWaitUntil(() -> helper.assertTrue(arrow[0] != null && arrow[0].isRemoved(), "The arrow must be knocked down"))
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(arrow[0].isRemoved() || arrow[0].distanceTo(player) <= 4.3, "The arrow must come on");
+                    helper.assertFalse(arrow[0].isRemoved(), "An arrow over 4 blocks out must not be knocked down yet");
+                })
+                .thenWaitUntil(() -> waitForTheBlock(helper, player, arrow, met))
                 .thenExecute(() -> {
                     try {
+                        double distance = met[0].distanceTo(CombatSpellHelper.center(player));
+                        helper.assertTrue(distance <= 3.0 + EPSILON, "The blade must meet the arrow within 3 blocks, met it " + distance + " out");
                         helper.assertTrue(player.getHealth() >= player.getMaxHealth() - EPSILON,
                                 "The arrow must not reach the caster, health " + player.getHealth());
                         helper.assertTrue(blades(helper, player).size() == 1, "Knocking down one arrow uses one of five strikes");
                     } finally {
+                        cleanup.run();
+                    }
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH + "_guard_fast", timeoutTicks = 200)
+    public static void guardingBladesKnockDownAFullPowerArrowBeforeItLeapsPastThem(GameTestHelper helper) throws Exception {
+        ServerPlayer player = caster(helper, "blade-guard-fast", new Vec3(0.5, 1.0, 2.5), -90.0F, 1);
+        Runnable cleanup = cleanup(helper, player);
+        player.setShiftKeyDown(true);
+        deploy(player);
+        Arrow[] arrow = new Arrow[1];
+        Vec3[] met = new Vec3[1];
+        // A full-power bow arrow flies 3 blocks a tick. The blades first see this one just over 3 blocks out, outside
+        // their reach, yet its next tick would carry it into the caster: they must meet it at the edge of their reach.
+        helper.runAfterDelay(AFTER_SPAWN_INVULNERABILITY,
+                () -> arrow[0] = arrow(helper, new Vec3(3.7, 2.2, 2.5), new Vec3(-3.0, 0.0, 0.0)));
+        helper.startSequence()
+                .thenIdle(AFTER_SPAWN_INVULNERABILITY + 1)
+                .thenWaitUntil(() -> waitForTheBlock(helper, player, arrow, met))
+                .thenExecute(() -> {
+                    try {
+                        helper.assertTrue(player.getHealth() >= player.getMaxHealth() - EPSILON,
+                                "The arrow must not slip past the blades, health " + player.getHealth());
+                        double distance = met[0].distanceTo(CombatSpellHelper.center(player));
+                        helper.assertTrue(distance <= 3.0 + EPSILON && distance >= 2.5,
+                                "The blade must meet the arrow at the edge of its reach, met it " + distance + " out");
+                    } finally {
+                        cleanup.run();
+                    }
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH + "_guard_strike", timeoutTicks = 200)
+    public static void aBladeAlreadyFlyingAtAnEnemyFinishesItsCutWhenTheCasterSneaks(GameTestHelper helper) throws Exception {
+        // Corner to corner: the husk stands farther out than guarding blades cut.
+        ServerPlayer player = caster(helper, "blade-guard-strike", new Vec3(0.5, 1.0, 0.5), -45.0F, 1);
+        Runnable cleanup = cleanup(helper, player);
+        Husk husk = husk(helper, new Vec3(4.5, 1.0, 4.5));
+        deploy(player);
+        float[] afterCut = new float[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(blades(helper, player).get(0).getState() == EntityDancingBlade.STRIKE,
+                        "The blade must fly at the husk"))
+                .thenExecute(() -> player.setShiftKeyDown(true))
+                .thenWaitUntil(() -> helper.assertTrue(husk.getHealth() < husk.getMaxHealth() - EPSILON,
+                        "The flying blade must finish its cut though the caster sneaks, health " + husk.getHealth()))
+                .thenExecute(() -> afterCut[0] = husk.getHealth())
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    try {
+                        helper.assertTrue(husk.getHealth() >= afterCut[0] - EPSILON,
+                                "After the cut the blade must come back to guard, not go for the husk again, health " + husk.getHealth());
+                        helper.assertTrue(blades(helper, player).get(0).getState() != EntityDancingBlade.STRIKE,
+                                "The blade must be back with the caster");
+                    } finally {
+                        player.setShiftKeyDown(false);
                         cleanup.run();
                     }
                 })
@@ -168,6 +252,7 @@ public final class DancingBladeGestureGameTests {
                 })
                 .thenSucceed();
     }
+
     @GameTest(template = TEMPLATE, batch = BATCH + "_throw", timeoutTicks = 200)
     public static void aClickWithACadThrowsOneBladeDownTheLineOfSight(GameTestHelper helper) throws Exception {
         // Along the box's diagonal, as for the volley: two husks in a row, too far for the blades to have gone for them.
