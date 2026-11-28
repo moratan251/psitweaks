@@ -46,6 +46,7 @@ public class PsitweaksSpellUnlockProvider implements DataProvider {
         spellUnlock(entries, "material_mutation", "trick_material_mutation", PsitweaksItems.PROGRAM_MATERIAL_MUTATION);
         spellUnlock(entries, "mass_block_break", "trick_mass_block_break", PsitweaksItems.PROGRAM_MASS_BLOCK_BREAK);
         spellUnlock(entries, "mass_harvest", "trick_mass_harvest", PsitweaksItems.PROGRAM_MASS_HARVEST);
+        spellUnlock(entries, "ender_chest", "trick_ender_chest", PsitweaksItems.PROGRAM_ENDER_CHEST);
         spellUnlock(entries, "chain_lightning", "trick_chain_lightning", PsitweaksItems.PROGRAM_CHAIN_LIGHTNING);
         spellUnlock(entries, "mine_genesis", "trick_mine_genesis", PsitweaksItems.PROGRAM_MINE_GENESIS);
         spellUnlock(entries, "dancing_blades", "trick_dancing_blades", PsitweaksItems.PROGRAM_DANCING_BLADES);
@@ -53,6 +54,7 @@ public class PsitweaksSpellUnlockProvider implements DataProvider {
         spellUnlock(entries, "burst", "trick_burst", PsitweaksItems.PROGRAM_BURST);
         spellUnlock(entries, "micro_black_hole", "trick_micro_black_hole", PsitweaksItems.PROGRAM_MICRO_BLACK_HOLE);
         spellUnlock(entries, "parade", "trick_parade", PsitweaksItems.PROGRAM_PARADE);
+        spellUnlock(entries, "gram_demolition", "trick_gram_demolition", PsitweaksItems.PROGRAM_GRAM_DEMOLITION);
         // 領域魔法（今の 8 つ）: group 指定で spellgram_zone グループ全体も解禁対象にする（同じピースを指せる定義は 1 つだけ）
         spellUnlock(entries, "zone_magic", "trick_soak_zone", PsitweaksItems.PROGRAM_ZONE_MAGIC,
                 Psitweaks.MOD_ID + ".unlock.zone_magic", "spellgram_zone");

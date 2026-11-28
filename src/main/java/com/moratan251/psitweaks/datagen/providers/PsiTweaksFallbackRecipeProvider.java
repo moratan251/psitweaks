@@ -418,6 +418,9 @@ public final class PsiTweaksFallbackRecipeProvider implements DataProvider {
                 counted(Items.HAY_BLOCK, 4),
                 counted(ModItems.psigem.get(), 2),
                 counted(PsitweaksItems.CHAOTIC_PSIMETAL, 1)));
+        addProgram(recipes, PsitweaksItems.PROGRAM_ENDER_CHEST, List.of(
+                counted(Items.ENDER_CHEST, 1),
+                counted(ModItems.psimetal.get(), 2)));
         addProgram(recipes, PsitweaksItems.PROGRAM_IDEA_STORAGE, List.of(
                 counted(PsitweaksItems.QUANTIZED_PLATE, 1),
                 counted(PsitweaksItems.ECHO_CONTROL_CIRCUIT, 2),
@@ -461,6 +464,11 @@ public final class PsiTweaksFallbackRecipeProvider implements DataProvider {
                 counted(Items.TINTED_GLASS, 2),
                 counted(PsitweaksItems.ECHO_CONTROL_CIRCUIT, 1),
                 counted(PsitweaksItems.ANTINITE_INGOT, 1)));
+        addProgram(recipes, PsitweaksItems.PROGRAM_GRAM_DEMOLITION, List.of(
+                counted(Items.PISTON, 2),
+                counted(ModItems.psigem.get(), 2),
+                counted(PsitweaksItems.FLASHMETAL, 2),
+                counted(PsitweaksItems.ECHO_CONTROL_CIRCUIT, 2)));
         addProgram(recipes, PsitweaksItems.PROGRAM_ZONE_MAGIC, List.of(
                 counted(Items.GLASS, 4),
                 counted(PsitweaksItems.CHAOTIC_PSIMETAL, 1),

@@ -170,6 +170,12 @@ public final class ProgramResearchRecipeProvider {
                 input(Items.HAY_BLOCK, 16)
         ), PsitweaksItems.PROGRAM_MASS_HARVEST, 1_500L, 2_400);
 
+        research(recipes, "program_ender_chest", List.of(
+                input(PsitweaksItems.PROGRAM_BLANK, 1),
+                input(Items.ENDER_CHEST, 1),
+                input(ModItems.psimetal.get(), 8)
+        ), PsitweaksItems.PROGRAM_ENDER_CHEST, 1_000L, 1_200);
+
         research(recipes, "program_idea_storage", List.of(
                 input(PsitweaksItems.PROGRAM_BLANK, 1),
                 input(PsitweaksItems.QUANTIZED_PLATE, 4),
@@ -239,6 +245,14 @@ public final class ProgramResearchRecipeProvider {
                 input(PsitweaksItems.ECHO_CONTROL_CIRCUIT, 8),
                 input(PsitweaksItems.ANTINITE_INGOT, 16)
         ), PsitweaksItems.PROGRAM_PARADE, 10_000L, 54_000);
+
+        research(recipes, "program_gram_demolition", List.of(
+                input(PsitweaksItems.PROGRAM_BLANK, 1),
+                input(Items.PISTON, 16),
+                input(ModItems.psigem.get(), 16),
+                input(PsitweaksItems.FLASHMETAL, 8),
+                input(PsitweaksItems.ECHO_CONTROL_CIRCUIT, 2)
+        ), PsitweaksItems.PROGRAM_GRAM_DEMOLITION, 4_000L, 36_000);
 
         // 領域魔法（段 1）: 今の 8 つの領域を開く。
         research(recipes, "program_zone_magic", List.of(

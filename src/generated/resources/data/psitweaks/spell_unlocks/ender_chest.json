@@ -1,0 +1,6 @@
+{
+  "command_id": "ender_chest",
+  "piece": "psitweaks:trick_ender_chest",
+  "unlock_item": "psitweaks:program_ender_chest",
+  "unlock_tag": "psitweaks.unlock.trick_ender_chest"
+}

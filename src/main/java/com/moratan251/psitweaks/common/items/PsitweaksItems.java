@@ -322,6 +322,7 @@ public final class PsitweaksItems {
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MATERIAL_MUTATION = registerProgram("program_material_mutation", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MASS_BLOCK_BREAK = registerProgram("program_mass_block_break", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MASS_HARVEST = registerProgram("program_mass_harvest", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ENDER_CHEST = registerProgram("program_ender_chest", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_IDEA_STORAGE = registerProgram("program_idea_storage", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ZONE_MAGIC = registerProgram("program_zone_magic", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ACCELERATION_ZONE = registerProgram("program_acceleration_zone", false);
@@ -335,6 +336,7 @@ public final class PsitweaksItems {
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_BURST = registerProgram("program_burst", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MICRO_BLACK_HOLE = registerProgram("program_micro_black_hole", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_PARADE = registerProgram("program_parade", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_GRAM_DEMOLITION = registerProgram("program_gram_demolition", false);
     public static final DeferredItem<ItemPhilosophersStone> PHILOSOPHERS_STONE = ITEMS.register(
             "philosophers_stone",
             () -> new ItemPhilosophersStone(new Item.Properties().rarity(Rarity.RARE))

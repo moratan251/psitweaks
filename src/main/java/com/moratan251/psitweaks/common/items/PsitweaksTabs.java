@@ -209,6 +209,7 @@ public final class PsitweaksTabs {
         output.accept(PsitweaksItems.PROGRAM_MATERIAL_MUTATION.get());
         output.accept(PsitweaksItems.PROGRAM_MASS_BLOCK_BREAK.get());
         output.accept(PsitweaksItems.PROGRAM_MASS_HARVEST.get());
+        output.accept(PsitweaksItems.PROGRAM_ENDER_CHEST.get());
         output.accept(PsitweaksItems.PROGRAM_IDEA_STORAGE.get());
         output.accept(PsitweaksItems.PROGRAM_ZONE_MAGIC.get());
         output.accept(PsitweaksItems.PROGRAM_ACCELERATION_ZONE.get());
@@ -224,5 +225,6 @@ public final class PsitweaksTabs {
         output.accept(PsitweaksItems.PROGRAM_BURST.get());
         output.accept(PsitweaksItems.PROGRAM_MICRO_BLACK_HOLE.get());
         output.accept(PsitweaksItems.PROGRAM_PARADE.get());
+        output.accept(PsitweaksItems.PROGRAM_GRAM_DEMOLITION.get());
     }
 }

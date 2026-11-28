@@ -35,7 +35,7 @@ import vazkii.psi.common.item.base.ModItems;
 @GameTestHolder(Psitweaks.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class SpellUnlockGameTests {
-    private static final int SHIPPED_DEFINITIONS = 44;
+    private static final int SHIPPED_DEFINITIONS = 46;
     /** The combat tricks unlocked by research (Parade included); Air Bullet is free. */
     private static final List<String> COMBAT_UNLOCKS = List.of(
             "chain_lightning", "mine_genesis", "dancing_blades", "pseudo_meteor", "burst", "micro_black_hole", "parade");
@@ -52,14 +52,17 @@ public final class SpellUnlockGameTests {
             new String[] {"deceleration_zone", "spellgram_zone", "trick_deceleration_zone", "false"},
             new String[] {"contamination_zone", "spellgram_zone", "trick_contamination_zone", "true"},
             new String[] {"decontamination", "trick_decontamination", "trick_decontamination", "true"});
-    /** Circles and the pieces that handle Resident SpellGrams stay free: {group, piece}. */
+    /**
+     * Circles and the pieces that handle Resident SpellGrams stay free: {group, piece}. Gram Demolition is researched
+     * ({@link #enderChestAndGramDemolitionAreUnlockedByResearch}).
+     */
     private static final List<String[]> FREE_SPELLGRAM_PIECES = List.of(
             new String[] {"trick_flare_circle", "trick_flare_circle"}, new String[] {"trick_ice_circle", "trick_ice_circle"},
             new String[] {"spellgram_control", "selector_own_spellgrams"}, new String[] {"spellgram_control", "trick_recall_spellgram"},
             new String[] {"spellgram_control", "trick_extend_spellgram"}, new String[] {"spellgram_control", "selector_spellgram_integrity"},
             new String[] {"spellgram_control", "selector_spellgram_integrity_list"},
             new String[] {"spellgram_control", "trick_circle_follow"}, new String[] {"selector_nearby_spellgram", "selector_nearby_spellgram"},
-            new String[] {"trick_gram_demolition", "trick_gram_demolition"}, new String[] {"matrix", "trick_show_region"});
+            new String[] {"matrix", "trick_show_region"});
 
     @GameTest(template = "psi110_empty")
     public static void allCommandCountsDefinitionsLikeStatus(GameTestHelper helper) throws Exception {
@@ -143,7 +146,7 @@ public final class SpellUnlockGameTests {
 
     /**
      * 領域の作動式は研究で解禁する: 既定では置けず、プログラム: 領域魔法で今の 8 つが開く（レシピは研究か、Mekanism がなければ代替）。
-     * 設定 requireSpellUnlocks を切ると全部置ける。サークルと常駐魔法式を扱うピースは鍵なし。
+     * 設定 requireSpellUnlocks を切ると全部置ける。サークルと常駐魔法式を扱うピースは鍵なし（術式解体は除く）。
      */
     @GameTest(template = "psi110_empty")
     public static void zoneTricksAreUnlockedByZoneMagicResearch(GameTestHelper helper) throws Exception {
@@ -233,6 +236,75 @@ public final class SpellUnlockGameTests {
                     "Fallback recipe must take hay bales");
         }
         helper.succeed();
+    }
+
+    /**
+     * 作動式: エンダーチェストと術式解体は研究で解禁する。エンダーチェストは最も軽い段（1,000 FE/t・1,200 tick）、
+     * 術式解体は段 3（4,000 FE/t・36,000 tick）。Mekanism がなければ代替のクラフトで作る。
+     */
+    @GameTest(template = "psi110_empty")
+    public static void enderChestAndGramDemolitionAreUnlockedByResearch(GameTestHelper helper) throws Exception {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "unlock-ender-gram"));
+        var data = PlayerDataHandler.get(player);
+        var requireUnlocks = PsitweaksConfig.COMMON.requireSpellUnlocks;
+        boolean required = requireUnlocks.get();
+        try {
+            requireUnlocks.set(true);
+            for (String id : List.of("ender_chest", "gram_demolition")) {
+                var piece = Psitweaks.location("trick_" + id);
+                helper.assertFalse(data.isPieceGroupUnlocked(piece, piece), "trick_" + id + " must start locked");
+                helper.assertTrue(run(player, id + " grant @s") == 1, id + " must be grantable");
+                helper.assertTrue(data.isPieceGroupUnlocked(piece, piece), "Granting did not unlock trick_" + id);
+            }
+        } finally {
+            requireUnlocks.set(required);
+        }
+
+        var recipes = helper.getLevel().getRecipeManager();
+        var enderChest = new ItemStack(Items.ENDER_CHEST);
+        var piston = new ItemStack(Items.PISTON);
+        if (MekanismCompat.isMekanismLoaded()) {
+            var ender = researchFor(helper, "program_ender_chest", PsitweaksItems.PROGRAM_ENDER_CHEST.get());
+            helper.assertTrue(ender.getEnergyPerTick() == 1_000L && ender.getTime() == 1_200,
+                    "Ender Chest research must be the lightest tier, got " + ender.getEnergyPerTick() + " FE/t for " + ender.getTime());
+            helper.assertTrue(ender.getInputs().size() == 3
+                    && hasInput(ender, new ItemStack(PsitweaksItems.PROGRAM_BLANK.get()), 1)
+                    && hasInput(ender, enderChest, 1)
+                    && hasInput(ender, new ItemStack(ModItems.psimetal.get()), 8),
+                    "Ender Chest research must take a blank program, an ender chest and 8 psimetal: " + ender.getInputs());
+
+            var demolition = researchFor(helper, "program_gram_demolition", PsitweaksItems.PROGRAM_GRAM_DEMOLITION.get());
+            helper.assertTrue(demolition.getEnergyPerTick() == 4_000L && demolition.getTime() == 36_000,
+                    "Gram Demolition research must be tier 3, got " + demolition.getEnergyPerTick() + " FE/t for " + demolition.getTime());
+            helper.assertTrue(hasInput(demolition, new ItemStack(PsitweaksItems.PROGRAM_BLANK.get()), 1)
+                    && hasInput(demolition, piston, 16),
+                    "Gram Demolition research must take a blank program and 16 pistons: " + demolition.getInputs());
+        } else {
+            for (var entry : List.of(
+                    java.util.Map.entry(PsitweaksItems.PROGRAM_ENDER_CHEST.get(), enderChest),
+                    java.util.Map.entry(PsitweaksItems.PROGRAM_GRAM_DEMOLITION.get(), piston))) {
+                String path = BuiltInRegistries.ITEM.getKey(entry.getKey()).getPath();
+                var holder = recipes.byKey(Psitweaks.location("fallback/" + path));
+                helper.assertTrue(holder.isPresent() && holder.get().value().getResultItem(helper.getLevel().registryAccess())
+                        .is(entry.getKey()), path + " fallback recipe missing");
+                helper.assertTrue(holder.get().value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(entry.getValue()))
+                        && holder.get().value().getIngredients().size() <= 9,
+                        path + " fallback recipe must take " + entry.getValue() + " within 9 slots");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static ProgramResearchRecipe researchFor(GameTestHelper helper, String path, net.minecraft.world.item.Item program) {
+        var holder = helper.getLevel().getRecipeManager().byKey(Psitweaks.location("program_research/" + path));
+        helper.assertTrue(holder.isPresent() && holder.get().value() instanceof ProgramResearchRecipe, path + " research missing");
+        var research = (ProgramResearchRecipe) holder.get().value();
+        helper.assertTrue(research.getOutput().is(program), path + " research makes the wrong program");
+        return research;
+    }
+
+    private static boolean hasInput(ProgramResearchRecipe research, ItemStack stack, int count) {
+        return research.getInputs().stream().anyMatch(input -> input.ingredient().test(stack) && input.count() == count && input.consume());
     }
 
     @GameTest(template = "psi110_empty")

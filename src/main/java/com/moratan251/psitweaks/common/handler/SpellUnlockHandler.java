@@ -109,6 +109,7 @@ public final class SpellUnlockHandler {
             definition("material_mutation", "trick_material_mutation", "program_material_mutation"),
             definition("mass_block_break", "trick_mass_block_break", "program_mass_block_break"),
             definition("mass_harvest", "trick_mass_harvest", "program_mass_harvest"),
+            definition("ender_chest", "trick_ender_chest", "program_ender_chest"),
             definition("chain_lightning", "trick_chain_lightning", "program_chain_lightning"),
             definition("mine_genesis", "trick_mine_genesis", "program_mine_genesis"),
             definition("dancing_blades", "trick_dancing_blades", "program_dancing_blades"),
@@ -116,6 +117,7 @@ public final class SpellUnlockHandler {
             definition("burst", "trick_burst", "program_burst"),
             definition("micro_black_hole", "trick_micro_black_hole", "program_micro_black_hole"),
             definition("parade", "trick_parade", "program_parade"),
+            definition("gram_demolition", "trick_gram_demolition", "program_gram_demolition"),
             // 領域魔法（今の 8 つ）は共通の unlock_tag を共有し、プログラム: 領域魔法 1 つで開く。グループの定義も持つ
             definition("zone_magic", "trick_soak_zone", "program_zone_magic",
                     Psitweaks.MOD_ID + ".unlock.zone_magic", "spellgram_zone"),
