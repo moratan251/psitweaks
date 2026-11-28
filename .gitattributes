@@ -1,0 +1,3 @@
+# datagen の出力は LF で書かれるため、core.autocrlf に関係なく LF で取り出す
+src/generated/** text eol=lf
+psitweaks-qol/src/generated/** text eol=lf
