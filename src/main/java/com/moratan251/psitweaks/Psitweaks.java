@@ -240,10 +240,6 @@ public class Psitweaks {
         NeoForge.EVENT_BUS.addListener(FallConversionHandler::onEntityTick);
         NeoForge.EVENT_BUS.addListener(CadBatteryAttributeHandler::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CadBatteryAttributeHandler::onItemTooltip);
-
-        // TODO(port): Re-enable client/server proxy handlers after proxy classes are ported.
-        // proxyPsitweaks = dist.isClient() ? new ClientProxyPsitweaks() : new ServerProxyPsitweaks();
-        // proxyPsitweaks.registerHandlers();
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -257,9 +253,6 @@ public class Psitweaks {
         event.enqueueWork(() -> vazkii.patchouli.api.PatchouliAPI.get().setConfigFlag(
                 MekanismCompat.RADIATION_INJECTION_BOOK_FLAG, MekanismCompat.isRadiationInjectionEnabled()));
         MekanismCompat.commonSetup(event);
-
-        // TODO(port): Re-enable after NetworkHandler is ported.
-        // NetworkHandler.registerMessages();
     }
 
     private void registerProviders(GatherDataEvent event) {

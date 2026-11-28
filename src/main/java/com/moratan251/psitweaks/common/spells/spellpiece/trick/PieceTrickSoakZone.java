@@ -6,9 +6,9 @@ import vazkii.psi.api.spell.EnumSpellStat;
 import vazkii.psi.api.spell.Spell;
 import vazkii.psi.api.spell.SpellContext;
 
-/** 作動式: 湿潤領域（仮、Soak Zone）。範囲の中の生物を濡らし続ける。 */
+/** 作動式: 湿潤領域（Soak Zone）。範囲の中の生物を濡らし続ける。 */
 public class PieceTrickSoakZone extends PieceTrickZoneBase<EntitySoakZone> {
-    // 仮の数値: 規模 = 10 + 広さ、コスト = 40 + 広さ × 2（広さ = サイズ²）
+    // 規模 = 10 + 広さ、コスト = 40 + 広さ × 2（広さ = サイズ²）
     private static final int COST_BASE = 40;
     private static final int COST_PER_AREA = 2;
 

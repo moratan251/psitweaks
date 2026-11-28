@@ -55,7 +55,7 @@ public abstract class PieceTrickSpellGramCircleBase<T extends SpellGramCircle> e
     /** 「時間」の下限（秒）。 */
     public static final int MIN_TIME_SECONDS = 1;
     /**
-     * 強度の固有値（仮）。強度 = 固有値 × 張った時点の事象干渉力 × 時間 ÷ {@link #DEFAULT_TIME_SECONDS}。
+     * 強度の固有値。強度 = 固有値 × 張った時点の事象干渉力 × 時間 ÷ {@link #DEFAULT_TIME_SECONDS}。
      */
     private static final float BASE_INTEGRITY = 50.0F;
 

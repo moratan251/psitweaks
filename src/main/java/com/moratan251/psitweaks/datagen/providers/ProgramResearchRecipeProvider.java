@@ -240,7 +240,7 @@ public final class ProgramResearchRecipeProvider {
                 input(PsitweaksItems.ANTINITE_INGOT, 16)
         ), PsitweaksItems.PROGRAM_PARADE, 10_000L, 54_000);
 
-        // 領域魔法（段 1）: 今の 8 つの領域を開く。数字と素材は仮
+        // 領域魔法（段 1）: 今の 8 つの領域を開く。
         research(recipes, "program_zone_magic", List.of(
                 input(PsitweaksItems.PROGRAM_BLANK, 1),
                 input(Items.GLASS, 64),
@@ -248,7 +248,7 @@ public final class ProgramResearchRecipeProvider {
                 input(ModItems.psigem.get(), 16)
         ), PsitweaksItems.PROGRAM_ZONE_MAGIC, 2_000L, 2_400);
 
-        // 加速領域（段 2）: プログラム: 領域魔法とプログラム: 時間加速を消費する（空白のプログラムは使わない）。数字と素材は仮
+        // 加速領域（段 2）: プログラム: 領域魔法とプログラム: 時間加速を消費する（空白のプログラムは使わない）。
         research(recipes, "program_acceleration_zone", List.of(
                 input(PsitweaksItems.PROGRAM_ZONE_MAGIC, 1),
                 input(PsitweaksItems.PROGRAM_TIME_ACCELERATE, 1),
@@ -258,7 +258,7 @@ public final class ProgramResearchRecipeProvider {
                 input(PsitweaksItems.CHAOTIC_PSIMETAL, 16)
         ), PsitweaksItems.PROGRAM_ACCELERATION_ZONE, 2_000L, 6_000);
 
-        // 減速領域（段 2）: プログラム: 領域魔法を消費する（空白のプログラムは使わない）。数字と素材は仮
+        // 減速領域（段 2）: プログラム: 領域魔法を消費する（空白のプログラムは使わない）。
         research(recipes, "program_deceleration_zone", List.of(
                 input(PsitweaksItems.PROGRAM_ZONE_MAGIC, 1),
                 input(Items.COBWEB, 16),
@@ -267,7 +267,7 @@ public final class ProgramResearchRecipeProvider {
                 input(PsitweaksItems.CHAOTIC_PSIMETAL, 16)
         ), PsitweaksItems.PROGRAM_DECELERATION_ZONE, 2_000L, 6_000);
 
-        // 除染（段 3、Mekanism のみ）: 領域ではないので領域魔法は要らず、放射線除去より下の段なので放射線除去も使わない。数字と素材は仮
+        // 除染（段 3、Mekanism のみ）: 領域ではないので領域魔法は要らず、放射線除去より下の段なので放射線除去も使わない。
         research(recipes, "program_decontamination", List.of(
                 input(PsitweaksItems.PROGRAM_BLANK, 1),
                 inputId(mekanism("ingot_lead"), 16),
@@ -276,7 +276,7 @@ public final class ProgramResearchRecipeProvider {
                 input(PsitweaksItems.FLASHMETAL, 8)
         ), PsitweaksItems.PROGRAM_DECONTAMINATION, 4_000L, 36_000);
 
-        // 汚染領域（段 2、Mekanism のみ）: 材料はプログラム: 領域魔法（研究で消費し、空白のプログラムは使わない）。数字と素材は仮
+        // 汚染領域（段 2、Mekanism のみ）: 材料はプログラム: 領域魔法（研究で消費し、空白のプログラムは使わない）。
         research(recipes, "program_contamination_zone", List.of(
                 input(PsitweaksItems.PROGRAM_ZONE_MAGIC, 1),
                 inputId(mekanism("ingot_uranium"), 32),

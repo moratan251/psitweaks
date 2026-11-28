@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 作動式: 領域干渉（仮）の範囲。他者の Psi の作動式は、範囲の中のブロック・位置・エンティティを対象にできない
+ * 作動式: 領域干渉の範囲。他者の Psi の作動式は、範囲の中のブロック・位置・エンティティを対象にできない
  * （{@code SpellContext.isInRadius} が偽になり、射程外と同じく失敗する。{@code SpellContextRangeMixin}）。範囲の中にいる
  * 他者は、自分を対象にする作動式も使えない。他者の領域は、範囲の中に中心を置けない。
  * <p>

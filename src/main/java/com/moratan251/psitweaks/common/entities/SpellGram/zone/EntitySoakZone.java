@@ -31,7 +31,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 /**
- * 作動式: 湿潤領域（仮）の範囲。中の生物を濡らす（作動式: アクアカッターと同じ濡れ）。出てからも
+ * 作動式: 湿潤領域の範囲。中の生物を濡らす（作動式: アクアカッターと同じ濡れ）。出てからも
  * {@link #SOAK_TICKS} の間は濡れたまま。
  * <p>
  * 範囲の中のブロックにも水をかけたように効く: 火を消し（水入りスプラッシュ瓶と同じく、炎・焚き火・ろうそく）、
@@ -46,7 +46,7 @@ import java.util.List;
  * ごとにダメージ（攻撃術式の共通ルール、設定 {@code rainstorm.damageMultiplier}）。
  */
 public class EntitySoakZone extends SpellGramZone {
-    /** 範囲の中の生物を濡らす長さ（出てから乾くまで、仮）。 */
+    /** 範囲の中の生物を濡らす長さ（出てから乾くまで）。 */
     public static final int SOAK_TICKS = 60;
     private static final int INTERVAL = 10;
     private static final int MAX_DRIPS_PER_TICK = 6;

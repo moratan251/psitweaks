@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * 作動式: 乱流領域（仮）の範囲。中に暴風が吹き荒れる。運ぶのは加重領域の役目なので、乱流は「乱して散らす」ものと、ほかの領域を
+ * 作動式: 乱流領域の範囲。中に暴風が吹き荒れる。運ぶのは加重領域の役目なので、乱流は「乱して散らす」ものと、ほかの領域を
  * 強める触媒にする。
  * <ul>
  *   <li>他者の飛び道具（矢・トライデント・雪玉・火の玉など）は、入ってきたときに向きをランダムに曲げられる（威力で大きく）。
@@ -49,7 +49,7 @@ import java.util.UUID;
  */
 public class EntityTurbulenceZone extends SpellGramZone {
     /**
-     * 中の威力 1 あたりの、飛び道具を曲げる角度の増え（度、仮）。角度 = {@link #DEFLECT_DEGREES_BASE} + 中の威力 × これ で、中の威力 5
+     * 中の威力 1 あたりの、飛び道具を曲げる角度の増え（度）。角度 = {@link #DEFLECT_DEGREES_BASE} + 中の威力 × これ で、中の威力 5
      * （入れた威力 1）で 45 度、1 段 5 度ずつ増えて 14（入れた威力 10）でちょうど 90 度。
      */
     public static final double DEFLECT_DEGREES_PER_POWER = 5.0;
@@ -77,7 +77,7 @@ public class EntityTurbulenceZone extends SpellGramZone {
     public static final float CHARGED_ATTACK_POWER_PER_POWER = 4.0F;
     /** 範囲の中の風力発電機の風量を計算し直す間隔（tick）。 */
     public static final int WIND_COUNT_INTERVAL = 20;
-    /** 雲が 1 tick に縮む半径（仮）。 */
+    /** 雲が 1 tick に縮む半径。 */
     private static final float CLOUD_SHRINK_PER_TICK = 0.15F;
 
     /** 辺の色: 風の薄緑。 */

@@ -26,7 +26,6 @@ import java.util.List;
  * オブジェクトでないものが混ざっているとエラーで、そのときは何も消さない。Psi は戻らない。他人のものを消すのは術式解体の役目。
  */
 public class PieceTrickRecallSpellGram extends PieceTrick {
-    // 仮の数値
     private static final int POTENCY = 5;
     private static final int COST = 20;
 

@@ -49,7 +49,7 @@ public class PieceTrickDecontamination extends PieceTrick {
     public static final int DEFAULT_TIME_SECONDS = 30;
     public static final int MIN_TIME_SECONDS = 1;
     public static final int MAX_TIME_SECONDS = 120;
-    /** 耐久値の固有値（仮）。耐久値 = これ × 置いた時点の事象干渉力 × 時間 ÷ 30。 */
+    /** 耐久値の固有値。耐久値 = これ × 置いた時点の事象干渉力 × 時間 ÷ 30。 */
     private static final float BASE_INTEGRITY = 30.0F;
 
     private SpellParam<Vector3> position;

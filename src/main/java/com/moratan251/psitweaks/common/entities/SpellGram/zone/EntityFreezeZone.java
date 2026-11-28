@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 作動式: 凍結領域（仮）の範囲。
+ * 作動式: 凍結領域の範囲。
  * <ul>
  *   <li>中の生物を、粉雪に埋まったときと同じように凍えさせる（{@link #freezeAmount}）。攻撃術式と同じく、術者・術者の
  *   ペット・味方と、PvP が切ってあるときのほかのプレイヤーは凍えさせない（{@link #followsAttackRules}）。</li>
@@ -63,11 +63,11 @@ public class EntityFreezeZone extends SpellGramZone {
     /** 威力の既定値（置く前に設定しなかったとき）。 */
     public static final float DEFAULT_POWER = 5.0F;
     /**
-     * Mekanism の冷却: 中の威力 1・機械を動かす速さ 1 あたりの、1 tick に温度差を縮める割合（仮）。中の威力 5（入れた威力 1）・
+     * Mekanism の冷却: 中の威力 1・機械を動かす速さ 1 あたりの、1 tick に温度差を縮める割合。中の威力 5（入れた威力 1）・
      * 事象干渉力 2 で毎 tick 1%（1500 K の設備が約 12 秒で 400 K）、中の威力 14 で 2.8%。
      */
     public static final double COOL_FRACTION_PER_POWER = 0.002;
-    /** Mekanism の冷却: 1 tick に温度差を縮める割合の上限（仮）。 */
+    /** Mekanism の冷却: 1 tick に温度差を縮める割合の上限。 */
     public static final double MAX_COOL_FRACTION = 0.5;
     /**
      * 冷却量の比率: 置いたときのコスト 1 Psi あたりに取り除ける熱（J）。熱の出し入れを 1 つの物差しで扱えるよう、加熱領域の
@@ -81,7 +81,7 @@ public class EntityFreezeZone extends SpellGramZone {
      * よらない。加熱領域の「500 + 中の威力 × 50 K まで温める」と対になる、1 か所あたりの強さ。
      */
     public static final double MIN_TEMPERATURE_PER_POWER = 5.0;
-    /** 中の威力 1 あたりの、{@link #INTERVAL} ごとの凍えの差し引きの増え（仮）。中の威力 5（入れた威力 1）で 20（3.5 秒で凍えきる）。 */
+    /** 中の威力 1 あたりの、{@link #INTERVAL} ごとの凍えの差し引きの増え。中の威力 5（入れた威力 1）で 20（3.5 秒で凍えきる）。 */
     public static final int NET_FREEZE_PER_POWER = 4;
 
     /**

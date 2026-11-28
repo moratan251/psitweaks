@@ -29,11 +29,11 @@ import vazkii.psi.api.spell.piece.PieceTrick;
  * 1 つぶんで決めるため）、距離は問わない。目印型（流星群の夜）は対象外。
  */
 public class PieceTrickExtendSpellGram extends PieceTrick {
-    /** 威力 1 あたりのコスト（仮）。 */
+    /** 威力 1 あたりのコスト。 */
     public static final int COST_PER_POWER = 100;
-    /** 威力の上限（仮）。 */
+    /** 威力の上限。 */
     public static final double MAX_POWER = 100.0;
-    // 仮の数値: 規模 = 威力
+    // 規模 = 威力
     private static final int POTENCY_PER_POWER = 1;
 
     private SpellParam<Entity> target;

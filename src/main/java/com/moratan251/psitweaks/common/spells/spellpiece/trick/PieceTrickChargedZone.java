@@ -10,14 +10,14 @@ import vazkii.psi.api.spell.SpellParam;
 import vazkii.psi.api.spell.SpellRuntimeException;
 
 /**
- * 作動式: 荷電領域（仮、Charged Zone）。範囲の中のエンティティ（持ち物）に FE を送り、AE2 のチャージ加工をし、乱流領域と
+ * 作動式: 荷電領域（Charged Zone）。範囲の中のエンティティ（持ち物）に FE を送り、AE2 のチャージ加工をし、乱流領域と
  * 重なると雷雲になる（{@link EntityChargedZone}）。
  * <p>
  * 必須の「威力」（1 以上の定数）はコストのつまみで、充電能力（置いたときのコストに比例、{@link EntityChargedZone#capacityPerTick}）は
  * 威力とともに増える。領域には中の威力 = 威力 + 4 を渡す（{@link #resourcePower}）。規模とコストは加熱領域・凍結領域と同じ式。
  */
 public class PieceTrickChargedZone extends PieceTrickZoneBase<EntityChargedZone> {
-    // 仮の数値: 規模 = 10 + ⌊広さ × 威力 × 0.27⌋、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（広さ = サイズ²。加熱・凍結と同じ）
+    // 規模 = 10 + ⌊広さ × 威力 × 0.27⌋、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（広さ = サイズ²。加熱・凍結と同じ）
 
     private SpellParam<Number> power;
 

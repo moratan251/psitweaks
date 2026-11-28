@@ -49,11 +49,11 @@ public abstract class PieceTrickZoneBase<T extends SpellGramZone> extends PieceT
     public static final String ERROR_EMPTY_ZONE = "psitweaks.spellerror.zone_empty";
     /** 「時間」を省いたとき（と加重領域）の存続時間（秒）。 */
     public static final int DEFAULT_TIME_SECONDS = 30;
-    /** 「時間」の上限（秒、仮）。 */
+    /** 「時間」の上限（秒）。 */
     public static final int MAX_TIME_SECONDS = 120;
     /** 「時間」の下限（秒）。 */
     public static final int MIN_TIME_SECONDS = 1;
-    /** 耐久値の固有値（仮）。耐久値 = これ × 置いた時点の事象干渉力 × 時間 ÷ {@link #DEFAULT_TIME_SECONDS}。 */
+    /** 耐久値の固有値。耐久値 = これ × 置いた時点の事象干渉力 × 時間 ÷ {@link #DEFAULT_TIME_SECONDS}。 */
     protected static final float BASE_INTEGRITY = 30.0F;
 
     private final Class<T> zoneType;

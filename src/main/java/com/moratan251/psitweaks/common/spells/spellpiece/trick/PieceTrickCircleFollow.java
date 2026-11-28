@@ -43,7 +43,6 @@ public class PieceTrickCircleFollow extends PieceTrick {
     /** 入力「追従先」の名前。 */
     public static final String PARAM_FOLLOW_TARGET = "psitweaks.spellparam.follow_target";
 
-    // 仮の数値
     private static final int POTENCY = 40;
     private static final int COST = 150;
 

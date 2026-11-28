@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * 勢いの小さい生物には、届く距離の {@link #SWING_FLOOR} まで振れるまで少しずつ勢いを足す。最後の {@link #SWALLOW_TICKS} tick で
  * 中心に呑み込んでから崩壊する。
  * <p>
- * 魔法式オブジェクト（目印型、常駐魔法式ではない）。耐久値を持ち（仮に固有値 {@link #BASE_INTEGRITY}、
+ * 魔法式オブジェクト（目印型、常駐魔法式ではない）。耐久値を持ち（固有値 {@link #BASE_INTEGRITY}、
  * ほかの魔法式オブジェクトと同じく置いた時点の事象干渉力と設定の倍率を掛ける）、時間では減らない。崩壊する前に耐久値が尽きると
  * （術式解体など）、何も押し潰さずに消える。ふつうの攻撃では壊れない・保存しない・術者がいなくなると消える・Psi の作動式では
  * 動かせないのは、魔法式オブジェクト共通。
@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 public class EntityMicroBlackHole extends SpellGramMarker {
     public static final int CHARGE_TICKS = 200;
     private static final int LINGER_TICKS = 4;
-    /** 耐久値の固有値（仮）。 */
+    /** 耐久値の固有値。 */
     public static final float BASE_INTEGRITY = 150.0F;
     /** 崩壊の直前に中心へ呑み込む時間（tick）。この間は振り回さず、吸引を {@link #SWALLOW_PULL} 倍にして速度を落とす。 */
     public static final int SWALLOW_TICKS = 30;

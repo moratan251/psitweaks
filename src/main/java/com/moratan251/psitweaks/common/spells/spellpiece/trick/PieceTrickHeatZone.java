@@ -10,12 +10,12 @@ import vazkii.psi.api.spell.SpellParam;
 import vazkii.psi.api.spell.SpellRuntimeException;
 
 /**
- * 作動式: 加熱領域（仮、Heat Zone）。範囲の中の生物に火をつけ、氷を溶かす。Create があれば一括燻製、Mekanism があれば
+ * 作動式: 加熱領域（Heat Zone）。範囲の中の生物に火をつけ、氷を溶かす。Create があれば一括燻製、Mekanism があれば
  * 熱を受け取るブロックに熱を送る（{@link EntityHeatZone}）。「威力」（1 以上の定数）は領域の温度で、燃やす長さと
  * Mekanism の機械を温める上限の温度を決める（領域には中の威力 = 威力 + 4 を渡す、{@link #resourcePower}）。
  */
 public class PieceTrickHeatZone extends PieceTrickZoneBase<EntityHeatZone> {
-    // 仮の数値: 規模 = 10 + ⌊広さ × 威力 × 0.27⌋（威力のある領域で共通）、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（広さ = サイズ²）
+    // 規模 = 10 + ⌊広さ × 威力 × 0.27⌋（威力のある領域で共通）、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（広さ = サイズ²）
 
     private SpellParam<Number> power;
 

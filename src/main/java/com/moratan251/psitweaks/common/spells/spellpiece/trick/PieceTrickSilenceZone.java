@@ -7,11 +7,11 @@ import vazkii.psi.api.spell.Spell;
 import vazkii.psi.api.spell.SpellContext;
 
 /**
- * 作動式: 遮音領域（仮、Silence Zone）。範囲の中の音を鳴らさず、振動を通さない
+ * 作動式: 遮音領域（Silence Zone）。範囲の中の音を鳴らさず、振動を通さない
  * （{@link EntitySilenceZone}）。
  */
 public class PieceTrickSilenceZone extends PieceTrickZoneBase<EntitySilenceZone> {
-    // 仮の数値: 規模 = 10 + 広さ、コスト = 40 + 広さ（広さ = サイズ²）
+    // 規模 = 10 + 広さ、コスト = 40 + 広さ（広さ = サイズ²）
     private static final int COST_BASE = 40;
 
     public PieceTrickSilenceZone(Spell spell) {

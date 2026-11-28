@@ -16,11 +16,11 @@ import net.minecraft.world.phys.Vec3;
 import vazkii.psi.common.core.handler.AdditiveMotionHandler;
 
 /**
- * 作動式: 加重領域（仮）の範囲。中のエンティティ全般（生き物、落ちているアイテム、経験値、矢などの飛び道具、
+ * 作動式: 加重領域の範囲。中のエンティティ全般（生き物、落ちているアイテム、経験値、矢などの飛び道具、
  * トロッコやボート）に、指定の向きへ毎 tick 運動を足し続ける（Psi の運動追加と同じ仕組み）。スペクテイターと、物理で
  * 動かないもの（{@code noPhysics} の光線など）と、壁や柵に掛けるもの（額縁・絵画・リードの杭）と魔法式オブジェクトは
  * 動かさない。
- * 足す量は 威力 × {@link #ACCELERATION_PER_POWER}（ブロック/tick²、仮）で、事象干渉力では変わらない。
+ * 足す量は 威力 × {@link #ACCELERATION_PER_POWER}（ブロック/tick²）で、事象干渉力では変わらない。
  * 上向きに押している間は落下の距離を数えない（エレベーターのように使っても落下ダメージを受けない）。
  * <p>
  * Sable で物理で動く構造物（Simulated Contraption、Create Aeronautics の機体など）も、範囲に入っている部分の割合で、生物と
@@ -28,9 +28,9 @@ import vazkii.psi.common.core.handler.AdditiveMotionHandler;
  * 押す点を入っている側へ寄せるので、ある程度傾く。設定 {@code gravity_zone.contraptionMultiplier}（0 で無効）で強さを変えられる。
  */
 public class EntityGravityZone extends SpellGramZone {
-    /** 威力 1 あたりの毎 tick の加速（仮）。重力は 0.08 なので、威力 4 で上向きに釣り合う。 */
+    /** 威力 1 あたりの毎 tick の加速。重力は 0.08 なので、威力 4 で上向きに釣り合う。 */
     public static final double ACCELERATION_PER_POWER = 0.02;
-    /** 物理で動く構造物（Sable のサブレベル）への加速: 威力 1 あたり、その場の重力の何倍か（仮）。威力 4 で釣り合う。 */
+    /** 物理で動く構造物（Sable のサブレベル）への加速: 威力 1 あたり、その場の重力の何倍か。威力 4 で釣り合う。 */
     public static final double SUB_LEVEL_GRAVITY_FRACTION_PER_POWER = 0.25;
     private static final int MAX_STREAKS_PER_TICK = 4;
 

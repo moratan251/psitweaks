@@ -37,7 +37,7 @@ public final class ZoneHeatExchange {
     /** 他人の領域との相殺の音を鳴らす間隔（tick）。 */
     private static final int HINT_SOUND_INTERVAL = 40;
     /**
-     * 受け渡しの演出の粒を減らさない受け取りの量（J/t、仮）。これより少なければ量に合わせて減らす
+     * 受け渡しの演出の粒を減らさない受け取りの量（J/t）。これより少なければ量に合わせて減らす
      * （{@link #MIN_HINT_SCALE} まで）。
      */
     public static final double FULL_HINT_HEAT_PER_TICK = 600.0;

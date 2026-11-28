@@ -11,13 +11,13 @@ import vazkii.psi.api.spell.SpellRuntimeException;
 import vazkii.psi.api.spell.param.ParamNumber;
 
 /**
- * 作動式: 乱流領域（仮、Turbulence Zone）。範囲の中に暴風を起こす: 他者の飛び道具をそらし、残留ポーションなどの雲を
+ * 作動式: 乱流領域（Turbulence Zone）。範囲の中に暴風を起こす: 他者の飛び道具をそらし、残留ポーションなどの雲を
  * 吹き散らし、同じ術者のほかの領域と重なると強める（熱乱流・吹雪・暴風雨・雷雲）。中のエンティティは運ばない（運ぶのは
  * 加重領域）。風量（WU）を持ち、Mekanism Generators の風力発電機に風を足す（{@link EntityTurbulenceZone}）。強さは「威力」
  * （コストを決めるため 1 以上の定数。領域には中の威力 = 威力 + 4 を渡す、{@link #resourcePower}）。
  */
 public class PieceTrickTurbulenceZone extends PieceTrickZoneBase<EntityTurbulenceZone> {
-    // 仮の数値: 規模 = 10 + ⌊広さ × 威力 × 0.27⌋（威力のある領域で共通）、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（加熱・凍結・荷電と
+    // 規模 = 10 + ⌊広さ × 威力 × 0.27⌋（威力のある領域で共通）、コスト = 50 + ⌊広さ × (威力 + 4) × 2 / 5⌋（加熱・凍結・荷電と
     // 同じ。広さ = サイズ²）
 
     private SpellParam<Number> power;

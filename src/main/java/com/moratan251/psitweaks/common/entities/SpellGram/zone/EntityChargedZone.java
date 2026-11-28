@@ -45,7 +45,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 作動式: 荷電領域（仮、Charged Zone）の範囲。
+ * 作動式: 荷電領域（Charged Zone）の範囲。
  * <ul>
  *   <li>充電能力（{@link #capacityPerTick}）を {@link #ENERGY_INTERVAL} tick ごとに、範囲の中の受け手で均等に分ける。受け手は
  *   FE を受け取れるブロック、落ちているアイテム（AE2 のチャージ中のものを含む）、FE を持つプレイヤー以外のエンティティと、入の
@@ -87,7 +87,7 @@ public class EntityChargedZone extends SpellGramZone {
     public static final int STRIKE_RANDOM_TICKS = 20;
     /** 1 回の雷撃で打つ生物の数の上限。 */
     public static final int MAX_STRIKE_TARGETS = 3;
-    /** 乱流の攻撃の強さ（{@link EntityTurbulenceZone#attackPower()}）1 あたりの、1 体だけを打つ雷撃のダメージ（倍率を掛ける前、仮）。強さ 40 で 20。 */
+    /** 乱流の攻撃の強さ（{@link EntityTurbulenceZone#attackPower()}）1 あたりの、1 体だけを打つ雷撃のダメージ（倍率を掛ける前）。強さ 40 で 20。 */
     public static final float STRIKE_DAMAGE_PER_POWER = 0.5F;
     /** 1 回の雷撃で打つ生物の数（1〜{@link #MAX_STRIKE_TARGETS}）ごとの、1 体あたりのダメージの倍率。 */
     private static final float[] STRIKE_TARGET_FACTORS = {1.0F, 0.8125F, 0.625F};

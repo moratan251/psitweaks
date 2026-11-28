@@ -215,9 +215,9 @@ public final class SablePhysicsCompat {
     private static final int MAX_SAMPLES_PER_AXIS = 4;
     /** 格子の 1 マスのおよその大きさ（ブロック）。小さい機体は点を減らす（一辺 2 ブロック以上なら 2 点以上）。 */
     private static final double SAMPLE_CELL = 2.0D;
-    /** 押す点を、重心から「入っている部分の真ん中」へどれだけ寄せるか（1 で真ん中、0 で重心）。傾きを抑えるため半分（仮）。 */
+    /** 押す点を、重心から「入っている部分の真ん中」へどれだけ寄せるか（1 で真ん中、0 で重心）。傾きを抑えるため半分。 */
     private static final double TILT_SHARE = 0.5D;
-    /** これより速く回っている機体は、傾ける力をかけずに重心を押す（rad/s、仮）。 */
+    /** これより速く回っている機体は、傾ける力をかけずに重心を押す（rad/s）。 */
     private static final double MAX_TILT_SPIN = 1.0D;
 
     /**

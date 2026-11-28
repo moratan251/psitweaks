@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.List;
 
 /**
- * 作動式: 加熱領域（仮）の範囲。
+ * 作動式: 加熱領域の範囲。
  * <ul>
  *   <li>中の生物に火をつける（{@link #affect}）。攻撃術式と同じく、術者・術者のペット・味方と、PvP が切ってあるときのほかの
  *   プレイヤーは燃やさない（{@link #followsAttackRules}）。</li>
@@ -44,7 +44,7 @@ import java.util.List;
  * 面で触れ合うか重なっていると、凍結領域が運んできた熱を受け取り、熱量に足す（{@link ZoneHeatExchange}、{@link #acceptMovedHeat}）。
  */
 public class EntityHeatZone extends SpellGramZone {
-    /** 中の威力 1 あたりの、範囲を出たあと生物が燃え続ける長さ（秒、仮）。中の威力 5（入れた威力 1）で 3 秒、14 で 8.4 秒。 */
+    /** 中の威力 1 あたりの、範囲を出たあと生物が燃え続ける長さ（秒）。中の威力 5（入れた威力 1）で 3 秒、14 で 8.4 秒。 */
     public static final float BURN_SECONDS_PER_POWER = 0.6F;
     /** Mekanism の機械を温める上限の温度の基準（K）。上限 = この値 + 中の威力 × {@link #MAX_TEMPERATURE_PER_POWER}（{@link #MAX_TEMPERATURE} まで）。 */
     public static final double MAX_TEMPERATURE_BASE = 500.0;

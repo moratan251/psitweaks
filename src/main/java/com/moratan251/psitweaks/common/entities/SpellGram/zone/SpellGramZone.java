@@ -101,9 +101,9 @@ public abstract class SpellGramZone extends SpellGramObject {
     /** 置いた時点の術者の事象干渉力。領域干渉と比べる。サーバー側だけ。 */
     private double placedInterference = 1.0;
 
-    /** 機械を動かす速さの基準: 事象干渉力 1 あたりの倍率（仮）。 */
+    /** 機械を動かす速さの基準: 事象干渉力 1 あたりの倍率。 */
     public static final float MACHINE_SPEED_PER_INTERFERENCE = 0.5F;
-    /** 機械を動かす速さの上限（基準の何倍か、仮）。 */
+    /** 機械を動かす速さの上限（基準の何倍か）。 */
     public static final float MAX_MACHINE_SPEED = 2.0F;
 
     protected SpellGramZone(EntityType<? extends SpellGramZone> type, Level level) {
@@ -180,11 +180,11 @@ public abstract class SpellGramZone extends SpellGramObject {
     }
 
     /**
-     * 乱流の威力 1 あたりの、組み合わせで機械を動かす速さの上乗せ（Create の加工・Mekanism の熱・吹雪の凍え、仮）。
+     * 乱流の威力 1 あたりの、組み合わせで機械を動かす速さの上乗せ（Create の加工・Mekanism の熱・吹雪の凍え）。
      * 中の威力 5（入れた威力 1）で 1.5 倍、14（入れた威力 10）で 2.4 倍。乱流が重なっていれば最も強いもののぶん。
      */
     public static final double STORM_BOOST_PER_POWER = 0.1;
-    /** 乱流の攻撃の強さ（{@link EntityTurbulenceZone#attackPower()}）1 あたりの、組み合わせのダメージ（1 回、倍率を掛ける前、仮）。強さ 40 で 6。 */
+    /** 乱流の攻撃の強さ（{@link EntityTurbulenceZone#attackPower()}）1 あたりの、組み合わせのダメージ（1 回、倍率を掛ける前）。強さ 40 で 6。 */
     public static final float STORM_DAMAGE_PER_POWER = 0.15F;
 
     /** 乱流ごとの、組み合わせで機械を動かす上乗せの進み（乱流のエンティティの番号ごと）。サーバー側だけ。 */
@@ -412,7 +412,7 @@ public abstract class SpellGramZone extends SpellGramObject {
     }
 
     /**
-     * 置いた時点の事象干渉力から、他 mod の機械を動かす速さ（基準の何倍か）: 干渉力 1 で半分、2 で同じ、上限 2 倍（仮）。
+     * 置いた時点の事象干渉力から、他 mod の機械を動かす速さ（基準の何倍か）: 干渉力 1 で半分、2 で同じ、上限 2 倍。
      * 基準は、一括洗浄・一括燻製ならケース入りファン、熱なら薪木ストーブ 1 台。
      */
     public static float machineSpeedFor(double interference) {
@@ -687,7 +687,7 @@ public abstract class SpellGramZone extends SpellGramObject {
     }
 
     /**
-     * ランダムなブロックの変化の速さ（仮）: ブロック 1 つが 1 tick に選ばれる見込み。平均 100 tick（5 秒）に 1 回。
+     * ランダムなブロックの変化の速さ: ブロック 1 つが 1 tick に選ばれる見込み。平均 100 tick（5 秒）に 1 回。
      * バニラのランダムティック（既定で 16×16×16 の区画に 1 tick 3 回、1 ブロックは平均約 68 秒に 1 回）より速い。
      */
     public static final double RANDOM_BLOCK_TICK_CHANCE = 1.0 / 100.0;

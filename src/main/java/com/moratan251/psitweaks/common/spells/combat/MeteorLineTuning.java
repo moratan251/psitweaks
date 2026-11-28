@@ -133,7 +133,7 @@ public final class MeteorLineTuning {
      */
     public static final float BASE_INTEGRITY = 400.0F;
 
-    // ---- 音（仮。本番の音は後で作る） ----
+    // ---- 音 ----
 
     /** 夜が広がる間の低い持続音。音量 1 を超える分は聞こえる距離（音量 × 16 ブロック）だけを広げ、夜の端まで届かせる。 */
     public static final SoundEvent SPREAD_SOUND = SoundEvents.BEACON_ACTIVATE;
