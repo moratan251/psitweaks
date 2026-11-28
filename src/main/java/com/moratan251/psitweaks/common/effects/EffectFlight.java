@@ -2,15 +2,18 @@ package com.moratan251.psitweaks.common.effects;
 
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.network.MessageFlightPsiCastEffect;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.EffectCure;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.network.PacketDistributor;
 import vazkii.psi.api.cad.ICAD;
@@ -71,6 +74,12 @@ public class EffectFlight extends MobEffect {
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % PSI_CONSUMPTION_INTERVAL == 0;
+    }
+
+    @Override
+    public void fillEffectCures(Set<EffectCure> cures, MobEffectInstance effectInstance) {
+        super.fillEffectCures(cures, effectInstance);
+        PsitweaksEffects.removeMilkCure(cures);
     }
 
     @SuppressWarnings("deprecation")
