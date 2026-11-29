@@ -357,6 +357,11 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
 
     @Override
     protected boolean onUpdateServer() {
+        if (isRemoved()) {
+            // 取り除かれた後は動かない（tick を加速する物が、覚えていた機械を取り除かれた後も動かすことがある）。中身は回収した
+            // アイテムへ移っているので、動くとその写しを持った詠唱主体を作り直して詠唱してしまう。
+            return false;
+        }
         boolean sendUpdatePacket = super.onUpdateServer();
         if (aimSyncPending) {
             aimSyncPending = false;

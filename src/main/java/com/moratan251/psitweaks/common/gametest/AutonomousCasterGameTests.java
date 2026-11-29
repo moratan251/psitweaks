@@ -1122,6 +1122,24 @@ public final class AutonomousCasterGameTests {
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void autonomousCasterBrokenByItsOwnSpellWhileAcceleratedStaysBroken(GameTestHelper helper) {
+        if (!MekanismCompat.isMekanismLoaded()) {
+            helper.succeed();
+            return;
+        }
+        AutonomousCasterChecks.anAcceleratedMachineThatBreaksItselfStaysBroken(helper, false);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void autonomousCasterBrokenByItsOwnSpellWhileAcceleratedCastsNoMore(GameTestHelper helper) {
+        if (!MekanismCompat.isMekanismLoaded()) {
+            helper.succeed();
+            return;
+        }
+        AutonomousCasterChecks.anAcceleratedMachineThatBreaksItselfStaysBroken(helper, true);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void autonomousCasterReadsMachinesSavedWithEightBullets(GameTestHelper helper) {
         if (!MekanismCompat.isMekanismLoaded()) {
             helper.succeed();

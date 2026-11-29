@@ -9,6 +9,7 @@ import com.moratan251.psitweaks.common.caster.CasterLog;
 import com.moratan251.psitweaks.common.caster.VirtualCad;
 import com.moratan251.psitweaks.common.chemicals.PsitweaksChemicals;
 import com.moratan251.psitweaks.common.compat.ConnectorMekanism;
+import com.moratan251.psitweaks.common.entities.EntityTimeAccelerator;
 import com.moratan251.psitweaks.common.items.PsitweaksDataComponents;
 import com.moratan251.psitweaks.common.items.PsitweaksMekanismItems;
 import com.moratan251.psitweaks.common.network.MessageAutonomousCasterAction.Action;
@@ -56,6 +57,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -599,6 +603,66 @@ final class AutonomousCasterChecks {
                 helper.succeed();
             });
         });
+    }
+
+    /**
+     * 作動式: 時間加速で動かしている機械が術式（Trick: Break Block）で自分自身を壊しても、壊れた機械はその tick の残りの回数を
+     * 動かない: 置き直されず、詠唱主体を作り直さず、もう一度詠唱しない。{@code levelMode} が真なら信号が続くレベルで、偽なら
+     * 手動の詠唱で確かめる。
+     */
+    static void anAcceleratedMachineThatBreaksItselfStaysBroken(GameTestHelper helper, boolean levelMode) {
+        AutonomousCasterBlockEntity caster = place(helper);
+        FakePlayer player = player(helper);
+        caster.setPsi(1000);
+        caster.getBulletSlots().get(0).setStack(AutonomousCasterTestSpells.breakMachineBullet());
+        caster.getItemSlots().get(0).setStack(new ItemStack(Items.IRON_SWORD));
+        caster.getItemSlots().get(20).setStack(new ItemStack(Items.BRICK, 6));
+        if (levelMode) {
+            caster.applySetting(Action.SET_TRIGGER_MODE, AutonomousCasterBlockEntity.TriggerMode.LEVEL.ordinal(), player);
+        }
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(caster.getCaster() != null && caster.getLoopCounter() == 0, "The machine is not ready to cast");
+            EntityTimeAccelerator accelerator = new EntityTimeAccelerator(helper.getLevel(), helper.absolutePos(POS));
+            accelerator.setTimeRate(64);
+            accelerator.setRemainingTime(200);
+            helper.getLevel().addFreshEntity(accelerator);
+            if (levelMode) {
+                helper.setBlock(POS.east(), Blocks.REDSTONE_BLOCK);
+            } else {
+                caster.applySetting(Action.CAST_NOW, 0, player);
+            }
+            helper.runAfterDelay(4, () -> {
+                helper.assertBlockPresent(Blocks.AIR, POS);
+                ItemStack machine = takeOnlyTheMachineDrop(helper);
+                AttachedItems items = machine.get(MekanismDataComponents.ATTACHED_ITEMS);
+                helper.assertTrue(items != null && items.containers().stream().anyMatch(stack -> stack.is(Items.IRON_SWORD))
+                                && items.containers().stream().anyMatch(stack -> stack.is(Items.BRICK) && stack.getCount() == 6),
+                        "The items were not stored on the machine item");
+                helper.assertTrue(caster.isRemoved() && caster.getCaster() == null, "The broken machine prepared a caster again");
+                helper.assertTrue(caster.getLoopCounter() <= 1,
+                        "The broken machine cast " + caster.getLoopCounter() + " times; it should stop at the cast that broke it");
+                helper.assertTrue(!accelerator.isAlive(), "The time accelerator stayed on the broken machine");
+                // ほかの mod の加速のように、覚えていた機械と元のブロックで動かされても同じ。
+                tickAsRemembered(helper, caster, 40);
+                helper.assertBlockPresent(Blocks.AIR, POS);
+                helper.assertTrue(caster.getCaster() == null && caster.getLoopCounter() <= 1,
+                        "The broken machine ran again when something ticked it");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** 機械のブロックエンティティを、その機械が覚えているブロックの ticker で {@code times} 回動かす（取り除かれた後でも）。 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void tickAsRemembered(GameTestHelper helper, AutonomousCasterBlockEntity caster, int times) {
+        BlockState remembered = caster.getBlockState();
+        BlockEntityTicker ticker = remembered.getTicker(helper.getLevel(), (BlockEntityType) caster.getType());
+        if (ticker == null) {
+            throw new GameTestAssertException("The autonomous caster has no server ticker");
+        }
+        for (int i = 0; i < times; i++) {
+            ticker.tick(helper.getLevel(), caster.getBlockPos(), remembered, caster);
+        }
     }
 
     /** 機械の周りに落ちた物が機械のアイテム1つだけで、内蔵 CAD が落ちていないことを確かめ、機械のアイテムを返す。 */
