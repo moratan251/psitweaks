@@ -1,6 +1,11 @@
 package com.moratan251.psitweaks.common.entities.SpellGram;
 
+import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
+import com.moratan251.psitweaks.common.caster.CasterIds;
+import com.moratan251.psitweaks.common.spells.combat.AttackCaster;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,9 +17,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,23 +30,116 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * SpellGram系オブジェクトの基底クラス。
- * 数秒間の存続、周囲ダメージ、外部スペルによる移動/破壊を共通化する。
+ * 魔法式オブジェクト（SpellGram Object）の基底: 耐久値を持つ魔法の実体すべて。常駐魔法式（円 {@link SpellGramCircle} と
+ * 領域 {@code SpellGramZone}、{@link #isResident} が真）と、目印型（{@code SpellGramMarker}: 流星群の夜の核、マイクロブラック
+ * ホール）に分かれる。存続時間、耐久値（{@link #getIntegrity}）、周囲へのダメージ、追従を共通にする。
+ * <ul>
+ *   <li>物ではない: ふつうの攻撃では壊れず（{@link #hurt}）、押されず、チャンクと一緒に保存しない。動くのはサークルだけで、
+ *   作動式: サークル追従（{@link #tickEntityFollow}）と、術者自身の Psi の運動追加・瞬間移動・大移動
+ *   （{@code PieceTrickAddMotionSpellGramMixin}・{@code PieceTrickBlinkSpellGramMixin}、{@code SpellGramCircle#isMovableBy}）で動く。
+ *   領域と目印型は動かない。</li>
+ *   <li>存続時間が尽きると消える（{@link EndReason#FINISHED}）。耐久値は時間とともに一定の割合で減り（{@link #getTimeShare}）、
+ *   術式解体などからは {@link #reduceIntegrity} で削られ、尽きると消える（{@link EndReason#DESTROYED}）。作動式: 魔法式延長は
+ *   {@link #restoreIntegrity} で戻す。</li>
+ *   <li>解体される・術者がいなくなると {@link #end} で消える。</li>
+ * </ul>
  */
-public abstract class SpellGramObject extends Entity {
+public abstract class SpellGramObject extends Entity implements IEntityAdditionalSpawnData {
+
+    /**
+     * 常駐魔法式か: 置いたあとも残り続け、術者が手入れするもの（サークル・領域）。取得子: 自分の常駐魔法式・
+     * 作動式: 魔法式回収・魔法式延長・置ける数の上限は、常駐魔法式だけを扱う。目印型は常駐魔法式ではない。
+     * 新しい種類は、常駐魔法式なら上書きして真を返す。
+     */
+    public boolean isResident() {
+        return false;
+    }
+
+    /**
+     * 照準を合わせたときに、核と名前・耐久値を {@code viewer} に見せるか（{@link SpellGramAim}）。見せないものは照準で選ばれない。
+     * 既定は誰にでも見せる。
+     */
+    public boolean isShownTo(Entity viewer) {
+        return true;
+    }
+
+    /**
+     * 核の当たりの箱: 照準（{@link SpellGramAim}）・作動式: 術式解体・サイ・ブリットが狙う所。既定は位置を中心にした一辺
+     * {@link SpellGramAim#CORE_HALF} × 2。
+     */
+    public AABB coreBox() {
+        return new AABB(position(), position()).inflate(SpellGramAim.CORE_HALF);
+    }
+
+    /**
+     * {@link #isShownTo} で見せない相手には透明として扱う。Jade などの照準の表示は {@code isPickable} を見ずに自分で照準を
+     * 引くが、透明な相手は選ばないので、見せない核がそちらにも出ない。
+     */
+    @Override
+    public boolean isInvisibleTo(Player player) {
+        return !isShownTo(player) || super.isInvisibleTo(player);
+    }
+
+    /**
+     * 照準を合わせたときに、耐久値の行（領域はリソースの行）の下に出す行（クライアント側）。自分の強さ（加速の倍率、除染の能力
+     * など）を出すのに使う。既定はなし。
+     */
+    public List<net.minecraft.network.chat.Component> hudLines() {
+        return List.of();
+    }
+
+    /** 照準の表示の量（桁の幅が広いもの、放射線の量など）: 有効数字 3 桁、1000 以上は整数。 */
+    public static String hudAmount(double value) {
+        if (value <= 0.0 || !Double.isFinite(value)) {
+            return "0";
+        }
+        if (value >= 1000.0) {
+            return Long.toString(Math.round(value));
+        }
+        return new java.math.BigDecimal(value).round(new java.math.MathContext(3)).stripTrailingZeros().toPlainString();
+    }
+
+    /** 照準の表示の数: 整数ならそのまま、そうでなければ小数 1 桁。 */
+    public static String hudNumber(double value) {
+        double rounded = Math.round(value * 10.0) / 10.0;
+        return rounded == Math.rint(rounded)
+                ? Long.toString(Math.round(rounded)) : String.format(java.util.Locale.ROOT, "%.1f", rounded);
+    }
+
+    /** 魔法式オブジェクトが消えた理由。 */
+    public enum EndReason {
+        /** 存続時間が尽きた、または作動式の役目を終えた。 */
+        FINISHED,
+        /** ほかの術式で解体された（張り直しで古いものが解けたときも）。 */
+        DISPELLED,
+        /** 強度が尽きた。 */
+        DESTROYED,
+        /** 術者がいなくなった（ログアウト、別のディメンション、自律詠唱機が読み込まれていない）。 */
+        CASTER_GONE,
+        /** 術者が自分で回収した（作動式: 魔法式回収）。 */
+        RECALLED
+    }
 
     private static final String NBT_REMAINING_TICKS = "SpellGramRemainingTicks";
     private static final String NBT_DAMAGE_RADIUS = "SpellGramDamageRadius";
     private static final String NBT_AOE_DAMAGE = "SpellGramAoeDamage";
     private static final String NBT_DAMAGE_INTERVAL = "SpellGramDamageInterval";
     private static final String NBT_INTEGRITY = "SpellGramIntegrity";
+    private static final String NBT_LIFETIME_TICKS = "SpellGramLifetimeTicks";
+    private static final String NBT_MAX_INTEGRITY = "SpellGramMaxIntegrity";
+    private static final String NBT_INTEGRITY_CAP = "SpellGramIntegrityCap";
+    private static final String NBT_WORN = "SpellGramWorn";
+    private static final String NBT_TIME_SHARE = "SpellGramTimeShare";
     private static final String NBT_MOTION_DAMPING = "SpellGramMotionDamping";
     private static final String NBT_CASTER_UUID = "SpellGramCaster";
     private static final String NBT_AOE_COUNTER = "SpellGramAoeCounter";
     private static final String NBT_ENTITY_FOLLOW_MODE = "SpellGramEntityFollowMode";
     private static final String NBT_FOLLOW_TARGET_UUID = "SpellGramFollowTarget";
 
-    private static final EntityDataAccessor<Integer> DATA_REMAINING_TICKS =
+    /** 残りの存続時間（tick）。 */
+    private static final EntityDataAccessor<Float> DATA_REMAINING_TICKS =
+            SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_LIFETIME_TICKS =
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_DAMAGE_RADIUS =
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
@@ -46,7 +147,13 @@ public abstract class SpellGramObject extends Entity {
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_DAMAGE_INTERVAL =
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> DATA_INTEGRITY =
+    private static final EntityDataAccessor<Float> DATA_MAX_INTEGRITY =
+            SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
+    /** 術式で削られた耐久値の合計。 */
+    private static final EntityDataAccessor<Float> DATA_WORN =
+            SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
+    /** 存続時間の間に時間で減る耐久値の、置いたときの耐久値に対する割合。 */
+    private static final EntityDataAccessor<Float> DATA_TIME_SHARE =
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_MOTION_DAMPING =
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.FLOAT);
@@ -56,12 +163,15 @@ public abstract class SpellGramObject extends Entity {
             SynchedEntityData.defineId(SpellGramObject.class, EntityDataSerializers.INT);
 
     private static final int NO_FOLLOW_TARGET_ENTITY_ID = -1;
+    /** 置いたときの耐久値に対して、これより少ない耐久値は 0 とみなす（丸めで 0 のすぐ上に残らないように）。 */
+    private static final float INTEGRITY_EPSILON = 1.0E-5F;
 
     private int aoeTickCounter;
-    @Nullable
-    private UUID casterUuid;
+    /** 術者。保存した ID（CasterIds）だけで引き直す。攻撃の設定は {@link #attackOptions()}。 */
+    private final AttackCaster attackCaster = AttackCaster.byId();
     @Nullable
     private UUID followTargetUuid;
+    private boolean ended;
 
     protected SpellGramObject(EntityType<? extends SpellGramObject> type, Level level) {
         super(type, level);
@@ -71,11 +181,14 @@ public abstract class SpellGramObject extends Entity {
 
     @Override
     protected final void defineSynchedData() {
-        this.entityData.define(DATA_REMAINING_TICKS, 40);
+        this.entityData.define(DATA_REMAINING_TICKS, 40.0F);
+        this.entityData.define(DATA_LIFETIME_TICKS, 40);
         this.entityData.define(DATA_DAMAGE_RADIUS, 0.0F);
         this.entityData.define(DATA_AOE_DAMAGE, 0.0F);
         this.entityData.define(DATA_DAMAGE_INTERVAL, 20);
-        this.entityData.define(DATA_INTEGRITY, 1.0F);
+        this.entityData.define(DATA_MAX_INTEGRITY, 1.0F);
+        this.entityData.define(DATA_WORN, 0.0F);
+        this.entityData.define(DATA_TIME_SHARE, 1.0F);
         this.entityData.define(DATA_MOTION_DAMPING, 0.85F);
         this.entityData.define(DATA_ENTITY_FOLLOW_MODE, false);
         this.entityData.define(DATA_FOLLOW_TARGET_ID, NO_FOLLOW_TARGET_ENTITY_ID);
@@ -94,7 +207,15 @@ public abstract class SpellGramObject extends Entity {
             return;
         }
 
+        if (getCasterUuid() != null && getCaster() == null) {
+            // ダメージの帰属と持ち主の確かめに術者が要るので、術者を引き直せなくなったら消える。
+            end(EndReason.CASTER_GONE);
+            return;
+        }
         onSpellGramTickServer();
+        if (isEnded()) {
+            return;
+        }
         tickAreaDamage();
         tickLifetime();
     }
@@ -158,15 +279,7 @@ public abstract class SpellGramObject extends Entity {
     protected void applyAreaDamage() {
         LivingEntity caster = getCaster();
         AABB area = getBoundingBox().inflate(getDamageRadius());
-        List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class, area, target -> {
-            if (!target.isAlive()) {
-                return false;
-            }
-            if (caster != null && target.getUUID().equals(caster.getUUID())) {
-                return false;
-            }
-            return canDamageEntity(target);
-        });
+        List<Entity> targets = AttackRules.targetsIn(level(), area, target -> canDamageEntity(caster, target));
 
         if (targets.isEmpty()) {
             return;
@@ -174,10 +287,10 @@ public abstract class SpellGramObject extends Entity {
 
         DamageSource source = createAreaDamageSource(caster);
         float damage = getAoEDamage();
-        for (LivingEntity target : targets) {
-            target.invulnerableTime = 0;
-            if (target.hurt(source, damage)) {
-                onAreaDamageApplied(target, damage, source);
+        for (Entity target : targets) {
+            if (AttackRules.harmWithoutCooldown(caster, target, attackOptions(), source, damage)
+                    && target instanceof LivingEntity living) {
+                onAreaDamageApplied(living, damage, source);
             }
         }
     }
@@ -189,76 +302,88 @@ public abstract class SpellGramObject extends Entity {
         return this.damageSources().magic();
     }
 
-    protected boolean canDamageEntity(LivingEntity target) {
-        return true;
+    /** 攻撃術式で共通の命中判定（{@link AttackRules#canHarm}）。生物のほか、エンドクリスタルにも当たる。 */
+    protected boolean canDamageEntity(@Nullable LivingEntity caster, Entity target) {
+        // 術者がいなくなっても、詠唱したときの術者の側（本人、ペット、チーム）には当てない。
+        return attackCaster.canHarm(caster, target, attackOptions());
+    }
+
+    /** 攻撃の設定。プレイヤーに安全の扱いを持つ術式円は上書きする。 */
+    protected AttackRules.Options attackOptions() {
+        return AttackRules.Options.DEFAULT;
     }
 
     protected void onAreaDamageApplied(LivingEntity target, float damage, DamageSource source) {
     }
 
+    /** 存続時間を 1 tick 進める（耐久値も時間の分だけ減る）。存続時間が尽きたら役目を終え、先に耐久値が尽きたら壊れる。 */
     protected void tickLifetime() {
-        int remaining = getRemainingTicks() - 1;
-        setRemainingTicks(remaining);
-        if (remaining <= 0) {
-            onLifetimeExpired();
-            discard();
+        float remaining = getRemaining() - 1.0F;
+        setRemaining(remaining);
+        if (remaining <= 0.0F) {
+            end(EndReason.FINISHED);
+        } else if (isIntegrityDepleted()) {
+            onIntegrityDepleted();
         }
-    }
-
-    protected void onLifetimeExpired() {
     }
 
     protected void onSpellGramTickServer() {
     }
 
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source) || isRemoved()) {
-            return false;
-        }
-        if (!canBeDamagedBy(source, amount)) {
-            return false;
-        }
-        if (level().isClientSide) {
-            return true;
-        }
-
-        markHurt();
-
-        float effectiveAmount = Math.max(0.0F, amount);
-        float integrity = Math.max(0.0F, getIntegrity() - effectiveAmount);
-        setIntegrity(integrity);
-        onSpellGramDamaged(source, effectiveAmount, integrity);
-
-        if (integrity <= 0.0F) {
-            destroyBySpell(source);
-        }
-        return true;
+    public boolean isEnded() {
+        return ended || isRemoved();
     }
 
-    protected boolean canBeDamagedBy(DamageSource source, float amount) {
-        return true;
-    }
-
-    protected void onSpellGramDamaged(DamageSource source, float amount, float remainingIntegrity) {
-    }
-
-    public void destroyBySpell() {
-        destroyBySpell(null);
-    }
-
-    public void destroyBySpell(@Nullable DamageSource source) {
-        if (isRemoved()) {
+    /** 魔法式オブジェクトを消す（サーバー側）。何度呼んでも {@link #onEnd} は一度だけ。 */
+    public void end(EndReason reason) {
+        if (isEnded() || level().isClientSide) {
             return;
         }
-
-        if (!level().isClientSide) {
-            onSpellGramDestroyed(source);
-            discard();
-        }
+        ended = true;
+        onEnd(reason);
+        discard();
     }
 
-    protected void onSpellGramDestroyed(@Nullable DamageSource source) {
+    /** 消える直前（サーバー側）。 */
+    protected void onEnd(EndReason reason) {
+    }
+
+    /** ふつうの攻撃（剣、矢、爆発など）では壊れない。耐久値は {@link #reduceIntegrity} でだけ減る。 */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return false;
+    }
+
+    /**
+     * 魔法式オブジェクト用の受け口: 耐久値を {@code amount} だけ減らし、尽きたら {@link #onIntegrityDepleted}。
+     * 剣や矢などのダメージ（{@link #hurt}）とは別の入口。術式で削るときは {@link SpellGramIntegrity#reduce}
+     * （減らす側の事象干渉力とイベントを通す）を使う。
+     *
+     * @return 耐久値が減ったか
+     */
+    public boolean reduceIntegrity(float amount) {
+        if (isEnded() || level().isClientSide || amount <= 0.0F) {
+            return false;
+        }
+        this.entityData.set(DATA_WORN, getWorn() + amount);
+        if (isIntegrityDepleted()) {
+            onIntegrityDepleted();
+        }
+        return true;
+    }
+
+    private boolean isIntegrityDepleted() {
+        return getIntegrity() <= getMaxIntegrity() * INTEGRITY_EPSILON;
+    }
+
+    /** 受け口で耐久値が尽きたとき。 */
+    protected void onIntegrityDepleted() {
+        end(EndReason.DESTROYED);
+    }
+
+    /** ほかの術式で解体する（{@link EndReason#DISPELLED}）。 */
+    public void destroyBySpell() {
+        end(EndReason.DISPELLED);
     }
 
     public void moveBySpell(Vec3 offset) {
@@ -269,16 +394,93 @@ public abstract class SpellGramObject extends Entity {
         setDeltaMovement(getDeltaMovement().add(velocity));
     }
 
+    /** 残りの存続時間（tick）。 */
     public int getRemainingTicks() {
+        return (int) Math.ceil(getRemaining());
+    }
+
+    /** 置いてから自然に消えるまでの時間（tick）。 */
+    public int getLifetimeTicks() {
+        return this.entityData.get(DATA_LIFETIME_TICKS);
+    }
+
+    /** 置いたときに払ったコスト（作動式: 魔法式延長が、どれだけ回復できるかを決める）。サーバー側だけ。 */
+    private float placementCost = 1.0F;
+
+    /** 置く前に呼ぶ。置いたときに払ったコスト（その作動式の Psi のコスト）。 */
+    public void setPlacementCost(float cost) {
+        this.placementCost = Math.max(1.0F, cost);
+    }
+
+    /** 置いたときに払ったコスト（サーバー側）。 */
+    public float getPlacementCost() {
+        return placementCost;
+    }
+
+    /** 耐久値の上限の、置いたときの耐久値に対する倍率（上限を決めていないとき。領域とサークルは「時間」を最大にしたときの値に掛ける）。 */
+    public static final float DEFAULT_INTEGRITY_CAP_FACTOR = 2.0F;
+
+    /** 耐久値の上限（作動式: 魔法式延長で戻せる上限）。0 なら置いたときの耐久値 × {@link #DEFAULT_INTEGRITY_CAP_FACTOR}。サーバー側だけ。 */
+    private float integrityCap;
+
+    /**
+     * 置く前に呼ぶ。耐久値の上限（領域とサークルは「時間」によらず一定で、「時間」を最大にして置いたときの上限と同じ。
+     * {@code PieceTrickZoneBase}・{@code PieceTrickSpellGramCircleBase} が決める）。
+     */
+    public void setIntegrityCap(float cap) {
+        this.integrityCap = Math.max(0.0F, cap);
+    }
+
+    /** 耐久値の上限（サーバー側）。決めていなければ 置いたときの耐久値 × {@link #DEFAULT_INTEGRITY_CAP_FACTOR}。 */
+    public float getIntegrityCap() {
+        return integrityCap > 0.0F ? integrityCap : getMaxIntegrity() * DEFAULT_INTEGRITY_CAP_FACTOR;
+    }
+
+    /**
+     * 耐久値を {@code amount} だけ戻す（作動式: 魔法式延長）。耐久値は上限（{@link #getIntegrityCap}）までで、
+     * それを超える分は捨てる。術式で削られた分から先に戻し、残りは時間で減った分として残りの存続時間を延ばす（耐久値は毎 tick
+     * 同じ量ずつ減るので、置いたときの耐久値を超えた分は、そのぶん長く残る）。時間で減らない魔法式（{@link #getTimeShare} が 0）は、
+     * 削られた分しか戻らない。実際に戻った耐久値を返す。
+     */
+    public float restoreIntegrity(float amount) {
+        if (isEnded() || amount <= 0.0F) {
+            return 0.0F;
+        }
+        float max = getMaxIntegrity();
+        float before = getIntegrity();
+        float target = Math.min(Math.max(max, getIntegrityCap()), before + amount);
+        if (target <= before) {
+            return 0.0F;
+        }
+        float need = target - before;
+        float fromWorn = Math.min(getWorn(), need);
+        this.entityData.set(DATA_WORN, getWorn() - fromWorn);
+        float rest = need - fromWorn;
+        float share = getTimeShare();
+        if (rest > 0.0F && share > 0.0F && max > 0.0F) {
+            setRemaining(getRemaining() + rest * getLifetimeTicks() / (max * share));
+        }
+        return Math.max(0.0F, getIntegrity() - before);
+    }
+
+    /** 置く前に呼ぶ。存続時間を {@code ticks} にし、耐久値を満たす。 */
+    public void setLifetimeTicks(int ticks) {
+        int lifetime = Math.max(1, ticks);
+        this.entityData.set(DATA_LIFETIME_TICKS, lifetime);
+        setRemaining(lifetime);
+    }
+
+    /** 存続時間の残りの割合（0〜1）。 */
+    public float getRemainingFraction() {
+        return Math.min(1.0F, getRemaining() / getLifetimeTicks());
+    }
+
+    private float getRemaining() {
         return this.entityData.get(DATA_REMAINING_TICKS);
     }
 
-    public void setRemainingTicks(int ticks) {
-        this.entityData.set(DATA_REMAINING_TICKS, Math.max(0, ticks));
-    }
-
-    public void setLifetimeTicks(int ticks) {
-        setRemainingTicks(ticks);
+    private void setRemaining(float ticks) {
+        this.entityData.set(DATA_REMAINING_TICKS, Math.max(0.0F, ticks));
     }
 
     public float getDamageRadius() {
@@ -311,12 +513,54 @@ public abstract class SpellGramObject extends Entity {
         setDamageIntervalTicks(intervalTicks);
     }
 
+    /**
+     * 耐久値。置いたときの耐久値（{@link #getMaxIntegrity}）から、時間とともに一定の割合で減り（存続時間の間に減る分は
+     * {@link #getTimeShare} 倍）、術式で削った分（{@link #reduceIntegrity}）も減る。作動式: 魔法式延長で残りの存続時間が
+     * 元より長くなっていれば、置いたときの耐久値を超える（{@link #restoreIntegrity}）。
+     */
     public float getIntegrity() {
-        return this.entityData.get(DATA_INTEGRITY);
+        float max = getMaxIntegrity();
+        float elapsed = 1.0F - getRemaining() / getLifetimeTicks();
+        return Math.max(0.0F, max * (1.0F - getTimeShare() * elapsed) - getWorn());
     }
 
+    /** 耐久値を {@code integrity} にする（術式で削った分を変える）。 */
     public void setIntegrity(float integrity) {
-        this.entityData.set(DATA_INTEGRITY, Math.max(0.0F, integrity));
+        float untouched = getIntegrity() + getWorn();
+        this.entityData.set(DATA_WORN, Math.max(0.0F, untouched - Math.max(0.0F, integrity)));
+    }
+
+    /** 術式で削られた耐久値の合計。 */
+    public float getWorn() {
+        return this.entityData.get(DATA_WORN);
+    }
+
+    /**
+     * 存続時間の間に時間で減る耐久値の、置いたときの耐久値に対する割合（0〜1）。1 なら存続時間の終わりにちょうど 0、
+     * 0.2 なら置いたときの耐久値は時間で減る分の 5 倍。
+     */
+    public float getTimeShare() {
+        return this.entityData.get(DATA_TIME_SHARE);
+    }
+
+    /** 置く前に呼ぶ。{@link #getTimeShare}。 */
+    public void setTimeShare(float share) {
+        this.entityData.set(DATA_TIME_SHARE, Math.max(0.0F, Math.min(1.0F, share)));
+    }
+
+    /** 置いたときの耐久値。 */
+    public float getMaxIntegrity() {
+        return this.entityData.get(DATA_MAX_INTEGRITY);
+    }
+
+    /** 置く前に呼ぶ。置いたときの耐久値（{@link SpellGramIntegrity#initial}）。 */
+    public void setMaxIntegrity(float integrity) {
+        this.entityData.set(DATA_MAX_INTEGRITY, Math.max(0.0F, integrity));
+    }
+
+    /** 術者の事象干渉力（置いた時点の値を使う）。 */
+    public static double interferenceOf(@Nullable LivingEntity caster) {
+        return caster != null ? caster.getAttributeValue(PsitweaksAttributes.SPELL_DAMAGE_FACTOR.get()) : 1.0D;
     }
 
     public float getMotionDamping() {
@@ -346,7 +590,7 @@ public abstract class SpellGramObject extends Entity {
             return;
         }
 
-        followTargetUuid = target.getUUID();
+        followTargetUuid = CasterIds.idOf(target);
         setFollowTargetEntityId(target.getId());
     }
 
@@ -371,11 +615,12 @@ public abstract class SpellGramObject extends Entity {
             return resolvedById;
         }
 
-        if (followTargetUuid == null || !(level() instanceof ServerLevel serverLevel)) {
+        if (followTargetUuid == null || !(level() instanceof ServerLevel)) {
             return null;
         }
 
-        Entity resolvedByUuid = serverLevel.getEntity(followTargetUuid);
+        // 自律詠唱機の詠唱主体はワールドに入らないため、ID では引けず内部キーで引き直す。
+        Entity resolvedByUuid = CasterIds.find(level(), followTargetUuid);
         if (!isValidFollowTarget(resolvedByUuid)) {
             return null;
         }
@@ -402,33 +647,36 @@ public abstract class SpellGramObject extends Entity {
     }
 
     public void setCaster(@Nullable LivingEntity caster) {
-        this.casterUuid = caster == null ? null : caster.getUUID();
+        this.attackCaster.set(caster);
+        // 術者ごとの一覧を、ワールドに入ったあとで術者を変えても正しく引けるように作り直させる。
+        SpellGramIndex.changed(this);
     }
 
     @Nullable
     public UUID getCasterUuid() {
-        return casterUuid;
+        return attackCaster.id();
+    }
+
+    /** 置いた術者の側。置いた時点の術者の {@code getUUID()}（自律詠唱機は所有者の UUID、所有者のいない機械は内部キー）。 */
+    @Nullable
+    public UUID getCasterSide() {
+        return attackCaster.side();
     }
 
     @Nullable
     public LivingEntity getCaster() {
-        if (casterUuid == null) {
-            return null;
-        }
-
-        if (level() instanceof ServerLevel serverLevel) {
-            Entity entity = serverLevel.getEntity(casterUuid);
-            if (entity instanceof LivingEntity living) {
-                return living;
-            }
-        }
-        return null;
+        // 自律詠唱機の詠唱主体はワールドに入らないため、保存した ID で引き直す（AttackCaster）。
+        return attackCaster.get(level());
     }
 
     @Override
     protected final void readAdditionalSaveData(CompoundTag tag) {
         if (tag.contains(NBT_REMAINING_TICKS)) {
-            setRemainingTicks(tag.getInt(NBT_REMAINING_TICKS));
+            // 存続時間のない古い保存では、残りの時間を存続時間とみなす。
+            float remaining = tag.getFloat(NBT_REMAINING_TICKS);
+            int lifetime = tag.contains(NBT_LIFETIME_TICKS) ? tag.getInt(NBT_LIFETIME_TICKS) : (int) Math.ceil(remaining);
+            setLifetimeTicks(lifetime);
+            setRemaining(remaining);
         }
         if (tag.contains(NBT_DAMAGE_RADIUS)) {
             setDamageRadius(tag.getFloat(NBT_DAMAGE_RADIUS));
@@ -439,8 +687,18 @@ public abstract class SpellGramObject extends Entity {
         if (tag.contains(NBT_DAMAGE_INTERVAL)) {
             setDamageIntervalTicks(tag.getInt(NBT_DAMAGE_INTERVAL));
         }
-        if (tag.contains(NBT_INTEGRITY)) {
-            setIntegrity(tag.getFloat(NBT_INTEGRITY));
+        if (tag.contains(NBT_MAX_INTEGRITY)) {
+            setMaxIntegrity(tag.getFloat(NBT_MAX_INTEGRITY));
+        } else if (tag.contains(NBT_INTEGRITY)) {
+            setMaxIntegrity(tag.getFloat(NBT_INTEGRITY));
+        }
+        // キーのない保存では上限を決めていないものとして、置いたときの耐久値 × DEFAULT_INTEGRITY_CAP_FACTOR になる。
+        if (tag.contains(NBT_INTEGRITY_CAP)) {
+            setIntegrityCap(tag.getFloat(NBT_INTEGRITY_CAP));
+        }
+        this.entityData.set(DATA_WORN, Math.max(0.0F, tag.getFloat(NBT_WORN)));
+        if (tag.contains(NBT_TIME_SHARE)) {
+            setTimeShare(tag.getFloat(NBT_TIME_SHARE));
         }
         if (tag.contains(NBT_MOTION_DAMPING)) {
             setMotionDamping(tag.getFloat(NBT_MOTION_DAMPING));
@@ -448,17 +706,13 @@ public abstract class SpellGramObject extends Entity {
 
         aoeTickCounter = Math.max(0, tag.getInt(NBT_AOE_COUNTER));
 
-        if (tag.hasUUID(NBT_CASTER_UUID)) {
-            casterUuid = tag.getUUID(NBT_CASTER_UUID);
-        } else {
-            casterUuid = null;
-        }
+        attackCaster.loadId(tag, NBT_CASTER_UUID);
 
         setEntityFollowMode(tag.getBoolean(NBT_ENTITY_FOLLOW_MODE));
         if (tag.hasUUID(NBT_FOLLOW_TARGET_UUID)) {
             followTargetUuid = tag.getUUID(NBT_FOLLOW_TARGET_UUID);
-            if (level() instanceof ServerLevel serverLevel) {
-                Entity followTarget = serverLevel.getEntity(followTargetUuid);
+            if (level() instanceof ServerLevel) {
+                Entity followTarget = CasterIds.find(level(), followTargetUuid);
                 setFollowTargetEntityId(followTarget != null ? followTarget.getId() : NO_FOLLOW_TARGET_ENTITY_ID);
             } else {
                 setFollowTargetEntityId(NO_FOLLOW_TARGET_ENTITY_ID);
@@ -472,17 +726,20 @@ public abstract class SpellGramObject extends Entity {
 
     @Override
     protected final void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt(NBT_REMAINING_TICKS, getRemainingTicks());
+        tag.putFloat(NBT_REMAINING_TICKS, getRemaining());
+        tag.putInt(NBT_LIFETIME_TICKS, getLifetimeTicks());
         tag.putFloat(NBT_DAMAGE_RADIUS, getDamageRadius());
         tag.putFloat(NBT_AOE_DAMAGE, getAoEDamage());
         tag.putInt(NBT_DAMAGE_INTERVAL, getDamageIntervalTicks());
-        tag.putFloat(NBT_INTEGRITY, getIntegrity());
+        tag.putFloat(NBT_MAX_INTEGRITY, getMaxIntegrity());
+        // 0（上限を決めていない）もそのまま書く。
+        tag.putFloat(NBT_INTEGRITY_CAP, integrityCap);
+        tag.putFloat(NBT_WORN, getWorn());
+        tag.putFloat(NBT_TIME_SHARE, getTimeShare());
         tag.putFloat(NBT_MOTION_DAMPING, getMotionDamping());
         tag.putInt(NBT_AOE_COUNTER, aoeTickCounter);
         tag.putBoolean(NBT_ENTITY_FOLLOW_MODE, isEntityFollowMode());
-        if (casterUuid != null) {
-            tag.putUUID(NBT_CASTER_UUID, casterUuid);
-        }
+        attackCaster.saveId(tag, NBT_CASTER_UUID);
         if (followTargetUuid != null) {
             tag.putUUID(NBT_FOLLOW_TARGET_UUID, followTargetUuid);
         }
@@ -502,13 +759,89 @@ public abstract class SpellGramObject extends Entity {
     }
 
     @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeFloat(getRemaining());
+        buffer.writeInt(getLifetimeTicks());
+        buffer.writeFloat(getDamageRadius());
+        buffer.writeFloat(getAoEDamage());
+        buffer.writeInt(getDamageIntervalTicks());
+        buffer.writeFloat(getMaxIntegrity());
+        buffer.writeFloat(getWorn());
+        buffer.writeFloat(getTimeShare());
+        buffer.writeFloat(getMotionDamping());
+        buffer.writeBoolean(isEntityFollowMode());
+        buffer.writeInt(getFollowTargetEntityId());
+        writeSpellGramSpawnData(buffer);
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf additionalData) {
+        float remaining = additionalData.readFloat();
+        setLifetimeTicks(additionalData.readInt());
+        setRemaining(remaining);
+        setDamageRadius(additionalData.readFloat());
+        setAoEDamage(additionalData.readFloat());
+        setDamageIntervalTicks(additionalData.readInt());
+        setMaxIntegrity(additionalData.readFloat());
+        this.entityData.set(DATA_WORN, additionalData.readFloat());
+        setTimeShare(additionalData.readFloat());
+        setMotionDamping(additionalData.readFloat());
+        setEntityFollowMode(additionalData.readBoolean());
+        setFollowTargetEntityId(additionalData.readInt());
+        readSpellGramSpawnData(additionalData);
+    }
+
+    protected void writeSpellGramSpawnData(FriendlyByteBuf buffer) {
+    }
+
+    protected void readSpellGramSpawnData(FriendlyByteBuf buffer) {
+    }
+
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        if (!level().isClientSide) {
+            SpellGramIndex.add(this);
+        }
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        super.onRemovedFromWorld();
+        if (!level().isClientSide) {
+            SpellGramIndex.remove(this);
+        }
+    }
+
+    @Override
     public boolean isPickable() {
-        return true;
+        return false;
     }
 
     @Override
     public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public boolean ignoreExplosion() {
         return true;
+    }
+
+    @Override
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE;
+    }
+
+    /** チャンクと一緒には保存しない（術者がいないと続けられないため）。 */
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
     }
 
     @Override

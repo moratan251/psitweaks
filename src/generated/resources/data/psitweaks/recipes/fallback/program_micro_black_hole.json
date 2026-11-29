@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "psitweaks:program_blank"
+    },
+    {
+      "item": "minecraft:lodestone"
+    },
+    {
+      "item": "psitweaks:gravitized_plate"
+    },
+    {
+      "item": "psitweaks:gravitized_plate"
+    },
+    {
+      "item": "psitweaks:gravitized_plate"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "psitweaks:dimensional_crystal"
+    },
+    {
+      "item": "psitweaks:dimensional_crystal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "psitweaks:program_micro_black_hole"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 10000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:armor_stand"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "minecraft:fermented_spider_eye"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "minecraft:tinted_glass"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "psitweaks:echo_control_circuit"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "psitweaks:antinite_ingot"
+      }
+    }
+  ],
+  "output": {
+    "item": "psitweaks:program_parade"
+  },
+  "time": 54000
+}

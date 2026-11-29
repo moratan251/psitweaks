@@ -21,7 +21,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +34,7 @@ public final class MekanismMaterialMutationRecipeHandler {
     private static final long MACHINE_RECIPE_GAS_USAGE = 5L;
     private static final MachineRecipeReloadListener RELOAD_LISTENER = new MachineRecipeReloadListener();
 
+    /** サーバーのデータパックから読む表（{@link MaterialMutationRecipeHandler} と同じく、クライアントの資源の再読み込みには登録しない）。 */
     private static volatile List<MaterialMutationInjectingRecipe> machineRecipes = List.of();
 
     private MekanismMaterialMutationRecipeHandler() {
@@ -43,9 +44,6 @@ public final class MekanismMaterialMutationRecipeHandler {
         event.addListener(RELOAD_LISTENER);
     }
 
-    public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(RELOAD_LISTENER);
-    }
 
     @Nullable
     public static ItemStackGasToItemStackRecipe findFirstMachineRecipe(ItemStack inputItem, GasStack inputGas) {

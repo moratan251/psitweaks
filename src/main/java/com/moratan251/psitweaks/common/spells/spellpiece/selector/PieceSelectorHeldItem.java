@@ -4,6 +4,7 @@ import com.moratan251.psitweaks.common.spells.item.EntityHandSource;
 import com.moratan251.psitweaks.common.spells.item.EntityInventorySlotSource;
 import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import com.moratan251.psitweaks.common.spells.util.ItemListValueHelper;
+import com.moratan251.psitweaks.common.spells.util.ReadOnlyTargets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +18,7 @@ import vazkii.psi.api.spell.SpellRuntimeException;
 import vazkii.psi.api.spell.param.ParamEntity;
 import vazkii.psi.api.spell.piece.PieceSelector;
 
-public class PieceSelectorHeldItem extends PieceSelector {
+public class PieceSelectorHeldItem extends PsitweaksPieceSelector {
     private SpellParam<Entity> target;
 
     public PieceSelectorHeldItem(Spell spell) {
@@ -31,8 +32,8 @@ public class PieceSelectorHeldItem extends PieceSelector {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Entity entity = getRequired(getParamValue(context, target));
-        context.verifyEntity(entity);
+        Entity entity = getNonnullParamValue(context, target);
+        ReadOnlyTargets.verify(context, entity);
 
         if (entity instanceof Player player) {
             int slot = player.getInventory().selected;

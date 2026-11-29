@@ -14,6 +14,7 @@ import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismContainerTypes;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismRecipeSerializers;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismRecipeTypes;
+import com.moratan251.psitweaks.common.registries.PsitweaksMekanismSounds;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismTileEntityTypes;
 import com.moratan251.psitweaks.common.registries.PsitweaksModules;
 import com.moratan251.psitweaks.common.tile.machine.TileEntityTranscendentEnergyCube;
@@ -42,6 +43,7 @@ final class MekanismIntegration {
         PsitweaksInfuseTypes.register(modEventBus);
         PsitweaksGases.register(modEventBus);
         PsitweaksSlurries.register(modEventBus);
+        PsitweaksMekanismSounds.register(modEventBus);
         PsitweaksMekanismBlocks.register(modEventBus);
         PsitweaksMekanismTileEntityTypes.register(modEventBus);
         PsitweaksMekanismContainerTypes.register(modEventBus);
@@ -68,7 +70,6 @@ final class MekanismIntegration {
 
     static void registerClient(IEventBus modEventBus) {
         PsitweaksMekanismClient.register(modEventBus);
-        modEventBus.addListener(MekanismMaterialMutationRecipeHandler::onRegisterClientReloadListeners);
     }
 
     static void registerNetworkMessages(int messageId) {
@@ -89,6 +90,8 @@ final class MekanismIntegration {
         output.accept(PsitweaksMekanismBlocks.PROGRAM_RESEARCHER.getBlock());
         output.accept(PsitweaksMekanismBlocks.MATERIAL_MUTATOR.getBlock());
         output.accept(PsitweaksMekanismBlocks.PSIONIC_GENERATOR.getBlock());
+        output.accept(PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock());
+        PsitweaksMekanismItems.AUTONOMOUS_CASTER_UPGRADES.values().forEach(item -> output.accept(item.get()));
         output.accept(PsitweaksMekanismBlocks.TRANSCENDENT_CABLE.getBlock());
         ItemStack emptyCube = new ItemStack(PsitweaksMekanismBlocks.TRANSCENDENT_ENERGY_CUBE.getBlock());
         output.accept(emptyCube);

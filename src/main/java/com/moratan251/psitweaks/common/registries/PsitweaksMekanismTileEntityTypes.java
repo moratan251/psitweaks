@@ -2,6 +2,7 @@ package com.moratan251.psitweaks.common.registries;
 
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.tile.machine.TileEntityMaterialMutator;
+import com.moratan251.psitweaks.common.tile.machine.AutonomousCasterBlockEntity;
 import com.moratan251.psitweaks.common.tile.machine.ProgramResearcherBlockEntity;
 import com.moratan251.psitweaks.common.tile.machine.TileEntityPsionicGenerator;
 import com.moratan251.psitweaks.common.tile.machine.TileEntitySculkEroder;
@@ -41,7 +42,10 @@ public class PsitweaksMekanismTileEntityTypes {
             TILE_ENTITY_TYPES.builder(PsitweaksMekanismBlocks.TRANSCENDENT_CABLE, TileEntityTranscendentCable::new)
                     .serverTicker((level, pos, state, tile) -> TileEntityTransmitter.tickServer(level, pos, state, tile))
                     .build();
-
+    public static final TileEntityTypeRegistryObject<AutonomousCasterBlockEntity> AUTONOMOUS_CASTER =
+            TILE_ENTITY_TYPES.register(PsitweaksMekanismBlocks.AUTONOMOUS_CASTER, AutonomousCasterBlockEntity::new,
+                    (level, pos, state, tile) -> TileEntityMekanism.tickServer(level, pos, state, tile),
+                    (level, pos, state, tile) -> TileEntityMekanism.tickClient(level, pos, state, tile));
     public static final TileEntityTypeRegistryObject<TileEntityTranscendentEnergyCube> TRANSCENDENT_ENERGY_CUBE =
             TILE_ENTITY_TYPES.register(PsitweaksMekanismBlocks.TRANSCENDENT_ENERGY_CUBE, TileEntityTranscendentEnergyCube::new,
                     (level, pos, state, tile) -> TileEntityMekanism.tickServer(level, pos, state, tile),

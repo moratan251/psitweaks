@@ -50,7 +50,7 @@ public abstract class PieceOperatorBlockResourceBase extends PieceOperator imple
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_MODE = "psitweaksMode";
     public static final String ERROR_READ = "psitweaks.spellerror.block_resource_read_failed";
-    private static final String ERROR_ACCESS_DENIED = "psitweaks.spellerror.accessdenyed";
+    private static final String ERROR_ACCESS_DENIED = "psitweaks.spellerror.access_denied";
 
     private PsitweaksModeOption mode = BlockResourceModes.ITEM;
     private SpellParam<?> target;
@@ -100,12 +100,6 @@ public abstract class PieceOperatorBlockResourceBase extends PieceOperator imple
         paramSides.forEach((param, side) -> savedSides.put(param.name, side));
         mode = nextMode;
         rebuildParams(savedSides);
-    }
-
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
-    @Override
-    public void drawAdditional(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
-        com.moratan251.psitweaks.client.spells.ModeOverlayRenderer.drawModeOverlay(pose, buffers, light, getModeOption());
     }
 
     @Override

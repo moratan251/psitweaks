@@ -38,10 +38,18 @@ public class PsitweaksBlockStateProvider extends BlockStateProvider {
         cubeAll(PsitweaksBlocks.PSYCHEONIC_METAL_CRUX.get(), "psycheonic_metal_crux");
         cubeAll(PsitweaksBlocks.HYPOSTASIS_GEM_BLOCK.get(), "hypostasis_gem_block");
 
-        machine(PsitweaksMekanismBlocks.SCULK_ERODER.getBlock(), "sculk_eroder", "sculk_eroder");
-        machineSingleTexture(PsitweaksMekanismBlocks.PROGRAM_RESEARCHER.getBlock(), "program_researcher");
+        zoneFeeder();
+        // Mob-head style: the block entity renderer draws it, so use the vanilla skull models like the vanilla heads.
+        ModelFile skull = unchecked(mcLoc("block/skull"));
+        simpleBlock(PsitweaksBlocks.MAGICIANS_HEAD.get(), skull);
+        simpleBlock(PsitweaksBlocks.MAGICIANS_WALL_HEAD.get(), skull);
+        itemModels().getBuilder("magicians_head").parent(unchecked(mcLoc("item/template_skull")));
+
+        customModelMachine(PsitweaksMekanismBlocks.SCULK_ERODER.getBlock(), "sculk_eroder");
+        customModelMachine(PsitweaksMekanismBlocks.PROGRAM_RESEARCHER.getBlock(), "program_researcher");
         machine(PsitweaksMekanismBlocks.MATERIAL_MUTATOR.getBlock(), "material_mutator", "material_mutator");
-        machine(PsitweaksMekanismBlocks.PSIONIC_GENERATOR.getBlock(), "psionic_generator", "psi_link_generator");
+        customModelMachine(PsitweaksMekanismBlocks.PSIONIC_GENERATOR.getBlock(), "psionic_generator");
+        machine(PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock(), "autonomous_caster", "autonomous_casting_machine");
         transcendentCable();
         energyCube(PsitweaksMekanismBlocks.TRANSCENDENT_ENERGY_CUBE.getBlock(), "transcendent_energy_cube", "transcendent");
     }
@@ -72,32 +80,22 @@ public class PsitweaksBlockStateProvider extends BlockStateProvider {
                 .parent(unchecked(modLoc("block/" + name)))
                 .texture("front", modLoc("block/" + textureBase + "/front_active"));
 
-        DirectionProperty facing = (DirectionProperty) block.getStateDefinition().getProperty("facing");
-        BooleanProperty active = (BooleanProperty) block.getStateDefinition().getProperty("active");
-        getVariantBuilder(block)
-                .partialState().with(facing, Direction.NORTH).with(active, false)
-                .modelForState().modelFile(model).addModel()
-                .partialState().with(facing, Direction.SOUTH).with(active, false)
-                .modelForState().modelFile(model).rotationY(180).addModel()
-                .partialState().with(facing, Direction.EAST).with(active, false)
-                .modelForState().modelFile(model).rotationY(90).addModel()
-                .partialState().with(facing, Direction.WEST).with(active, false)
-                .modelForState().modelFile(model).rotationY(270).addModel()
-                .partialState().with(facing, Direction.NORTH).with(active, true)
-                .modelForState().modelFile(activeModel).addModel()
-                .partialState().with(facing, Direction.SOUTH).with(active, true)
-                .modelForState().modelFile(activeModel).rotationY(180).addModel()
-                .partialState().with(facing, Direction.EAST).with(active, true)
-                .modelForState().modelFile(activeModel).rotationY(90).addModel()
-                .partialState().with(facing, Direction.WEST).with(active, true)
-                .modelForState().modelFile(activeModel).rotationY(270).addModel();
+        facingVariants(block, model, activeModel);
         simpleBlockItem(block, model);
     }
 
-    private void machineSingleTexture(Block block, String name) {
-        ModelFile model = models().cubeAll(name, modLoc("block/" + name));
-        ModelFile activeModel = models().cubeAll(name + "_active", modLoc("block/" + name));
+    /**
+     * Machine whose idle/active models are hand-written under {@code models/block/machine/}; only the blockstate and
+     * item model are generated.
+     */
+    private void customModelMachine(Block block, String name) {
+        ModelFile model = unchecked(modLoc("block/machine/" + name));
+        ModelFile activeModel = unchecked(modLoc("block/machine/" + name + "_active"));
+        facingVariants(block, model, activeModel);
+        itemModels().getBuilder(name).parent(model);
+    }
 
+    private void facingVariants(Block block, ModelFile model, ModelFile activeModel) {
         DirectionProperty facing = (DirectionProperty) block.getStateDefinition().getProperty("facing");
         BooleanProperty active = (BooleanProperty) block.getStateDefinition().getProperty("active");
         getVariantBuilder(block)
@@ -117,6 +115,19 @@ public class PsitweaksBlockStateProvider extends BlockStateProvider {
                 .modelForState().modelFile(activeModel).rotationY(90).addModel()
                 .partialState().with(facing, Direction.WEST).with(active, true)
                 .modelForState().modelFile(activeModel).rotationY(270).addModel();
+    }
+
+    /** While it feeds a zone (active) the lightning-rod top and the sides glow; the bottom is the intake face. */
+    private void zoneFeeder() {
+        Block block = PsitweaksBlocks.ZONE_FEEDER.get();
+        ModelFile model = models().cubeBottomTop("zone_feeder", modLoc("block/zone_feeder/side"),
+                modLoc("block/zone_feeder/bottom"), modLoc("block/zone_feeder/top"));
+        ModelFile activeModel = models().cubeBottomTop("zone_feeder_active", modLoc("block/zone_feeder/side_active"),
+                modLoc("block/zone_feeder/bottom"), modLoc("block/zone_feeder/top_active"));
+        BooleanProperty active = (BooleanProperty) block.getStateDefinition().getProperty("active");
+        getVariantBuilder(block)
+                .partialState().with(active, false).modelForState().modelFile(model).addModel()
+                .partialState().with(active, true).modelForState().modelFile(activeModel).addModel();
         simpleBlockItem(block, model);
     }
 

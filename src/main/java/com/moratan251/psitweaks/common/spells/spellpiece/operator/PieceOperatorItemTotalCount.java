@@ -32,7 +32,7 @@ public class PieceOperatorItemTotalCount extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        SpellItemListWrapper values = getNotNullParamValue(context, list);
+        SpellItemListWrapper values = getNonnullParamValue(context, list);
         String targetId = getParamValueOrDefault(context, itemId, "");
         if (targetId == null) {
             targetId = "";

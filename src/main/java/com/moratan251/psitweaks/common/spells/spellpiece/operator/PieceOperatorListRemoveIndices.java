@@ -21,10 +21,10 @@ public class PieceOperatorListRemoveIndices extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, typed(list));
+        Object source = getNonnullParamValue(context, typed(list));
         int size = currentAdapter().size(source);
         List<Integer> indices = new ArrayList<>(2);
-        addIndex(indices, getNotNullParamValue(context, numberA).intValue(), size);
+        addIndex(indices, getNonnullParamValue(context, numberA).intValue(), size);
 
         Number optionalIndex = getParamValue(context, numberB);
         if (optionalIndex != null) {

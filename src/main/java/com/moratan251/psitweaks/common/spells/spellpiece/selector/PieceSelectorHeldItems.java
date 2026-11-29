@@ -1,6 +1,7 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.selector;
 
 import com.moratan251.psitweaks.common.spells.util.ItemListValueHelper;
+import com.moratan251.psitweaks.common.spells.util.ReadOnlyTargets;
 import com.moratan251.psitweaks.common.spells.wrapper.SpellItemListWrapper;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ import vazkii.psi.api.spell.SpellRuntimeException;
 import vazkii.psi.api.spell.param.ParamEntity;
 import vazkii.psi.api.spell.piece.PieceSelector;
 
-public class PieceSelectorHeldItems extends PieceSelector {
+public class PieceSelectorHeldItems extends PsitweaksPieceSelector {
     private SpellParam<Entity> target;
 
     public PieceSelectorHeldItems(Spell spell) {
@@ -32,8 +33,8 @@ public class PieceSelectorHeldItems extends PieceSelector {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Entity entity = getRequired(getParamValue(context, target));
-        context.verifyEntity(entity);
+        Entity entity = getNonnullParamValue(context, target);
+        ReadOnlyTargets.verify(context, entity);
 
         if (entity instanceof Player player) {
             return ItemListValueHelper.fromEntityContainer(player, player.getInventory());

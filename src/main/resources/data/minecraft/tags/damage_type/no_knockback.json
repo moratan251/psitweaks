@@ -1,6 +1,19 @@
 {
   "values": [
     "psitweaks:meteor_line",
-    "psitweaks:carbon_poisoning"
+    "psitweaks:carbon_poisoning",
+    "psitweaks:mine_genesis",
+    "psitweaks:burst",
+    "psitweaks:air_bullet",
+    "psitweaks:dancing_blades",
+    "psitweaks:pseudo_meteor",
+    "psitweaks:micro_black_hole",
+    "psitweaks:flare_circle",
+    "psitweaks:ice_circle",
+    "psitweaks:heat_storm",
+    "psitweaks:blizzard",
+    "psitweaks:rainstorm",
+    "psitweaks:thundercloud",
+    "psitweaks:contaminated_stream"
   ]
 }

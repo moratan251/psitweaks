@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.entities;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -7,10 +8,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.level.Level;
@@ -64,6 +65,12 @@ public class EntityBlazeBall extends SmallFireball {
         return true;
     }
 
+    /** 術者側（術者・術者のペット・味方）と、プレイヤーに安全のときのプレイヤーはすり抜ける。 */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && AttackRules.canProjectileHarm(this, target, AttackRules.Options.of(safeToPlayers));
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
         if (level().isClientSide) {
@@ -80,7 +87,7 @@ public class EntityBlazeBall extends SmallFireball {
 
         int originalFireTicks = target.getRemainingFireTicks();
         target.setSecondsOnFire(5);
-        if (!target.hurt(source, damage)) {
+        if (!AttackRules.harmByProjectile(this, target, AttackRules.Options.of(safeToPlayers), source, damage)) {
             target.setRemainingFireTicks(originalFireTicks);
         } else if (owner instanceof LivingEntity livingOwner) {
             doEnchantDamageEffects(livingOwner, target);

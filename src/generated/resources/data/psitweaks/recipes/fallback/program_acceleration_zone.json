@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "psitweaks:program_zone_magic"
+    },
+    {
+      "item": "psitweaks:program_time_accelerate"
+    },
+    {
+      "item": "minecraft:clock"
+    },
+    {
+      "item": "minecraft:clock"
+    },
+    {
+      "item": "minecraft:bone_block"
+    },
+    {
+      "item": "minecraft:bone_block"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "psitweaks:chaotic_psimetal"
+    },
+    {
+      "item": "psitweaks:chaotic_psimetal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "psitweaks:program_acceleration_zone"
+  }
+}

@@ -19,7 +19,8 @@ public class PieceTrickPullItem extends PieceTrickItemTransferBase {
     protected boolean transfer(SpellContext context, IItemHandler handler, Predicate<ItemStack> filter, int limit)
             throws SpellRuntimeException {
         // Inventory.add はクリエイティブでは失敗時にスタックを消去する仕様のため、
-        // IItemHandler 経由のシミュレート→コミットで正確に移動量を確定する
+        // IItemHandler 経由のシミュレート→コミットで正確に移動量を確定する。
+        // 自律詠唱機の詠唱主体も、通常インベントリの36枠がそのまま機械のアイテムスロットに写る。
         IItemHandler playerHandler = new PlayerMainInvWrapper(context.caster.getInventory());
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack slotStack = handler.getStackInSlot(slot);

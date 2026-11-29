@@ -52,8 +52,8 @@ public class PieceTrickMassBlockBreak extends PsitweaksPieceTrick {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        VectorListWrapper positionsValue = getNotNullParamValue(context, positions);
-        Number maxBlocksValue = getNotNullParamValue(context, maxBlocks);
+        VectorListWrapper positionsValue = getNonnullParamValue(context, positions);
+        Number maxBlocksValue = getNonnullParamValue(context, maxBlocks);
         if (!isPositiveInteger(maxBlocksValue)) {
             throw new SpellRuntimeException(SpellRuntimeException.NON_POSITIVE_VALUE);
         }

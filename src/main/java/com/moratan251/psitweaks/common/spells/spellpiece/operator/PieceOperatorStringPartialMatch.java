@@ -3,6 +3,7 @@ package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.param.ParamString;
 import com.moratan251.psitweaksqol.api.StringSpellHelper;
+import com.moratan251.psitweaks.common.spells.util.WildcardBudget;
 import com.moratan251.psitweaks.common.spells.util.WildcardStringMatcher;
 import vazkii.psi.api.spell.Spell;
 import vazkii.psi.api.spell.SpellContext;
@@ -26,9 +27,9 @@ public class PieceOperatorStringPartialMatch extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String first = getNotNullParamValue(context, string1);
-        String second = getNotNullParamValue(context, string2);
-        return StringSpellHelper.bool(WildcardStringMatcher.compilePartial(second).matches(first));
+        String first = getNonnullParamValue(context, string1);
+        String second = getNonnullParamValue(context, string2);
+        return StringSpellHelper.bool(WildcardStringMatcher.compilePartial(second).matches(first, WildcardBudget.forCast(context)));
     }
 
     @Override

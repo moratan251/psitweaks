@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
+import com.moratan251.psitweaks.common.tile.ZoneFeederBlockEntity;
+import com.moratan251.psitweaks.common.tile.machine.AutonomousCasterBlockEntity;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -52,6 +54,10 @@ public class PsiTweaksLootTableProvider implements DataProvider {
         dropSelf(futures, output, PsitweaksBlocks.PSYCHEONIC_METAL_BLOCK.get());
         dropSelf(futures, output, PsitweaksBlocks.PSYCHEONIC_METAL_CRUX.get());
         dropSelf(futures, output, PsitweaksBlocks.HYPOSTASIS_GEM_BLOCK.get());
+        save(futures, output, PsitweaksBlocks.ZONE_FEEDER.get(), dropWithBlockEntityNbt(PsitweaksBlocks.ZONE_FEEDER.get(),
+                ZoneFeederBlockEntity.NBT_ENERGY));
+        // The wall head drops this table too (lootFrom), like the vanilla wall heads.
+        dropSelf(futures, output, PsitweaksBlocks.MAGICIANS_HEAD.get());
 
         save(futures, output, PsitweaksMekanismBlocks.SCULK_ERODER.getBlock(), machineDrop(
                 PsitweaksMekanismBlocks.SCULK_ERODER.getBlock(),
@@ -85,6 +91,12 @@ public class PsiTweaksLootTableProvider implements DataProvider {
                 nbtPaths("Items")
         ));
 
+        save(futures, output, PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock(), machineDrop(
+                PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock(),
+                nbtPaths("Items", "GasTanks", AutonomousCasterBlockEntity.TAG_STORED_PSI,
+                        AutonomousCasterBlockEntity.TAG_STORED_SETTINGS, AutonomousCasterBlockEntity.TAG_STORED_MEMORY)
+        ));
+
         dropSelf(futures, output, requiredBlock("psi", "psimetal_block"));
 
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
@@ -108,6 +120,38 @@ public class PsiTweaksLootTableProvider implements DataProvider {
         pool.add("conditions", conditions);
         addPool(table, pool);
         save(futures, output, block, table);
+    }
+
+    /** The block itself, with the given keys of its block entity NBT copied to the item's {@code BlockEntityTag}. */
+    private static JsonObject dropWithBlockEntityNbt(Block block, String... keys) {
+        JsonObject table = blockTable();
+        JsonObject pool = pool(1);
+        JsonArray entries = new JsonArray();
+        JsonObject entry = itemEntry(name(block));
+        JsonArray functions = new JsonArray();
+        JsonObject copyNbt = new JsonObject();
+        copyNbt.addProperty("function", "minecraft:copy_nbt");
+        copyNbt.addProperty("source", "block_entity");
+        JsonArray ops = new JsonArray();
+        for (String key : keys) {
+            JsonObject op = new JsonObject();
+            op.addProperty("op", "replace");
+            op.addProperty("source", key);
+            op.addProperty("target", "BlockEntityTag." + key);
+            ops.add(op);
+        }
+        copyNbt.add("ops", ops);
+        functions.add(copyNbt);
+        entry.add("functions", functions);
+        entries.add(entry);
+        pool.add("entries", entries);
+        JsonArray conditions = new JsonArray();
+        JsonObject survivesExplosion = new JsonObject();
+        survivesExplosion.addProperty("condition", "minecraft:survives_explosion");
+        conditions.add(survivesExplosion);
+        pool.add("conditions", conditions);
+        addPool(table, pool);
+        return table;
     }
 
     private static JsonObject oreDrop(Block block, Item item) {

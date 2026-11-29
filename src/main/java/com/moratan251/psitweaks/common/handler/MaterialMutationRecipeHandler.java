@@ -6,36 +6,49 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.OnDatapackSyncEvent;
+import com.moratan251.psitweaks.common.network.compat.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-@Mod.EventBusSubscriber(modid = Psitweaks.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class MaterialMutationRecipeHandler {
-
+@EventBusSubscriber(modid = Psitweaks.MOD_ID)
+public final class MaterialMutationRecipeHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().create();
     private static final String TRICK_RECIPE_DIRECTORY = "material_mutation/trick";
     private static final TrickRecipeReloadListener TRICK_RELOAD_LISTENER = new TrickRecipeReloadListener();
 
+    /**
+     * サーバーのデータパックから読む表。クライアントの資源の再読み込み（F3+T、資源パック・言語の切り替え）には登録しない。
+     * 同じ表を使っていたため、シングルプレイでは資源の再読み込みでサーバー側の表まで空になっていた（資源側にファイルはない）。
+     */
     private static volatile Map<Block, ItemStack> trickRecipesByInputBlock = Map.of();
+    /**
+     * サーバーから送られた表（クライアント側。JEI・EMI が読む）。専用サーバーではクライアントにデータパックがないので、
+     * 参加したときと /reload のときにサーバーが送る（{@link #onDatapackSync}）。切断したら空にする。
+     */
+    private static volatile Map<Block, ItemStack> clientRecipesByInputBlock = Map.of();
+
+    private MaterialMutationRecipeHandler() {
+    }
 
     @SubscribeEvent
     public static void onAddReloadListener(AddReloadListenerEvent event) {
@@ -51,23 +64,54 @@ public class MaterialMutationRecipeHandler {
         return trickRecipesByInputBlock;
     }
 
-    @Mod.EventBusSubscriber(modid = Psitweaks.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static class ClientReloadEvents {
-        @SubscribeEvent
-        public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
-            event.registerReloadListener(TRICK_RELOAD_LISTENER);
+    /**
+     * 表をクライアントへ送る。レシピの送信（JEI・EMI の読み直しのきっかけ）より前に呼ばれるので、JEI・EMI は届いた表を読む。
+     */
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        MessageMaterialMutationSync message = MessageMaterialMutationSync.of(trickRecipesByInputBlock);
+        if (event.getPlayer() != null) {
+            PacketDistributor.sendToPlayer(event.getPlayer(), message);
+        } else {
+            event.getPlayerList().getPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, message));
         }
     }
 
-    private static class TrickRecipeReloadListener extends SimpleJsonResourceReloadListener {
+    /** サーバーから送られた表（クライアント側）。JEI・EMI 用。 */
+    public static Map<Block, ItemStack> getClientMutationOutputs() {
+        return clientRecipesByInputBlock;
+    }
+
+    /** サーバーから送られた表を、クライアント側の表にする。 */
+    public static void applyClientRecipes(Map<Block, ItemStack> recipes) {
+        clientRecipesByInputBlock = Map.copyOf(recipes);
+    }
+
+    /** 切断したとき、接続先のサーバーから送られた表を捨てる。 */
+    public static void clearClientRecipes() {
+        clientRecipesByInputBlock = Map.of();
+    }
+
+    /**
+     * ブロックやアイテムが見つからず項目を飛ばすときのログ。ID の名前空間の mod が入っていないとき（Mekanism Generators の
+     * 発電機など、任意の mod 向けの項目）は想定どおりなので DEBUG にし、入っているのに見つからないとき（書き間違いなど）だけ WARN にする。
+     */
+    static void logMissing(ResourceLocation missingId, String message, Object... args) {
+        if (ModList.get().isLoaded(missingId.getNamespace())) {
+            LOGGER.warn(message, args);
+        } else {
+            LOGGER.debug(message, args);
+        }
+    }
+
+
+    private static final class TrickRecipeReloadListener extends SimpleJsonResourceReloadListener {
         private TrickRecipeReloadListener() {
             super(GSON, TRICK_RECIPE_DIRECTORY);
         }
 
         @Override
-        protected void apply(Map<ResourceLocation, JsonElement> jsonEntries,
-                             ResourceManager resourceManager,
-                             ProfilerFiller profiler) {
+        protected void apply(Map<ResourceLocation, JsonElement> jsonEntries, ResourceManager resourceManager, ProfilerFiller profiler) {
             Map<Block, ItemStack> loadedRecipes = new LinkedHashMap<>();
 
             for (Map.Entry<ResourceLocation, JsonElement> entry : jsonEntries.entrySet()) {
@@ -93,96 +137,85 @@ public class MaterialMutationRecipeHandler {
                     JsonObject mutation = mutationElement.getAsJsonObject();
                     @Nullable Block inputBlock = parseInputBlock(mutation, fileId);
                     @Nullable ItemStack outputStack = parseOutputStack(mutation, fileId);
-
-                    if (inputBlock == null || outputStack == null || outputStack.isEmpty()) {
-                        continue;
+                    if (inputBlock != null && outputStack != null && !outputStack.isEmpty()) {
+                        loadedRecipes.put(inputBlock, outputStack);
                     }
-
-                    loadedRecipes.put(inputBlock, outputStack);
                 }
             }
 
             trickRecipesByInputBlock = Map.copyOf(loadedRecipes);
             LOGGER.info("Loaded {} trick material mutation entries", trickRecipesByInputBlock.size());
         }
-
-        @Nullable
-        private static Block parseInputBlock(JsonObject mutation, ResourceLocation fileId) {
-            if (!GsonHelper.isValidNode(mutation, "input")) {
-                LOGGER.warn("Skipping mutation entry in {} because 'input' is missing", fileId);
-                return null;
-            }
-
-            JsonObject input = GsonHelper.getAsJsonObject(mutation, "input");
-            String blockId = GsonHelper.getAsString(input, "block", "");
-            ResourceLocation inputBlockId = ResourceLocation.tryParse(blockId);
-            if (inputBlockId == null) {
-                LOGGER.warn("Skipping mutation entry in {} because input block id is invalid: {}", fileId, blockId);
-                return null;
-            }
-
-            Block inputBlock = ForgeRegistries.BLOCKS.getValue(inputBlockId);
-            if (inputBlock == null) {
-                LOGGER.warn("Skipping mutation entry in {} because input block '{}' was not found", fileId, inputBlockId);
-                return null;
-            }
-
-            return inputBlock;
-        }
-
-        @Nullable
-        private static ItemStack parseOutputStack(JsonObject mutation, ResourceLocation fileId) {
-            if (!GsonHelper.isValidNode(mutation, "output")) {
-                LOGGER.warn("Skipping mutation entry in {} because 'output' is missing", fileId);
-                return null;
-            }
-
-            JsonObject output = GsonHelper.getAsJsonObject(mutation, "output");
-            int count = Math.max(1, GsonHelper.getAsInt(output, "count", 1));
-
-            if (GsonHelper.isValidNode(output, "item")) {
-                String itemId = GsonHelper.getAsString(output, "item", "");
-                ResourceLocation outputItemId = ResourceLocation.tryParse(itemId);
-                if (outputItemId == null) {
-                    LOGGER.warn("Skipping mutation entry in {} because output item id is invalid: {}", fileId, itemId);
-                    return null;
-                }
-
-                Item outputItem = ForgeRegistries.ITEMS.getValue(outputItemId);
-                if (outputItem == null) {
-                    LOGGER.warn("Skipping mutation entry in {} because output item '{}' was not found", fileId, outputItemId);
-                    return null;
-                }
-
-                return new ItemStack(outputItem, count);
-            }
-
-            if (GsonHelper.isValidNode(output, "block")) {
-                String blockId = GsonHelper.getAsString(output, "block", "");
-                ResourceLocation outputBlockId = ResourceLocation.tryParse(blockId);
-                if (outputBlockId == null) {
-                    LOGGER.warn("Skipping mutation entry in {} because output block id is invalid: {}", fileId, blockId);
-                    return null;
-                }
-
-                Block outputBlock = ForgeRegistries.BLOCKS.getValue(outputBlockId);
-                if (outputBlock == null) {
-                    LOGGER.warn("Skipping mutation entry in {} because output block '{}' was not found", fileId, outputBlockId);
-                    return null;
-                }
-
-                Item outputItem = outputBlock.asItem();
-                if (outputItem == Items.AIR) {
-                    LOGGER.warn("Skipping mutation entry in {} because output block '{}' has no item form", fileId, outputBlockId);
-                    return null;
-                }
-
-                return new ItemStack(outputItem, count);
-            }
-
-            LOGGER.warn("Skipping mutation entry in {} because output requires either 'item' or 'block'", fileId);
-            return null;
-        }
     }
 
+
+    @Nullable
+    private static Block parseInputBlock(JsonObject mutation, ResourceLocation fileId) {
+        if (!GsonHelper.isValidNode(mutation, "input")) {
+            LOGGER.warn("Skipping mutation entry in {} because 'input' is missing", fileId);
+            return null;
+        }
+
+        String blockId = GsonHelper.getAsString(GsonHelper.getAsJsonObject(mutation, "input"), "block", "");
+        ResourceLocation inputBlockId = ResourceLocation.tryParse(blockId);
+        if (inputBlockId == null) {
+            LOGGER.warn("Skipping mutation entry in {} because input block id is invalid: {}", fileId, blockId);
+            return null;
+        }
+
+        Block inputBlock = BuiltInRegistries.BLOCK.get(inputBlockId);
+        if (inputBlock == Blocks.AIR && !ResourceLocation.withDefaultNamespace("air").equals(inputBlockId)) {
+            logMissing(inputBlockId, "Skipping mutation entry in {} because input block '{}' was not found", fileId, inputBlockId);
+            return null;
+        }
+        return inputBlock;
+    }
+
+
+    @Nullable
+    static ItemStack parseOutputStack(JsonObject root, ResourceLocation fileId) {
+        if (!GsonHelper.isValidNode(root, "output")) {
+            LOGGER.warn("Skipping mutation entry in {} because 'output' is missing", fileId);
+            return null;
+        }
+
+        JsonObject output = GsonHelper.getAsJsonObject(root, "output");
+        int count = Math.max(1, GsonHelper.getAsInt(output, "count", 1));
+        if (GsonHelper.isValidNode(output, "item")) {
+            return parseOutputItem(GsonHelper.getAsString(output, "item", ""), count, fileId);
+        }
+        if (GsonHelper.isValidNode(output, "block")) {
+            ResourceLocation outputBlockId = ResourceLocation.tryParse(GsonHelper.getAsString(output, "block", ""));
+            if (outputBlockId == null) {
+                LOGGER.warn("Skipping mutation entry in {} because output block id is invalid", fileId);
+                return null;
+            }
+            Block outputBlock = BuiltInRegistries.BLOCK.get(outputBlockId);
+            Item outputItem = outputBlock.asItem();
+            if (outputBlock == Blocks.AIR || outputItem == Items.AIR) {
+                logMissing(outputBlockId, "Skipping mutation entry in {} because output block '{}' was not found or has no item",
+                        fileId, outputBlockId);
+                return null;
+            }
+            return new ItemStack(outputItem, count);
+        }
+
+        LOGGER.warn("Skipping mutation entry in {} because output requires either 'item' or 'block'", fileId);
+        return null;
+    }
+
+    @Nullable
+    private static ItemStack parseOutputItem(String itemId, int count, ResourceLocation fileId) {
+        ResourceLocation outputItemId = ResourceLocation.tryParse(itemId);
+        if (outputItemId == null) {
+            LOGGER.warn("Skipping mutation entry in {} because output item id is invalid: {}", fileId, itemId);
+            return null;
+        }
+        Item outputItem = BuiltInRegistries.ITEM.get(outputItemId);
+        if (outputItem == Items.AIR && !ResourceLocation.withDefaultNamespace("air").equals(outputItemId)) {
+            logMissing(outputItemId, "Skipping mutation entry in {} because output item '{}' was not found", fileId, outputItemId);
+            return null;
+        }
+        return new ItemStack(outputItem, count);
+    }
 }

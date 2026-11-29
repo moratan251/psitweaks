@@ -21,6 +21,7 @@ import java.util.Optional;
  */
 
 public class CuriosSlotChecker {
+    public static final String MAGIC_CALCULATION_AREA = "magic_calculation_area";
 
     public static boolean hasItemInMagicSlot(Player player, Class<?> itemClass) {
         LazyOptional<ICuriosItemHandler> maybeCuriosInventory = CuriosApi.getCuriosInventory(player);

@@ -1,6 +1,6 @@
 {
   "type": "psitweaks:program_research",
-  "energy_per_tick": 10000,
+  "energy_per_tick": 1500,
   "inputs": [
     {
       "count": 1,
@@ -15,7 +15,7 @@
       }
     },
     {
-      "count": 16,
+      "count": 8,
       "ingredient": {
         "item": "psitweaks:chaotic_psimetal"
       }
@@ -30,5 +30,5 @@
   "output": {
     "item": "psitweaks:program_mass_block_break"
   },
-  "time": 1200
+  "time": 2400
 }

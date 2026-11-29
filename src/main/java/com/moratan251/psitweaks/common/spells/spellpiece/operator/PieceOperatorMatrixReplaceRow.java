@@ -29,9 +29,9 @@ public class PieceOperatorMatrixReplaceRow extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
-        int index = getNotNullParamValue(context, row).intValue();
-        var list = MatrixOperations.asNumberList(getNotNullParamValue(context, values));
+        MatrixValue mat = getNonnullParamValue(context, matrix);
+        int index = getNonnullParamValue(context, row).intValue();
+        var list = MatrixOperations.asNumberList(getNonnullParamValue(context, values));
         return MatrixOperations.replaceRow(mat, index, list);
     }
 

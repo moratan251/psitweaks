@@ -37,7 +37,7 @@ public class PieceSelectorInternalSlotItem extends PsitweaksPieceSelector {
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
         BlockPos pos = SpellHelpers.getBlockPos(this, context, position, true, false);
-        int slot = getNotNullParamValue(context, number).intValue();
+        int slot = getNonnullParamValue(context, number).intValue();
         Level level = context.focalPoint.level();
         BlockState state = level.getBlockState(pos);
         BlockEntity blockEntity = level.getBlockEntity(pos);

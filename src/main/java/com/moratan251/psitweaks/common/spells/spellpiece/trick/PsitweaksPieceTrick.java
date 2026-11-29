@@ -11,11 +11,4 @@ public abstract class PsitweaksPieceTrick extends PieceTrick {
         super(spell);
     }
 
-    protected final <T> T getNotNullParamValue(SpellContext context, SpellParam<T> param) throws SpellRuntimeException {
-        T value = getParamValue(context, param);
-        if (value == null) {
-            throw new SpellRuntimeException(SpellRuntimeException.NULL_TARGET);
-        }
-        return value;
-    }
 }

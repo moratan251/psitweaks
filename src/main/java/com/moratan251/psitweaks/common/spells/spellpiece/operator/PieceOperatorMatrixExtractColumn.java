@@ -27,8 +27,8 @@ public class PieceOperatorMatrixExtractColumn extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
-        int index = getNotNullParamValue(context, col).intValue();
+        MatrixValue mat = getNonnullParamValue(context, matrix);
+        int index = getNonnullParamValue(context, col).intValue();
         return MatrixOperations.extractColumn(mat, index);
     }
 

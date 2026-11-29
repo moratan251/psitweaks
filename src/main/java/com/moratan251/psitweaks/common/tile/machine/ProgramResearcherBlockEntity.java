@@ -30,9 +30,16 @@ import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.NumericTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine {
@@ -44,6 +51,7 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
     private static final String NBT_MAX_PROGRESS = "max_progress";
     private static final String NBT_LEGACY_INVENTORY = "inventory";
     private static final String NBT_LEGACY_ENERGY = "energy";
+    private static final String NBT_RESEARCHING = "researching";
 
     private static final int INPUT_START_X = 38;
     private static final int INPUT_START_Y = 17;
@@ -63,6 +71,8 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
     @Nullable
     private ProgramResearchRecipe activeRecipe;
     private List<ItemStack> activeInputSnapshot = List.of();
+    /** 今のレシピの完成品。稼働中のホログラムに描くため、ブロックの更新でクライアントへ送る。 */
+    private Item researchingItem = Items.AIR;
 
     public ProgramResearcherBlockEntity(BlockPos pos, BlockState state) {
         super(PsitweaksMekanismBlocks.PROGRAM_RESEARCHER, pos, state);
@@ -144,7 +154,11 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         }
 
         validateActiveInputs(recipe);
+        if (setResearchingItem(result.getItem())) {
+            sendUpdatePacket();
+        }
         maxProgress = Math.max(1, recipe.getTime());
+        // レシピの値は JEI・EMI と同じく FE/t。Mekanism の機械は J で持つので換算する。
         FloatingLong energyCost = feToJoules(recipe.getEnergyPerTick());
         currentEnergyCost = energyCost;
         if (energyContainer.getEnergy().smallerThan(energyCost)) {
@@ -269,6 +283,36 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         maxProgress = 1;
         clearActiveInputs();
         setChanged();
+    }
+
+    /** 変わったときだけ true を返す。呼び出し元はブロックの更新を送る。 */
+    private boolean setResearchingItem(Item item) {
+        if (researchingItem == item) {
+            return false;
+        }
+        researchingItem = item;
+        return true;
+    }
+
+    /** 最後に研究を始めた（または続けている）レシピの完成品。未研究なら {@link Items#AIR}。 */
+    public Item getResearchingItem() {
+        return researchingItem;
+    }
+
+    @Override
+    public CompoundTag getReducedUpdateTag() {
+        CompoundTag updateTag = super.getReducedUpdateTag();
+        if (researchingItem != Items.AIR) {
+            updateTag.putString(NBT_RESEARCHING, BuiltInRegistries.ITEM.getKey(researchingItem).toString());
+        }
+        return updateTag;
+    }
+
+    @Override
+    public void handleUpdateTag(@NotNull CompoundTag tag) {
+        super.handleUpdateTag(tag);
+        ResourceLocation id = ResourceLocation.tryParse(tag.getString(NBT_RESEARCHING));
+        researchingItem = id == null ? Items.AIR : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
     }
 
     @Override

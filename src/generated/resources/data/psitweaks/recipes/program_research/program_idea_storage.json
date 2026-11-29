@@ -10,7 +10,7 @@
       ],
       "recipe": {
         "type": "psitweaks:program_research",
-        "energy_per_tick": 750000,
+        "energy_per_tick": 10000,
         "inputs": [
           {
             "count": 1,
@@ -19,7 +19,7 @@
             }
           },
           {
-            "count": 16,
+            "count": 4,
             "ingredient": {
               "item": "psitweaks:quantized_plate"
             }
@@ -27,7 +27,7 @@
           {
             "count": 8,
             "ingredient": {
-              "item": "psitweaks:hypostasis_control_circuit"
+              "item": "psitweaks:echo_control_circuit"
             }
           },
           {
@@ -43,7 +43,7 @@
             }
           },
           {
-            "count": 2,
+            "count": 1,
             "ingredient": {
               "item": "psitweaks:psycheonic_metal_ingot"
             }
@@ -52,7 +52,7 @@
         "output": {
           "item": "psitweaks:program_idea_storage"
         },
-        "time": 36000
+        "time": 90000
       }
     }
   ]

@@ -32,7 +32,7 @@ public class PieceOperatorStringListJoin extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        StringListWrapper source = getNotNullParamValue(context, string1);
+        StringListWrapper source = getNonnullParamValue(context, string1);
         String delimiter = getParamValueOrDefault(context, string2, DEFAULT_DELIMITER);
         if (delimiter == null) {
             delimiter = DEFAULT_DELIMITER;

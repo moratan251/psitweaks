@@ -31,7 +31,7 @@ public class ArmorSpellDamageAttributeHandler {
     private static final double MOVAL_SUIT_MAX_PSI_BONUS = 500.0D;
     private static final double MEKASUIT_PSYON_SUPPLYING_REGEN_BONUS = 5.0D;
     private static final double MEKASUIT_PSYON_CAPACITY_MAX_PSI_BONUS = 1_000.0D;
-    private static final double MEKASUIT_PHENOMENON_INTERFERENCE_SPELL_DAMAGE_BONUS = 0.15D;
+    private static final double MEKASUIT_PHENOMENON_INTERFERENCE_SPELL_DAMAGE_BONUS = 0.075D;
     private static final Map<EquipmentSlot, UUID> SPELL_DAMAGE_MODIFIER_IDS = Map.of(
             EquipmentSlot.HEAD, UUID.fromString("7fd7092d-74f3-49ae-a8f2-2d93ffca7d55"),
             EquipmentSlot.CHEST, UUID.fromString("9f76d7ff-82df-4b89-b60e-a455968f7db3"),

@@ -2,6 +2,9 @@ package com.moratan251.psitweaks.common.spells;
 
 import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaks.api.PsitweaksListAdapters;
+import com.moratan251.psitweaks.api.PsitweaksPlainValues;
+import com.moratan251.psitweaks.api.value.BlockValue;
+import com.moratan251.psitweaks.api.value.BlockValueHelper;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOptions;
 import com.moratan251.psitweaks.api.value.BlockValue;
@@ -472,6 +475,11 @@ public final class PsitweaksListAdapterRegistration {
         return VectorListWrapper.make(result);
     }
 
+    /** {@link PsitweaksPlainValues#vectorToString}: every component in full, so it reads back exactly. */
+    static String vectorToString(Vector3 vector) {
+        return PsitweaksPlainValues.vectorToString(vector);
+    }
+
     private static String debugString(Object value) {
         return StringSpellHelper.sanitize(String.valueOf(value));
     }
@@ -603,6 +611,9 @@ public final class PsitweaksListAdapterRegistration {
         public String elementToString(Object value) {
             if (value == null) {
                 return "";
+            }
+            if (value instanceof Vector3 vector) {
+                return vectorToString(vector);
             }
             return debugString(value);
         }

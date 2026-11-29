@@ -1,8 +1,10 @@
 package com.moratan251.psitweaks.common.effects;
 
 import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitLeggings;
+import java.util.List;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,5 +42,10 @@ public class EffectFlight extends MobEffect {
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {
         return true; // 毎tick applyEffectTick を呼ぶ
+    }
+
+    @Override
+    public List<ItemStack> getCurativeItems() {
+        return PsitweaksEffects.withoutMilk(super.getCurativeItems());
     }
 }

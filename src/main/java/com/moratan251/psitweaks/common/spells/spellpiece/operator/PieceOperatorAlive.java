@@ -26,7 +26,7 @@ public class PieceOperatorAlive extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        EntityListWrapper source = getNotNullParamValue(context, entities);
+        EntityListWrapper source = getNonnullParamValue(context, entities);
         List<Entity> result = new ArrayList<>();
         for (Entity entity : source) {
             if (entity instanceof LivingEntity livingEntity && livingEntity.isAlive()) {

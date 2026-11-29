@@ -97,7 +97,7 @@ public class SpellUnlockHandler {
     private static final DynamicCommandExceptionType UNKNOWN_SPELL = new DynamicCommandExceptionType(
             id -> Component.translatable("message.psitweaks.spell_unlock.command.unknown", id));
 
-    private static final List<SpellUnlockDefinition> DEFAULT_SPELL_UNLOCKS = List.of(
+    private static final List<SpellUnlockDefinition> DEFAULT_SPELL_UNLOCKS = withoutDisabledPieces(List.of(
             definition("cocytus", "trick_cocytus", "program_cocytus"),
             definition("time_accelerate", "trick_time_accelerate", "program_time_accelerate"),
             definition("flight", "trick_flight", "program_flight"),
@@ -116,17 +116,44 @@ public class SpellUnlockHandler {
             definition("switch_flex", "trick_switch_flex", "program_switch_flex"),
             definition("material_mutation", "trick_material_mutation", "program_material_mutation"),
             definition("mass_block_break", "trick_mass_block_break", "program_mass_block_break"),
-            // 統合前のコマンド ID は統合後のピースを指す(同じピースを指せる定義は1つだけ)
-            new SpellUnlockDefinition("idea_storage_absorb_fe", Psitweaks.location("trick_idea_storage_deposit"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            new SpellUnlockDefinition("idea_storage_supply_fe", Psitweaks.location("trick_idea_storage_withdraw"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            new SpellUnlockDefinition("idea_storage_energy", Psitweaks.location("selector_idea_storage_amount"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            new SpellUnlockDefinition("idea_storage_free_capacity", Psitweaks.location("selector_idea_storage_free_capacity"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            new SpellUnlockDefinition("idea_storage_type_count", Psitweaks.location("selector_idea_storage_type_count"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            new SpellUnlockDefinition("ideaspace_connector", Psitweaks.location("trick_ideaspace_connector"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage"),
-            // group 指定でグループ全体を解禁対象にする(上のピース単位定義はコマンド互換用)
-            new SpellUnlockDefinition("idea_storage", Psitweaks.location("trick_idea_storage_view"), Psitweaks.location("program_idea_storage"), "psitweaks.unlock.idea_storage",
-                    Psitweaks.location("trick_idea_storage_view"))
-    );
+            definition("mass_harvest", "trick_mass_harvest", "program_mass_harvest"),
+            definition("ender_chest", "trick_ender_chest", "program_ender_chest"),
+            definition("chain_lightning", "trick_chain_lightning", "program_chain_lightning"),
+            definition("mine_genesis", "trick_mine_genesis", "program_mine_genesis"),
+            definition("dancing_blades", "trick_dancing_blades", "program_dancing_blades"),
+            definition("pseudo_meteor", "trick_pseudo_meteor", "program_pseudo_meteor"),
+            definition("burst", "trick_burst", "program_burst"),
+            definition("micro_black_hole", "trick_micro_black_hole", "program_micro_black_hole"),
+            definition("parade", "trick_parade", "program_parade"),
+            definition("gram_demolition", "trick_gram_demolition", "program_gram_demolition"),
+            // 領域魔法（今の 8 つ）は共通の unlock_tag を共有し、プログラム: 領域魔法 1 つで開く。グループの定義も持つ
+            definition("zone_magic", "trick_soak_zone", "program_zone_magic",
+                    Psitweaks.MOD_ID + ".unlock.zone_magic", "spellgram_zone"),
+            definition("gravity_zone", "trick_gravity_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("heat_zone", "trick_heat_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("freeze_zone", "trick_freeze_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("turbulence_zone", "trick_turbulence_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("interference_zone", "trick_interference_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("silence_zone", "trick_silence_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            definition("charged_zone", "trick_charged_zone", "program_zone_magic", Psitweaks.MOD_ID + ".unlock.zone_magic"),
+            // 新しい領域はそれぞれのプログラムで開く（ピースの定義がグループ spellgram_zone の定義より優先する）
+            definition("acceleration_zone", "trick_acceleration_zone", "program_acceleration_zone"),
+            definition("deceleration_zone", "trick_deceleration_zone", "program_deceleration_zone"),
+            definition("contamination_zone", "trick_contamination_zone", "program_contamination_zone"),
+            definition("decontamination", "trick_decontamination", "program_decontamination"),
+            // イデアストレージ系ピースは共通の unlock_tag を共有し、1つのプログラムで全ピースを解禁する
+            // 統合前のコマンド ID は統合後のピースを指す
+            definition("idea_storage_absorb_fe", "trick_idea_storage_deposit", "program_idea_storage",
+                    Psitweaks.MOD_ID + ".unlock.idea_storage"),
+            definition("idea_storage_supply_fe", "trick_idea_storage_withdraw", "program_idea_storage",
+                    Psitweaks.MOD_ID + ".unlock.idea_storage"),
+            definition("idea_storage_energy", "selector_idea_storage_amount", "program_idea_storage",
+                    Psitweaks.MOD_ID + ".unlock.idea_storage"),
+            definition("ideaspace_connector", "trick_ideaspace_connector", "program_idea_storage",
+                    Psitweaks.MOD_ID + ".unlock.idea_storage"),
+            definition("idea_storage", "trick_idea_storage_view", "program_idea_storage",
+                    Psitweaks.MOD_ID + ".unlock.idea_storage", "idea_storage")
+    ));
 
     private static final SpellUnlockReloadListener SPELL_UNLOCK_RELOAD_LISTENER = new SpellUnlockReloadListener();
     private static final Snapshot DEFAULT_SNAPSHOT = buildSnapshot(DEFAULT_SPELL_UNLOCKS, true);
@@ -138,12 +165,39 @@ public class SpellUnlockHandler {
     private static volatile Snapshot clientSnapshot;
     private static final String UNLOCKS_DATA_KEY = Psitweaks.MOD_ID + ".spell_unlocks";
 
+    private SpellUnlockHandler() {
+    }
+
+    /** 使えなくしている作動式（{@link com.moratan251.psitweaks.common.compat.MekanismCompat#RADIATION_INJECTION_ENABLED}）の定義を外す。 */
+    private static List<SpellUnlockDefinition> withoutDisabledPieces(List<SpellUnlockDefinition> definitions) {
+        if (com.moratan251.psitweaks.common.compat.MekanismCompat.RADIATION_INJECTION_ENABLED) {
+            return definitions;
+        }
+        return definitions.stream().filter(definition -> !"radiation_injection".equals(definition.commandId())).toList();
+    }
+
     private static SpellUnlockDefinition definition(String commandId, String piecePath, String itemPath) {
+        return definition(commandId, piecePath, itemPath, Psitweaks.MOD_ID + ".unlock." + piecePath);
+    }
+
+    private static SpellUnlockDefinition definition(String commandId, String piecePath, String itemPath, String unlockTag) {
         return new SpellUnlockDefinition(
                 commandId,
                 Psitweaks.location(piecePath),
                 Psitweaks.location(itemPath),
-                Psitweaks.MOD_ID + ".unlock." + piecePath
+                unlockTag,
+                null
+        );
+    }
+
+    private static SpellUnlockDefinition definition(String commandId, String piecePath, String itemPath, String unlockTag,
+                                                    String groupPath) {
+        return new SpellUnlockDefinition(
+                commandId,
+                Psitweaks.location(piecePath),
+                Psitweaks.location(itemPath),
+                unlockTag,
+                Psitweaks.location(groupPath)
         );
     }
 

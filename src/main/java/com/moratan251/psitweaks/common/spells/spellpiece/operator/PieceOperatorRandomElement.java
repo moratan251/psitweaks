@@ -16,7 +16,7 @@ public class PieceOperatorRandomElement extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, typed(list));
+        Object source = getNonnullParamValue(context, typed(list));
         int size = currentAdapter().size(source);
         if (size == 0) {
             return currentAdapter().emptyElement();

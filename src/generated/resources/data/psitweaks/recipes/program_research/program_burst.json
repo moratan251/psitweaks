@@ -1,0 +1,40 @@
+{
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 10000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "minecraft:ghast_tear"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "minecraft:magma_cream"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "psitweaks:heavy_psimetal"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "psitweaks:antinite_ingot"
+      }
+    }
+  ],
+  "output": {
+    "item": "psitweaks:program_burst"
+  },
+  "time": 90000
+}

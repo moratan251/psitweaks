@@ -29,7 +29,7 @@ public class PieceOperatorRegionVectorList extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        List<BlockPos> positions = MassBlockBreakHelper.collectRegionPositions(getNotNullParamValue(context, matrix));
+        List<BlockPos> positions = MassBlockBreakHelper.collectRegionPositions(getNonnullParamValue(context, matrix));
         List<Vector3> vectors = new ArrayList<>(positions.size());
         for (BlockPos position : positions) {
             vectors.add(new Vector3(position.getX(), position.getY(), position.getZ()));

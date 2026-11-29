@@ -1,6 +1,11 @@
 package com.moratan251.psitweaks.common.compat;
 
 import com.moratan251.psitweaks.common.storage.connector.ConnectorCapabilities;
+import com.moratan251.psitweaks.common.spells.util.ResourcePattern;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.OptionalLong;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -19,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.tags.ITagManager;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -27,6 +33,39 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class BlockResourceMekanism {
     private BlockResourceMekanism() { }
+
+    /**
+     * The chemical ID filter of a resource pattern; a # pattern compares the chemical's tags. Mekanism 10 keeps each
+     * kind of chemical in its own registry, so the tags of every kind registered under the ID count.
+     */
+    public static Predicate<ResourceLocation> chemicalFilter(@Nullable String pattern) {
+        if (pattern == null || pattern.isEmpty()) {
+            return id -> true;
+        }
+        ResourcePattern compiled = ResourcePattern.compile(pattern);
+        Map<ResourceLocation, Boolean> results = new HashMap<>();
+        return id -> results.computeIfAbsent(id, key -> compiled.isTag()
+                ? compiled.matchesAnyTag(chemicalTags(key))
+                : compiled.matches(null, key));
+    }
+
+    private static List<ResourceLocation> chemicalTags(ResourceLocation id) {
+        List<ResourceLocation> tags = new ArrayList<>();
+        addTags(tags, MekanismAPI.gasRegistry(), id);
+        addTags(tags, MekanismAPI.infuseTypeRegistry(), id);
+        addTags(tags, MekanismAPI.pigmentRegistry(), id);
+        addTags(tags, MekanismAPI.slurryRegistry(), id);
+        return tags;
+    }
+
+    private static <C> void addTags(List<ResourceLocation> out, IForgeRegistry<C> registry, ResourceLocation id) {
+        ITagManager<C> tags = registry.tags();
+        C value = registry.containsKey(id) ? registry.getValue(id) : null;
+        if (tags == null || value == null) {
+            return;
+        }
+        tags.getReverseTag(value).ifPresent(reverse -> reverse.getTagKeys().forEach(key -> out.add(key.location())));
+    }
 
     /**
      * mB of the matching chemicals in every tank of every kind the side exposes; empty when the side has no chemical

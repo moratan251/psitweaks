@@ -30,8 +30,8 @@ public class PieceSelectorIndexedElement extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        int index = getNotNullParamValue(context, number).intValue();
-        Object source = getNotNullParamValue(context, typed(list));
+        int index = getNonnullParamValue(context, number).intValue();
+        Object source = getNonnullParamValue(context, typed(list));
         int size = currentAdapter().size(source);
         int normalizedIndex = normalizeIndex(index, size);
         if (normalizedIndex < 0 || normalizedIndex >= size) {

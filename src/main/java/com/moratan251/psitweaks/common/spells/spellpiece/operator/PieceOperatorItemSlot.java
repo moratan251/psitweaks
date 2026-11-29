@@ -30,7 +30,7 @@ public class PieceOperatorItemSlot extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        SpellItemValue value = getNotNullParamValue(context, item);
+        SpellItemValue value = getNonnullParamValue(context, item);
         if (value.isEmpty()) {
             return MISSING_SLOT;
         }

@@ -32,7 +32,7 @@ public class PieceOperatorStringSlice extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String source = getNotNullParamValue(context, string);
+        String source = getNonnullParamValue(context, string);
         int size = source.codePointCount(0, source.length());
         Number startValue = getParamValue(context, numberA);
         Number endValue = getParamValue(context, numberB);

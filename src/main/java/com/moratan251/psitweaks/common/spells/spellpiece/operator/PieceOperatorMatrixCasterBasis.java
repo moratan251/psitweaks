@@ -60,12 +60,6 @@ public class PieceOperatorMatrixCasterBasis extends PieceOperator implements Psi
         mode = normalizeModeOption(modeOption);
     }
 
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
-    @Override
-    public void drawAdditional(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
-        com.moratan251.psitweaks.client.spells.ModeOverlayRenderer.drawModeOverlay(pose, buffers, light, getModeOption());
-    }
-
     @Override
     public void readFromNBT(CompoundTag tag) {
         String saved = tag.getString(TAG_MODE);

@@ -25,8 +25,8 @@ public class PieceOperatorStringStartsWith extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String first = getNotNullParamValue(context, string1);
-        String second = getNotNullParamValue(context, string2);
+        String first = getNonnullParamValue(context, string1);
+        String second = getNonnullParamValue(context, string2);
         return StringSpellHelper.bool(first.startsWith(second));
     }
 

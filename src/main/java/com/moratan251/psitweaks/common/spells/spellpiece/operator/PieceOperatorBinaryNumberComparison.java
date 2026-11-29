@@ -24,8 +24,8 @@ abstract class PieceOperatorBinaryNumberComparison extends PsitweaksPieceOperato
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Number left = getNotNullParamValue(context, value1);
-        Number right = getNotNullParamValue(context, value2);
+        Number left = getNonnullParamValue(context, value1);
+        Number right = getNonnullParamValue(context, value2);
         return StringSpellHelper.bool(compare(left.doubleValue(), right.doubleValue()));
     }
 

@@ -86,7 +86,6 @@ public class PsitweaksItemModelProvider extends ItemModelProvider {
             "ivory_psimetal_nugget",
             "jade",
             "magatama",
-            "magicians_brain",
             "module_phenomenon_interference_enhancement_unit",
             "module_psyon_capacity_unit",
             "module_psyon_supplying_unit",
@@ -115,7 +114,6 @@ public class PsitweaksItemModelProvider extends ItemModelProvider {
             "program_molecular_divider",
             "program_phonon_maser",
             "program_radiation_filter",
-            "program_radiation_injection",
             "program_supreme_infusion",
             "program_switch_flex",
             "program_time_accelerate",
@@ -155,7 +153,34 @@ public class PsitweaksItemModelProvider extends ItemModelProvider {
             "transcendent_spell_bullet_projectile_active",
             "unrefined_flashmetal",
             "antinite_nugget",
-            "ebony_psimetal_nugget"
+            "ebony_psimetal_nugget",
+            "program_mass_harvest",
+            "program_ender_chest",
+            "program_zone_magic",
+            "program_acceleration_zone",
+            "program_deceleration_zone",
+            "program_decontamination",
+            "program_contamination_zone",
+            "program_chain_lightning",
+            "program_mine_genesis",
+            "program_dancing_blades",
+            "program_pseudo_meteor",
+            "program_burst",
+            "program_micro_black_hole",
+            "program_parade",
+            "program_gram_demolition",
+            "zone_receiver",
+            "spellgram_integrity_debugger",
+            "autonomous_caster_upgrade_potency",
+            "autonomous_caster_upgrade_efficiency",
+            "autonomous_caster_upgrade_complexity",
+            "autonomous_caster_upgrade_projection",
+            "autonomous_caster_upgrade_memory",
+            "autonomous_caster_upgrade_psi_capacity",
+            "autonomous_caster_upgrade_conversion_speed",
+            "autonomous_caster_upgrade_conversion_efficiency",
+            "autonomous_caster_upgrade_interference",
+            "autonomous_caster_upgrade_range"
     };
 
     private static final String[] ACTIVE_ITEMS = {
@@ -214,6 +239,12 @@ public class PsitweaksItemModelProvider extends ItemModelProvider {
         withExistingParent("filter_card", mcLoc("item/generated"))
                 .texture("layer0", modLoc("item/filter_card_idle"))
                 .override().predicate(modLoc("active"), 1).model(activeFilterCard).end();
+        // While its blades are out the pouch shows the normal texture; an idle pouch shows the idle texture.
+        var activeBladePouch = withExistingParent("blade_pouch_active", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/blade_pouch"));
+        withExistingParent("blade_pouch", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/blade_pouch_idle"))
+                .override().predicate(modLoc("active"), 1).model(activeBladePouch).end();
         for (String name : GENERATED_ITEMS) {
             generated(name);
         }
@@ -332,7 +363,16 @@ public class PsitweaksItemModelProvider extends ItemModelProvider {
             case "program_molecular_divider" -> modLoc("item/program_trick_molecular_divider");
             case "program_phonon_maser" -> modLoc("item/program_trick_phonon_maser");
             case "program_radiation_filter" -> modLoc("item/program_trick_radiation_filter");
-            case "program_radiation_injection" -> modLoc("item/program_trick_radiation_injection");
+            case "program_mass_harvest" -> modLoc("item/program_trick_mass_harvest");
+            case "program_ender_chest" -> modLoc("item/program_trick_ender_chest");
+            case "program_chain_lightning" -> modLoc("item/program_trick_chain_lightning");
+            case "program_mine_genesis" -> modLoc("item/program_trick_mine_genesis");
+            case "program_dancing_blades" -> modLoc("item/program_trick_dancing_blades");
+            case "program_pseudo_meteor" -> modLoc("item/program_trick_pseudo_meteor");
+            case "program_burst" -> modLoc("item/program_trick_burst");
+            case "program_micro_black_hole" -> modLoc("item/program_trick_micro_black_hole");
+            case "program_parade" -> modLoc("item/program_trick_parade");
+            case "program_gram_demolition" -> modLoc("item/program_trick_gram_demolition");
             case "program_supreme_infusion" -> modLoc("item/program_trick_supreme_infusion");
             case "program_switch_flex" -> modLoc("item/program_trick_switch_flex");
             case "program_time_accelerate" -> modLoc("item/program_trick_time_accelerate");

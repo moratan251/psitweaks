@@ -27,8 +27,8 @@ public class PieceOperatorMatrixMultiplyVector extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        NumberListWrapper list = MatrixOperations.asNumberList(getNotNullParamValue(context, vector));
-        MatrixValue mat = getNotNullParamValue(context, matrix);
+        NumberListWrapper list = MatrixOperations.asNumberList(getNonnullParamValue(context, vector));
+        MatrixValue mat = getNonnullParamValue(context, matrix);
         return MatrixOperations.multiplyVector(mat, list);
     }
 

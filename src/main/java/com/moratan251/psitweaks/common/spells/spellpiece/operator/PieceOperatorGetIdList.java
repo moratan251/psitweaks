@@ -29,7 +29,7 @@ public class PieceOperatorGetIdList extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, list);
+        Object source = getNonnullParamValue(context, list);
         PsitweaksListAdapter<Object> adapter = PsitweaksListAdapters.findAdapter(source.getClass()).orElseThrow(
                 () -> new SpellRuntimeException(SpellRuntimeException.NULL_TARGET)
         );

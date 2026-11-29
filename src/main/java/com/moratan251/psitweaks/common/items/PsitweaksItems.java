@@ -1,5 +1,8 @@
 package com.moratan251.psitweaks.common.items;
 
+import net.minecraftforge.registries.RegisterEvent;
+import net.minecraftforge.registries.ForgeRegistry;
+import net.minecraftforge.eventbus.api.EventPriority;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.items.armor.*;
 import com.moratan251.psitweaks.common.items.bullet.*;
@@ -12,6 +15,13 @@ import com.moratan251.psitweaks.common.items.curios.ItemFlashCharm;
 import com.moratan251.psitweaks.common.items.curios.ItemInterferenceRangeExtender;
 import com.moratan251.psitweaks.common.items.curios.ItemSorceryBooster;
 import com.moratan251.psitweaks.common.compat.MekanismCompat;
+import com.moratan251.psitweaks.common.items.curios.ItemThirdEyeDevice;
+import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitBoots;
+import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitChestplate;
+import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitHelmet;
+import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitLeggings;
+import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +30,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import top.theillusivec4.curios.api.CuriosApi;
 import vazkii.psi.common.item.component.ItemCADAssembly;
 import vazkii.psi.common.item.component.ItemCADBattery;
 import vazkii.psi.common.item.component.ItemCADCore;
@@ -73,7 +85,6 @@ public class PsitweaksItems {
     public static final RegistryObject<Item> PROGRAM_DRY_METEOR = ITEMS.register("program_dry_meteor", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
     public static final RegistryObject<Item> PROGRAM_SUPREME_INFUSION = ITEMS.register("program_supreme_infusion", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
     public static final RegistryObject<Item> PROGRAM_MOLECULAR_DIVIDER = ITEMS.register("program_molecular_divider", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
-    public static final RegistryObject<Item> PROGRAM_RADIATION_INJECTION = registerMekanismProgram("program_radiation_injection");
     public static final RegistryObject<Item> PROGRAM_RADIATION_FILTER = registerMekanismProgram("program_radiation_filter");
     public static final RegistryObject<Item> PROGRAM_CURE_RADIATION = registerMekanismProgram("program_cure_radiation");
     public static final RegistryObject<Item> PROGRAM_GUILLOTINE = ITEMS.register("program_guillotine", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
@@ -84,6 +95,21 @@ public class PsitweaksItems {
     public static final RegistryObject<Item> PROGRAM_MATERIAL_MUTATION = ITEMS.register("program_material_mutation", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
     public static final RegistryObject<Item> PROGRAM_IDEA_STORAGE = ITEMS.register("program_idea_storage", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
     public static final RegistryObject<Item> PROGRAM_MASS_BLOCK_BREAK = ITEMS.register("program_mass_block_break", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_MASS_HARVEST = ITEMS.register("program_mass_harvest", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_ENDER_CHEST = ITEMS.register("program_ender_chest", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_ZONE_MAGIC = ITEMS.register("program_zone_magic", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_ACCELERATION_ZONE = ITEMS.register("program_acceleration_zone", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_DECELERATION_ZONE = ITEMS.register("program_deceleration_zone", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_DECONTAMINATION = registerMekanismProgram("program_decontamination");
+    public static final RegistryObject<Item> PROGRAM_CONTAMINATION_ZONE = registerMekanismProgram("program_contamination_zone");
+    public static final RegistryObject<Item> PROGRAM_CHAIN_LIGHTNING = ITEMS.register("program_chain_lightning", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_MINE_GENESIS = ITEMS.register("program_mine_genesis", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_DANCING_BLADES = ITEMS.register("program_dancing_blades", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_PSEUDO_METEOR = ITEMS.register("program_pseudo_meteor", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_BURST = ITEMS.register("program_burst", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_MICRO_BLACK_HOLE = ITEMS.register("program_micro_black_hole", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_PARADE = ITEMS.register("program_parade", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
+    public static final RegistryObject<Item> PROGRAM_GRAM_DEMOLITION = ITEMS.register("program_gram_demolition", () -> new ItemPsitweaksProgram(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1), false));
     public static final RegistryObject<Item> HEAVY_PSIMETAL_SCRAP = ITEMS.register("heavy_psimetal_scrap", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> PSIONIC_CONTROL_CIRCUIT = ITEMS.register("psionic_control_circuit", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -140,10 +166,21 @@ public class PsitweaksItems {
     public static final RegistryObject<Item> ECHO_PELLET = ITEMS.register("echo_pellet", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> PELLET_NEPTUNIUM = ITEMS.register("pellet_neptunium", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> PELLET_AMERICIUM = ITEMS.register("pellet_americium", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> DIMENSIONAL_CRYSTAL = ITEMS.register("dimensional_crystal", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DIMENSIONAL_CRYSTAL = ITEMS.register("dimensional_crystal", () -> new Item(new Item.Properties()) {
+        @Override
+        public boolean isFoil(ItemStack stack) {
+            return true;
+        }
+    });
     public static final RegistryObject<Item> HYPOSTASIS_GEM = ITEMS.register("hypostasis_gem", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ECHO_SHEET = ITEMS.register("echo_sheet", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> MAGICIANS_BRAIN = ITEMS.register("magicians_brain", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    // ほかのモブの頭と同じく床にも壁にも置け、かぶれる。音符ブロックの上では村人の声で鳴る（MagiciansHeadBlock）。
+    public static final RegistryObject<StandingAndWallBlockItem> MAGICIANS_HEAD = ITEMS.register("magicians_head",
+            () -> new StandingAndWallBlockItem(
+                    PsitweaksBlocks.MAGICIANS_HEAD.get(),
+                    PsitweaksBlocks.MAGICIANS_WALL_HEAD.get(),
+                    new Item.Properties().rarity(Rarity.UNCOMMON),
+                    Direction.DOWN));
     public static final RegistryObject<Item> AQUA_CUTTER_PROJECTILE = ITEMS.register("aqua_cutter_projectile",
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> DRY_ICE_PROJECTILE = ITEMS.register("dry_ice_projectile",
@@ -181,6 +218,11 @@ public class PsitweaksItems {
     public static final RegistryObject<Item> THIRD_EYE_DEVICE= ITEMS.register("third_eye_device", () -> new ItemThirdEyeDevice(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
     public static final RegistryObject<Item> SORCERY_BOOSTER = ITEMS.register("sorcery_booster", () -> new ItemSorceryBooster(new Item.Properties().rarity(Rarity.RARE).stacksTo(1)));
     public static final RegistryObject<Item> FILTER_CARD = ITEMS.register("filter_card", () -> new ItemFilterCard(new Item.Properties()));
+    public static final RegistryObject<Item> BLADE_POUCH = ITEMS.register("blade_pouch", () -> new ItemBladePouch(new Item.Properties()));
+    public static final RegistryObject<Item> ZONE_RECEIVER = ITEMS.register("zone_receiver", () -> new ItemZoneReceiver(new Item.Properties().stacksTo(1)));
+    /** デバッグ用: 見ている魔法式オブジェクトの耐久値を減らす。レシピはなく、クリエイティブのタブにも出さない（/give で取る）。 */
+    public static final RegistryObject<Item> SPELLGRAM_INTEGRITY_DEBUGGER = ITEMS.register("spellgram_integrity_debugger",
+            () -> new ItemSpellGramIntegrityDebugger(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> FLASH_CHARM = ITEMS.register("flash_charm", () -> new ItemFlashCharm(new Item.Properties()));
     public static final RegistryObject<Item> SPELL_MAGAZINE = ITEMS.register("spell_magazine", () -> new ItemSpellMagazine(new Item.Properties()));
     public static final RegistryObject<Item> INLINE_CASTER = ITEMS.register("inline_caster", () -> new ItemInlineCaster(new Item.Properties()));
@@ -239,6 +281,13 @@ public class PsitweaksItems {
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
+        // 古い「魔法師の脳」は「魔法師の頭」として読む（ワールドの読み込みは MissingMappingsEventHandler も付け替える）。
+        eventBus.addListener(EventPriority.LOWEST, (RegisterEvent event) -> {
+            if (event.getRegistryKey().equals(ForgeRegistries.Keys.ITEMS)) {
+                ((ForgeRegistry<Item>) event.<Item>getForgeRegistry()).addAlias(Psitweaks.location("magicians_brain"),
+                        Psitweaks.location("magicians_head"));
+            }
+        });
     }
 
     private static RegistryObject<Item> registerMekanismProgram(String id) {

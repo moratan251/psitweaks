@@ -20,7 +20,7 @@ public class PieceOperatorListFromStringList extends PieceOperatorModeConversion
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        StringListWrapper source = getNotNullParamValue(context, list);
+        StringListWrapper source = getNonnullParamValue(context, list);
         return currentAdapter().listFromStrings(source);
     }
 

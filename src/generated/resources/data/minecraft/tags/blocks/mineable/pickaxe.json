@@ -25,6 +25,7 @@
     "psitweaks:polonium_block",
     "psitweaks:raw_antinite_block",
     "psitweaks:spellmachinery_casing",
+    "psitweaks:zone_feeder",
     {
       "id": "psitweaks:program_researcher",
       "required": false
@@ -39,6 +40,10 @@
     },
     {
       "id": "psitweaks:psionic_generator",
+      "required": false
+    },
+    {
+      "id": "psitweaks:autonomous_caster",
       "required": false
     },
     {

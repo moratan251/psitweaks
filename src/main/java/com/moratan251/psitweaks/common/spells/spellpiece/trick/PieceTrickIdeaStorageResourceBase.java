@@ -1,6 +1,7 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
 import com.mojang.logging.LogUtils;
+import com.moratan251.psitweaks.common.compat.BlockResourceMekanism;
 import com.moratan251.psitweaks.common.compat.IdeaStorageLogisticsMekanism;
 import com.moratan251.psitweaks.common.compat.MekanismCompat;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
@@ -12,14 +13,17 @@ import com.moratan251.psitweaks.common.spells.param.ParamItemSearch;
 import com.moratan251.psitweaks.common.spells.param.ParamString;
 import com.moratan251.psitweaks.common.spells.util.IdeaStorageLastTransfer;
 import com.moratan251.psitweaks.common.storage.connector.ConnectorCapabilities;
+import com.moratan251.psitweaks.common.spells.util.ResourcePattern;
 import com.moratan251.psitweaks.common.storage.connector.ConnectorResource.Kind;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageEnergyTransfer;
+import com.moratan251.psitweaks.common.storage.idea.IdeaStorageOwnerResolver;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageResourceTransfers;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageService;
 import com.moratan251.psitweaks.common.storage.idea.PlayerIdeaStorage;
 import com.moratan251.psitweaks.common.tile.IdeaspaceConnectorBlockEntity;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,12 +103,6 @@ public abstract class PieceTrickIdeaStorageResourceBase extends PieceTrick imple
         if (filterSide != null && filterInput != null) paramSides.put(filterInput, filterSide);
     }
 
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
-    @Override
-    public void drawAdditional(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
-        com.moratan251.psitweaks.client.spells.ModeOverlayRenderer.drawModeOverlay(pose, buffers, light, getModeOption());
-    }
-
     @Override public void readFromNBT(CompoundTag tag) {
         mode = IdeaStorageResourceModes.bySerializedId(IdeaStorageResourceModes.TRANSFER, tag.getString(TAG_MODE));
         params.clear();
@@ -148,19 +146,20 @@ public abstract class PieceTrickIdeaStorageResourceBase extends PieceTrick imple
         if (!finite(pos) || !finite(face)) throw new SpellRuntimeException(SpellRuntimeException.NULL_VECTOR);
         if (!context.isInRadius(pos)) throw new SpellRuntimeException(SpellRuntimeException.OUTSIDE_RADIUS);
         if (!(context.caster instanceof ServerPlayer player)) return null;
+        var owner = IdeaStorageOwnerResolver.requireOwner(player);
         var level = player.serverLevel();
         var blockPos = pos.toBlockPos();
         Direction facing = Direction.getNearest(face.x, face.y, face.z);
         if (kind() == Kind.ENERGY) {
-            transferEnergy(context, player, blockPos, facing, amount);
+            transferEnergy(context, player, owner, blockPos, facing, amount);
             return null;
         }
         if (!level.hasChunkAt(blockPos)) return null;
         if (!level.mayInteract(player, blockPos) || PieceTrickItemTransferBase.isProtectedFromInteraction(player, blockPos, facing))
-            throw new SpellRuntimeException("psitweaks.spellerror.accessdenyed");
-        if (level.getBlockEntity(blockPos) instanceof IdeaspaceConnectorBlockEntity connector && player.getUUID().equals(connector.owner()))
+            throw new SpellRuntimeException("psitweaks.spellerror.access_denied");
+        if (level.getBlockEntity(blockPos) instanceof IdeaspaceConnectorBlockEntity connector && owner.equals(connector.owner()))
             return null;
-        var storage = IdeaStorageService.get(player.server, player.getUUID());
+        var storage = IdeaStorageService.get(player.server, owner);
         long maximum = IdeaStorageResourceTransfers.amountForPower(amount, kind() == Kind.ITEM ? 1 : 1000,
                 kind() == Kind.CHEMICAL ? Long.MAX_VALUE : Integer.MAX_VALUE);
         long moved;
@@ -174,13 +173,19 @@ public abstract class PieceTrickIdeaStorageResourceBase extends PieceTrick imple
         return null;
     }
 
-    /** FE keeps the rules of the former FE Absorb/Supply tricks: Power * 4000 FE, and no effect where you may not interact. */
-    private void transferEnergy(SpellContext context, ServerPlayer player, BlockPos blockPos, Direction facing, double power) {
+    /**
+     * FE keeps the amount of the former FE Absorb/Supply tricks (Power * 4000 FE). Protection is asked as for the other
+     * modes: the right-click event protection mods listen to, not only vanilla's spawn protection.
+     */
+    private void transferEnergy(SpellContext context, ServerPlayer player, UUID owner, BlockPos blockPos, Direction facing, double power)
+            throws SpellRuntimeException {
         var level = player.serverLevel();
-        if (!level.hasChunkAt(blockPos) || !level.mayInteract(player, blockPos)) return;
+        if (!level.hasChunkAt(blockPos)) return;
+        if (!level.mayInteract(player, blockPos) || PieceTrickItemTransferBase.isProtectedFromInteraction(player, blockPos, facing))
+            throw new SpellRuntimeException("psitweaks.spellerror.access_denied");
         var handler = ConnectorCapabilities.get(level, blockPos, facing, ForgeCapabilities.ENERGY);
         if (handler == null) return;
-        var storage = IdeaStorageService.get(player.server, player.getUUID());
+        var storage = IdeaStorageService.get(player.server, owner);
         int amount = IdeaStorageEnergyTransfer.amountForPower(power);
         int moved = deposit()
                 ? IdeaStorageEnergyTransfer.absorb(storage, handler, amount)
@@ -204,7 +209,7 @@ public abstract class PieceTrickIdeaStorageResourceBase extends PieceTrick imple
                     : IdeaStorageResourceTransfers.withdrawItems(storage, handler, filter, amount);
         } else if (kind() == Kind.FLUID) {
             var handler = ConnectorCapabilities.get(level, blockPos, facing, ForgeCapabilities.FLUID_HANDLER);
-            var ids = SpellItemFilters.idFilter(stringFilter(context));
+            var ids = ResourcePattern.filter(stringFilter(context), BuiltInRegistries.FLUID);
             if (handler == null) return 0;
             Predicate<FluidStack> filter = stack -> ids.test(BuiltInRegistries.FLUID.getKey(stack.getFluid()));
             int amount = (int) maximum;
@@ -213,7 +218,7 @@ public abstract class PieceTrickIdeaStorageResourceBase extends PieceTrick imple
             return exact ? IdeaStorageResourceTransfers.withdrawFluidsExact(storage, handler, filter, amount)
                     : IdeaStorageResourceTransfers.withdrawFluids(storage, handler, filter, amount);
         } else if (MekanismCompat.isMekanismLoaded()) {
-            var ids = SpellItemFilters.idFilter(stringFilter(context));
+            var ids = BlockResourceMekanism.chemicalFilter(stringFilter(context));
             return exact ? IdeaStorageLogisticsMekanism.transferExact(storage, level, blockPos, facing, ids, maximum, deposit())
                     : IdeaStorageLogisticsMekanism.transfer(storage, level, blockPos, facing, ids, maximum, deposit());
         }

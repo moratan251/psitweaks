@@ -3,6 +3,9 @@ package com.moratan251.psitweaks.common.registries;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
 import com.moratan251.psitweaks.common.tile.ConjuredPulsarBlockEntity;
+import com.moratan251.psitweaks.common.tile.IdeaspaceConnectorBlockEntity;
+import com.moratan251.psitweaks.common.tile.ZoneFeederBlockEntity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -24,6 +27,10 @@ public class PsitweaksBlockEntityTypes {
 
     private PsitweaksBlockEntityTypes() {
     }
+
+    public static final RegistryObject<BlockEntityType<ZoneFeederBlockEntity>> ZONE_FEEDER =
+            BLOCK_ENTITY_TYPES.register("zone_feeder", () -> BlockEntityType.Builder.of(
+                    ZoneFeederBlockEntity::new, PsitweaksBlocks.ZONE_FEEDER.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITY_TYPES.register(eventBus);

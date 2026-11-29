@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -119,6 +120,33 @@ public class PsitweaksBlocks {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()
             ));
+
+    public static final RegistryObject<ZoneFeederBlock> ZONE_FEEDER = registerBlock(
+            "zone_feeder",
+            () -> new ZoneFeederBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.COPPER)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(ZoneFeederBlock.ACTIVE) ? 7 : 0))
+    );
+
+    // ほかのモブの頭と同じ作り。アイテムは PsitweaksItems.MAGICIANS_HEAD (床と壁の両方に置ける)。
+    // 頭はバニラの SkullBlockEntity を使う。その種類に魔法師の頭を足すのは SkullBlockEntityTypeMixin。
+    public static final RegistryObject<MagiciansHeadBlock> MAGICIANS_HEAD = BLOCKS.register(
+            "magicians_head",
+            () -> new MagiciansHeadBlock(BlockBehaviour.Properties.of()
+                    .instrument(NoteBlockInstrument.CUSTOM_HEAD)
+                    .strength(1.0F)
+                    .pushReaction(PushReaction.DESTROY))
+    );
+    public static final RegistryObject<MagiciansWallHeadBlock> MAGICIANS_WALL_HEAD = BLOCKS.register(
+            "magicians_wall_head",
+            () -> new MagiciansWallHeadBlock(BlockBehaviour.Properties.of()
+                    .strength(1.0F)
+                    .lootFrom(MAGICIANS_HEAD)
+                    .pushReaction(PushReaction.DESTROY))
+    );
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);

@@ -1,0 +1,6 @@
+{
+  "parent": "psitweaks:block/autonomous_caster",
+  "textures": {
+    "front": "psitweaks:block/autonomous_casting_machine/front_active"
+  }
+}

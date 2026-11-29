@@ -23,7 +23,7 @@ public class PieceOperatorMatrixLinearPart extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.linearPart(getNotNullParamValue(context, matrix));
+        return MatrixOperations.linearPart(getNonnullParamValue(context, matrix));
     }
 
     @Override

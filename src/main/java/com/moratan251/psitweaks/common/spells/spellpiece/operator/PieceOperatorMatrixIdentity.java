@@ -22,7 +22,7 @@ public class PieceOperatorMatrixIdentity extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        int n = getNotNullParamValue(context, size).intValue();
+        int n = getNonnullParamValue(context, size).intValue();
         return MatrixOperations.identity(n);
     }
 

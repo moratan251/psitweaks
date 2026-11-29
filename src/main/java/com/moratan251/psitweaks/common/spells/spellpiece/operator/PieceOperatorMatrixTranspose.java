@@ -23,7 +23,7 @@ public class PieceOperatorMatrixTranspose extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.transpose(getNotNullParamValue(context, matrix));
+        return MatrixOperations.transpose(getNonnullParamValue(context, matrix));
     }
 
     @Override

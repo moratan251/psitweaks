@@ -34,7 +34,7 @@ public class PieceOperatorBlockStateValue extends PsitweaksPieceOperator {
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
         BlockValue block = BlockValueHelper.getBlockValue(this, context, target);
-        String requestedName = StringSpellHelper.sanitize(getNotNullParamValue(context, propertyName)).trim();
+        String requestedName = StringSpellHelper.sanitize(getNonnullParamValue(context, propertyName)).trim();
         if (requestedName.isEmpty()) {
             return "";
         }

@@ -24,7 +24,7 @@ public class PieceOperatorMatrixZero extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        int rowCount = getNotNullParamValue(context, rows).intValue();
+        int rowCount = getNonnullParamValue(context, rows).intValue();
         Number colCount = getParamValueOrDefault(context, cols, null);
         if (colCount == null) {
             return MatrixOperations.zero(rowCount, rowCount);

@@ -1,6 +1,6 @@
 package com.moratan251.psitweaks.common.handler;
 
-import com.moratan251.psitweaks.common.spells.PieceTrickDieFlex;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickDieFlex;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickJumpFlex;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickSwitchFlex;
 import com.moratan251.psitweaks.common.spells.util.SpellPsiRefundLedger;

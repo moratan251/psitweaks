@@ -1,5 +1,9 @@
 package com.moratan251.psitweaks.datagen.providers;
 
+import net.minecraft.world.level.ItemLike;
+import java.util.Map;
+import java.util.EnumMap;
+import com.moratan251.psitweaks.common.caster.AutonomousCasterUpgrade;
 import com.google.gson.JsonObject;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
@@ -66,7 +70,7 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                     ? "mysticalagradditions"
                     : recipePath.startsWith("mystical_agriculture/")
                     ? "mysticalagriculture"
-                    : recipePath.equals("program_researcher")
+                    : recipePath.equals("program_researcher") || recipePath.startsWith("autonomous_caster_upgrade_")
                     ? "mekanism"
                     : serializedText.contains("\"mekanismgenerators:")
                     ? "mekanismgenerators"
@@ -90,7 +94,6 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
         Item ivoryPsimetal = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("psi", "ivory_psimetal"));
         Item spellBullet = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("psi", "spell_bullet"));
         Item cadAssembler = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("psi", "cad_assembler"));
-        Item ultimateControlCircuit = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("mekanism", "ultimate_control_circuit"));
         Item teleportationCore = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("mekanism", "teleportation_core"));
         Item osmiumIngot = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("mekanism", "ingot_osmium"));
         Item tinIngot = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("mekanism", "ingot_tin"));
@@ -149,7 +152,7 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "moval_suit_boots"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.PSIONIC_CONTROL_CIRCUIT.get())
-                .define('U', ultimateControlCircuit)
+                .define('U', MekanismItems.ELITE_CONTROL_CIRCUIT)
                 .define('A', PsitweaksItems.ALLOY_PSION.get())
                 .pattern("AUA")
                 .unlockedBy("has_alloy_psion", has(PsitweaksItems.ALLOY_PSION.get()))
@@ -382,13 +385,13 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "third_eye_device"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, PsitweaksItems.SORCERY_BOOSTER.get())
-                .define('B', PsitweaksItems.MAGICIANS_BRAIN.get())
+                .define('B', PsitweaksItems.MAGICIANS_HEAD.get())
                 .define('C', PsitweaksItems.FLASHMETAL.get())
                 .define('D', PsitweaksItems.HEAVY_PSIMETAL.get())
                 .pattern("CDC")
                 .pattern("BBB")
                 .pattern("CCC")
-                .unlockedBy("has_magicians_brain", has(PsitweaksItems.MAGICIANS_BRAIN.get()))
+                .unlockedBy("has_magicians_head", has(PsitweaksItems.MAGICIANS_HEAD.get()))
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "sorcery_booster"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, PsitweaksItems.ADVANCED_SPELL_BULLET.get())
@@ -766,6 +769,30 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_psimetal", has(ModItems.psimetal))
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "cad_disassembler"));
 
+        // 領域給電機: FE をためるブロックなので、エネルギータブレットを材料に入れる（Mekanism がなければ代わりのレシピ）。
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksBlocks.ZONE_FEEDER.get())
+                .define('L', Items.LIGHTNING_ROD)
+                .define('P', ModItems.psimetal)
+                .define('G', ModItems.psigem)
+                .define('C', Items.COPPER_BLOCK)
+                .define('R', MekanismItems.ENERGY_TABLET)
+                .pattern(" L ")
+                .pattern("PGP")
+                .pattern("CRC")
+                .unlockedBy("has_lightning_rod", has(Items.LIGHTNING_ROD))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "zone_feeder"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.ZONE_RECEIVER.get())
+                .define('L', Items.LIGHTNING_ROD)
+                .define('C', Items.COPPER_INGOT)
+                .define('P', ModItems.psimetal)
+                .define('R', Items.REDSTONE)
+                .pattern(" L ")
+                .pattern("CPC")
+                .pattern(" R ")
+                .unlockedBy("has_lightning_rod", has(Items.LIGHTNING_ROD))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "zone_receiver"));
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksMekanismBlocks.PROGRAM_RESEARCHER.getBlock())
                 .define('P', ModItems.psimetal)
                 .define('C', PsitweaksItems.PSIONIC_CONTROL_CIRCUIT.get())
@@ -798,6 +825,19 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .pattern("ATA")
                 .unlockedBy("has_energy_tablet", has(MekanismItems.ENERGY_TABLET))
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "psionic_generator"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock())
+                .define('A', PsitweaksItems.HYPOSTASIS_CONTROL_CIRCUIT.get())
+                .define('B', PsitweaksItems.CAD_ASSEMBLY_PSYCHEONIC_METAL.get())
+                .define('C', PsitweaksItems.NANO_REACTOR.get())
+                .define('D', PsitweaksBlocks.SPELLMACHINERY_CASING.get())
+                .define('E', MekanismItems.ROBIT)
+                .pattern("ABA")
+                .pattern("CDC")
+                .pattern("AEA")
+                .unlockedBy("has_hypostasis_control_circuit", has(PsitweaksItems.HYPOSTASIS_CONTROL_CIRCUIT.get()))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "autonomous_caster"));
+        addAutonomousCasterUpgradeRecipes(consumer);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.PROGRAM_BLANK.get())
                 .define('P', Items.PAPER)
@@ -985,6 +1025,16 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .pattern(" B ")
                 .unlockedBy("has_psimetal", has(ModItems.psimetal))
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "filter_card"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, PsitweaksItems.BLADE_POUCH.get())
+                .define('A', Items.LEATHER)
+                .define('B', Items.STRING)
+                .define('C', ModItems.psimetal)
+                .pattern("ABA")
+                .pattern("C C")
+                .pattern("ACA")
+                .unlockedBy("has_psimetal", has(ModItems.psimetal))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "blade_pouch"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.PORTABLE_SPELL_PROGRAMMER.get())
                 .define('C', PsitweaksItems.CHAOTIC_PSIMETAL.get())
@@ -1450,7 +1500,7 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksMekanismItems.MODULE_PHENOMENON_INTERFERENCE_ENHANCEMENT.get())
                 .define('A', PsitweaksItems.ALLOY_HYPOSTASIS.get())
-                .define('E', PsitweaksItems.MAGICIANS_BRAIN.get())
+                .define('E', PsitweaksItems.MAGICIANS_HEAD.get())
                 .define('M', MekanismItems.MODULE_BASE)
                 .define('N', PsitweaksItems.PELLET_NEPTUNIUM.get())
                 .pattern("AEA")
@@ -1463,6 +1513,31 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
         addMysticalAgradditionsRecipes(consumer);
         PsiTweaksSmeltryRecipeProvider.addRecipes(consumer);
         ProgramResearchRecipeProvider.addRecipes(consumer);
+    }
+
+    /** 自律詠唱機のアップグレード。上下にガラス、左右に位格合金、中央に種類ごとの素材。 */
+    private static void addAutonomousCasterUpgradeRecipes(Consumer<FinishedRecipe> consumer) {
+        Map<AutonomousCasterUpgrade, ItemLike> materials = new EnumMap<>(AutonomousCasterUpgrade.class);
+        materials.put(AutonomousCasterUpgrade.POTENCY, PsitweaksItems.HEAVY_PSIMETAL.get());
+        materials.put(AutonomousCasterUpgrade.EFFICIENCY, PsitweaksItems.ANTINITE_INGOT.get());
+        materials.put(AutonomousCasterUpgrade.COMPLEXITY, PsitweaksItems.CAD_CORE_ULTRACLOCKED.get());
+        materials.put(AutonomousCasterUpgrade.PROJECTION, PsitweaksItems.CAD_CORE_ABSORPTIVE.get());
+        materials.put(AutonomousCasterUpgrade.MEMORY, ModItems.cadSocketHuge);
+        materials.put(AutonomousCasterUpgrade.PSI_CAPACITY, PsitweaksItems.CAD_BATTERY_QUANTUM.get());
+        materials.put(AutonomousCasterUpgrade.CONVERSION_SPEED, PsitweaksItems.NANO_REACTOR.get());
+        materials.put(AutonomousCasterUpgrade.CONVERSION_EFFICIENCY, PsitweaksItems.DIMENSIONAL_CRYSTAL.get());
+        materials.put(AutonomousCasterUpgrade.INTERFERENCE, PsitweaksItems.SORCERY_BOOSTER.get());
+        materials.put(AutonomousCasterUpgrade.RANGE, PsitweaksItems.INTERFERENCE_RANGE_EXTENDER.get());
+        materials.forEach((upgrade, material) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC,
+                        PsitweaksMekanismItems.autonomousCasterUpgrade(upgrade).get())
+                .define('G', Tags.Items.GLASS_COLORLESS)
+                .define('A', PsitweaksItems.ALLOY_HYPOSTASIS.get())
+                .define('M', material)
+                .pattern(" G ")
+                .pattern("AMA")
+                .pattern(" G ")
+                .unlockedBy("has_alloy_hypostasis", has(PsitweaksItems.ALLOY_HYPOSTASIS.get()))
+                .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", upgrade.itemId())));
     }
 
     private static void addMysticalAgricultureRecipes(Consumer<FinishedRecipe> output) {

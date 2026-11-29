@@ -28,9 +28,9 @@ public class PieceOperatorStringReplace extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String source = getNotNullParamValue(context, string1);
-        String target = getNotNullParamValue(context, string2);
-        String replacement = getNotNullParamValue(context, string3);
+        String source = getNonnullParamValue(context, string1);
+        String target = getNonnullParamValue(context, string2);
+        String replacement = getNonnullParamValue(context, string3);
         if (target.isEmpty()) {
             return source;
         }

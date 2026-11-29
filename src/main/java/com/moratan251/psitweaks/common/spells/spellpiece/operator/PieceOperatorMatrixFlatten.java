@@ -24,7 +24,7 @@ public class PieceOperatorMatrixFlatten extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.flatten(getNotNullParamValue(context, matrix));
+        return MatrixOperations.flatten(getNonnullParamValue(context, matrix));
     }
 
     @Override

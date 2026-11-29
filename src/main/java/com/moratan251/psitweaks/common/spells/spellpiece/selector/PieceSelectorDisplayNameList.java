@@ -25,7 +25,7 @@ public class PieceSelectorDisplayNameList extends PsitweaksPieceSelector {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, target);
+        Object source = getNonnullParamValue(context, target);
         return StringListWrapper.make(DisplayNameTargetHelper.getDisplayNames(context, source));
     }
 

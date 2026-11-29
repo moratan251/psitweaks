@@ -5,7 +5,54 @@ import com.moratan251.psitweaks.client.config.PsitweaksClientConfig;
 import com.moratan251.psitweaks.client.config.PsitweaksConfigScreenRegistration;
 import com.moratan251.psitweaks.client.renderer.EmptyRenderer;
 import com.moratan251.psitweaks.client.gui.machine.ModMenuTypes;
+import com.moratan251.psitweaks.common.handler.SpellUnlockHandler;
+import com.moratan251.psitweaks.common.handler.ParadeHandler;
+import com.moratan251.psitweaks.common.handler.PlayerPsiEventHandler;
+import com.moratan251.psitweaks.common.handler.RegenCooldownHandler;
+import vazkii.psi.api.spell.PreSpellCastEvent;
+import vazkii.psi.api.spell.SpellCastEvent;
+import vazkii.psi.api.spell.PieceKnowledgeEvent;
+import com.moratan251.psitweaks.client.BladePouchClient;
+import com.moratan251.psitweaks.client.DancingBladeClient;
+import com.moratan251.psitweaks.client.FilterCardClient;
+import com.moratan251.psitweaks.client.SpellUnlockClientEvents;
+import com.moratan251.psitweaks.client.combat.CombatEffectsClient;
+import com.moratan251.psitweaks.client.head.MagiciansHeadClient;
+import com.moratan251.psitweaks.client.gui.BladePouchScreen;
+import com.moratan251.psitweaks.client.gui.FilterCardScreen;
+import com.moratan251.psitweaks.client.gui.IdeaStorageScreen;
+import com.moratan251.psitweaks.client.gui.machine.GuiMaterialMutator;
+import com.moratan251.psitweaks.client.gui.machine.GuiProgramResearcher;
+import com.moratan251.psitweaks.client.gui.machine.GuiPortableCADAssembler;
+import com.moratan251.psitweaks.client.gui.machine.GuiPsionicGenerator;
+import com.moratan251.psitweaks.client.gui.machine.GuiSculkEroder;
+import com.moratan251.psitweaks.client.gui.machine.GuiTranscendentEnergyCube;
+import com.moratan251.psitweaks.client.renderer.DryIceProjectileRenderer;
+import com.moratan251.psitweaks.client.renderer.EntityTimeAcceleratorRenderer;
+import com.moratan251.psitweaks.client.renderer.SpellGramCircleRenderer;
+import com.moratan251.psitweaks.client.renderer.SpellGramZoneRenderer;
+import com.moratan251.psitweaks.client.renderer.circle.CircleDesigns;
+import com.moratan251.psitweaks.client.renderer.MolecularDividerRenderer;
+import com.moratan251.psitweaks.client.renderer.PhononMaserBeamRenderer;
+import com.moratan251.psitweaks.client.renderer.TunnelerArrowRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.AquaCutterRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.DancingBladeRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.MicroBlackHoleRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.ParadeDecoyRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.GroundShockwaveRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.AirBulletRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.PsiBulletRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.MeteorLineBeamRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.MeteorLineNightRenderer;
+import com.moratan251.psitweaks.client.renderer.combat.PseudoMeteorRenderer;
+import com.moratan251.psitweaks.client.render.item.block.RenderTranscendentEnergyCubeItem;
+import com.moratan251.psitweaks.common.attachments.PsitweaksAttachments;
+import com.moratan251.psitweaks.common.attributes.PsitweaksAttributeEvents;
+import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
+import com.moratan251.psitweaks.common.caster.AutonomousCasterRegistry;
+import com.moratan251.psitweaks.common.caster.AutonomousCasterSpellHandler;
+import com.moratan251.psitweaks.common.caster.VirtualCad;
 import com.moratan251.psitweaks.common.compat.MekanismCompat;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.handler.NetworkHandler;
@@ -13,11 +60,28 @@ import com.moratan251.psitweaks.common.handler.MassBlockBreakDropHandler;
 import com.moratan251.psitweaks.common.handler.SafetySpellCastHandler;
 import com.moratan251.psitweaks.common.handler.SpellPsiRefundCaptureHandler;
 import com.moratan251.psitweaks.common.handler.DimensionalCrystalDropHandler;
+import com.moratan251.psitweaks.common.effects.PsitweaksEffects;
+import com.moratan251.psitweaks.common.particles.PsitweaksParticles;
+import com.moratan251.psitweaks.client.particles.PsitweaksParticleProviders;
+import com.moratan251.psitweaks.common.entities.PsitweaksEntities;
+import com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.MassBlockBreakScheduler;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.MassHarvestScheduler;
+import com.moratan251.psitweaks.common.handler.PsitweaksMekanismGeneratorTweaks;
+import com.moratan251.psitweaks.common.items.component.CadBatteryAttributeHandler;
+import com.moratan251.psitweaks.common.items.component.ComponentStats;
+import com.moratan251.psitweaks.common.items.armor.ArmorSpellDamageAttributeHandler;
+import com.moratan251.psitweaks.common.items.ItemGravstringer;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.items.component.CadBatteryAttributeHandler;
 import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
 import com.moratan251.psitweaks.common.effects.PsitweaksEffects;
 import com.moratan251.psitweaks.common.registries.PsitweaksBlockEntityTypes;
+import com.moratan251.psitweaks.common.registries.PsitweaksIngredientTypes;
+import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
+import com.moratan251.psitweaks.common.registries.PsitweaksMekanismContainerTypes;
+import com.moratan251.psitweaks.common.registries.PsitweaksMekanismTileEntityTypes;
+import com.moratan251.psitweaks.common.registries.PsitweaksModules;
 import com.moratan251.psitweaks.common.registries.PsitweaksRecipeSerializers;
 import com.moratan251.psitweaks.common.registries.PsitweaksRecipeTypes;
 import com.moratan251.psitweaks.common.registries.PsitweaksVillagers;
@@ -30,6 +94,7 @@ import com.moratan251.psitweaks.common.spells.PsitweaksListAdapterRegistration;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.MassBlockBreakScheduler;
 import com.moratan251.psitweaks.common.spells.translation.DisplayNameTranslationRepository;
 import com.moratan251.psitweaks.common.entities.PsitweaksEntities;
+import com.moratan251.psitweaks.datagen.providers.PsiTweaksFallbackRecipeProvider;
 import com.moratan251.psitweaks.datagen.providers.MaterialMutationRecipeProvider;
 import com.moratan251.psitweaks.datagen.providers.MysticalAgricultureModelProvider;
 import com.moratan251.psitweaks.datagen.providers.ProductiveBeesDataProvider;
@@ -41,6 +106,9 @@ import com.moratan251.psitweaks.datagen.providers.PsitweaksLanguageProvider;
 import com.moratan251.psitweaks.datagen.providers.PsiTweaksLootTableProvider;
 import com.moratan251.psitweaks.datagen.providers.PsiTweaksTagsProvider;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -106,6 +174,7 @@ public class Psitweaks {
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::enqueueIMC);
+        modEventBus.addListener(com.moratan251.psitweaks.common.handler.ParadeHandler::onAttributeCreation);
 
 
         PsitweaksItems.register(modEventBus);
@@ -130,16 +199,30 @@ public class Psitweaks {
         MinecraftForge.EVENT_BUS.addListener(MassBlockBreakScheduler::onServerStopping);
         MinecraftForge.EVENT_BUS.addListener(CadBatteryAttributeHandler::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(CadBatteryAttributeHandler::onItemTooltip);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.entities.SpellGram.zone.EntityInterferenceZone::onEntityTeleport);
+        // 自律詠唱機の Psi 不足判定は他の handler が確定させたコストを見るため、同じ優先度の最後に登録する。
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.moratan251.psitweaks.common.caster.AutonomousCasterSpellHandler::onPreSpellCast);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.caster.VirtualCad::onCadStat);
+        MinecraftForge.EVENT_BUS.addListener(SpellUnlockHandler::onPieceKnowledge);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.handler.RegenCooldownHandler::onRegenPsi);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.spells.spellpiece.trick.MassHarvestScheduler::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.spells.spellpiece.trick.MassHarvestScheduler::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.caster.AutonomousCasterRegistry::onServerStopped);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex::onServerStopped);
 
         // Register the item to a creative tab
         PsitweaksTabs.register(modEventBus);
 
         if (dist.isClient()) {
             MekanismCompat.registerClient(modEventBus);
+            com.moratan251.psitweaks.client.ClientSetup.registerClientEvents(modEventBus);
         }
 
         PsitweaksEffects.register(modEventBus);
+        com.moratan251.psitweaks.common.particles.PsitweaksParticles.register(modEventBus);
         PsitweaksAttributes.register(modEventBus);
+        com.moratan251.psitweaks.common.attachments.PsitweaksAttachments.register(modEventBus);
+        com.moratan251.psitweaks.common.registries.PsitweaksIngredientTypes.register(modEventBus);
 
         modEventBus.addListener(this::registerProviders);
 
@@ -156,6 +239,9 @@ public class Psitweaks {
     private void commonSetup(final FMLCommonSetupEvent event) {
 
         NetworkHandler.registerMessages();
+        // 解説書の 作動式: 放射線注入 の項目は、このフラグが真のときだけ出す。
+        event.enqueueWork(() -> vazkii.patchouli.api.PatchouliAPI.get().setConfigFlag(
+                MekanismCompat.RADIATION_INJECTION_BOOK_FLAG, MekanismCompat.isRadiationInjectionEnabled()));
         MekanismCompat.commonSetup(event);
 
     }

@@ -75,12 +75,6 @@ public abstract class PieceOperatorRegionFilterBase extends PsitweaksPieceOperat
         rebuildParams(savedSides);
     }
 
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
-    @Override
-    public void drawAdditional(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
-        com.moratan251.psitweaks.client.spells.ModeOverlayRenderer.drawModeOverlay(pose, buffers, light, getModeOption());
-    }
-
     @Override
     public void readFromNBT(CompoundTag tag) {
         mode = normalizeModeOption(PsitweaksModeOptions.byId(tag.getString(TAG_MODE)).orElse(null));
@@ -126,8 +120,8 @@ public abstract class PieceOperatorRegionFilterBase extends PsitweaksPieceOperat
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
         if (isMode(PsitweaksModeOptions.VECTOR)) {
-            VectorListWrapper source = getNotNullParamValue(context, vectors);
-            RegionMatrix area = RegionMatrix.parse(getNotNullParamValue(context, region));
+            VectorListWrapper source = getNonnullParamValue(context, vectors);
+            RegionMatrix area = RegionMatrix.parse(getNonnullParamValue(context, region));
             List<Vector3> result = new ArrayList<>();
             for (Vector3 vector : source) {
                 if (area.contains(vector) == keepInside()) {
@@ -138,8 +132,8 @@ public abstract class PieceOperatorRegionFilterBase extends PsitweaksPieceOperat
         }
 
         if (isMode(PsitweaksModeOptions.BLOCK)) {
-            BlockListWrapper source = getNotNullParamValue(context, blocks);
-            RegionMatrix area = RegionMatrix.parse(getNotNullParamValue(context, region));
+            BlockListWrapper source = getNonnullParamValue(context, blocks);
+            RegionMatrix area = RegionMatrix.parse(getNonnullParamValue(context, region));
             List<BlockValue> result = new ArrayList<>();
             for (BlockValue block : source) {
                 if (area.contains(block.positionVector()) == keepInside()) {
@@ -149,8 +143,8 @@ public abstract class PieceOperatorRegionFilterBase extends PsitweaksPieceOperat
             return BlockListWrapper.make(result);
         }
 
-        EntityListWrapper source = getNotNullParamValue(context, entities);
-        RegionMatrix area = RegionMatrix.parse(getNotNullParamValue(context, region));
+        EntityListWrapper source = getNonnullParamValue(context, entities);
+        RegionMatrix area = RegionMatrix.parse(getNonnullParamValue(context, region));
         List<Entity> result = new ArrayList<>();
         for (Entity entity : source) {
             if (entity == null) {

@@ -31,7 +31,7 @@ public class PieceOperatorStringSplit extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String source = getNotNullParamValue(context, string1);
+        String source = getNonnullParamValue(context, string1);
         String delimiter = getParamValueOrDefault(context, string2, DEFAULT_DELIMITER);
         if (delimiter == null) {
             delimiter = DEFAULT_DELIMITER;

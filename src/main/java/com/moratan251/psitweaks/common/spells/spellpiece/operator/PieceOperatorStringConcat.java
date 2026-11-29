@@ -28,8 +28,8 @@ public class PieceOperatorStringConcat extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String first = getNotNullParamValue(context, string1);
-        String second = getNotNullParamValue(context, string2);
+        String first = getNonnullParamValue(context, string1);
+        String second = getNonnullParamValue(context, string2);
         String third = getParamValueOrDefault(context, string3, "");
         return StringSpellHelper.sanitize(first + second + (third == null ? "" : third));
     }

@@ -43,19 +43,15 @@ public class TileEntityPsionicGenerator extends TileEntityConfigurableMachine {
     private static final int DEFAULT_CONSUME_PSI = 25;
     private static final int MIN_CONSUME_PSI = 1;
     private static final int MAX_CONSUME_PSI = 100;
-    private static final long JOULES_PER_PSI_NUMERATOR = 125;
-    private static final long JOULES_PER_PSI_DENOMINATOR = 2;
-    private static final long AUTO_EJECT_FE_PER_TICK = 6_400;
+    /** Psi 1 あたり 250 J（100 FE。ほかの Psi → エネルギーの比率の基準）。 */
+    private static final long JOULES_PER_PSI_NUMERATOR = 250;
+    private static final long JOULES_PER_PSI_DENOMINATOR = 1;
+    private static final long AUTO_EJECT_FE_PER_TICK = 25_600;
     private static final FloatingLong AUTO_EJECT_RATE_JOULES = FloatingLong.createConst(AUTO_EJECT_FE_PER_TICK)
             .multiply(5)
             .divide(2);
-    private static final RelativeSide[] ENERGY_OUTPUT_SIDES = {
-            RelativeSide.BACK,
-            RelativeSide.LEFT,
-            RelativeSide.RIGHT,
-            RelativeSide.TOP,
-            RelativeSide.BOTTOM
-    };
+    /** The side with the energy port in the model. */
+    public static final RelativeSide ENERGY_OUTPUT_SIDE = RelativeSide.BACK;
 
     private BasicEnergyContainer energyContainer;
     private EnergyInventorySlot energySlot;
@@ -72,7 +68,7 @@ public class TileEntityPsionicGenerator extends TileEntityConfigurableMachine {
     public TileEntityPsionicGenerator(BlockPos pos, BlockState state) {
         super(PsitweaksMekanismBlocks.PSIONIC_GENERATOR, pos, state);
         configComponent = new TileComponentConfig(this, TransmissionType.ENERGY);
-        configComponent.setupOutputConfig(TransmissionType.ENERGY, energyContainer, ENERGY_OUTPUT_SIDES)
+        configComponent.setupOutputConfig(TransmissionType.ENERGY, energyContainer, ENERGY_OUTPUT_SIDE)
                 .addDisabledSides(RelativeSide.FRONT);
         ejectorComponent = new TileComponentEjector(this, TileEntityPsionicGenerator::getAutoEjectRateJoules)
                 .setOutputData(configComponent, TransmissionType.ENERGY)
@@ -296,7 +292,7 @@ public class TileEntityPsionicGenerator extends TileEntityConfigurableMachine {
         return AUTO_EJECT_RATE_JOULES;
     }
 
-    private static FloatingLong getConfiguredEnergyCapacity() {
+    public static FloatingLong getConfiguredEnergyCapacity() {
         return FloatingLong.createConst(Math.max(1L, PsitweaksConfig.COMMON.psionicGeneratorEnergyCapacity.get()));
     }
 }

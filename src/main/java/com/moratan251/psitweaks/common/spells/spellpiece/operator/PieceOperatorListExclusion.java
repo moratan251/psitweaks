@@ -17,8 +17,8 @@ public class PieceOperatorListExclusion extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object left = getNotNullParamValue(context, typed(list1));
-        Object right = getNotNullParamValue(context, typed(list2));
+        Object left = getNonnullParamValue(context, typed(list1));
+        Object right = getNonnullParamValue(context, typed(list2));
         return currentAdapter().exclusion(left, right);
     }
 

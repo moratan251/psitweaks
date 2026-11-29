@@ -74,12 +74,6 @@ public class PieceOperatorMatrixTransformVector extends PsitweaksPieceOperator i
         rebuildParams(savedSides);
     }
 
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
-    @Override
-    public void drawAdditional(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
-        com.moratan251.psitweaks.client.spells.ModeOverlayRenderer.drawModeOverlay(pose, buffers, light, getModeOption());
-    }
-
     @Override
     public void readFromNBT(CompoundTag tag) {
         String saved = tag.getString(TAG_MODE);
@@ -123,9 +117,9 @@ public class PieceOperatorMatrixTransformVector extends PsitweaksPieceOperator i
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
+        MatrixValue mat = getNonnullParamValue(context, matrix);
         if (isListMode()) {
-            VectorListWrapper source = getNotNullParamValue(context, vectors);
+            VectorListWrapper source = getNonnullParamValue(context, vectors);
             List<Vector3> result = new ArrayList<>(source.size());
             for (Vector3 element : source) {
                 result.add(MatrixOperations.transformVector(mat, element));
@@ -133,7 +127,7 @@ public class PieceOperatorMatrixTransformVector extends PsitweaksPieceOperator i
             return VectorListWrapper.make(result);
         }
 
-        Vector3 vec = getNotNullParamValue(context, vector);
+        Vector3 vec = getNonnullParamValue(context, vector);
         return MatrixOperations.transformVector(mat, vec);
     }
 

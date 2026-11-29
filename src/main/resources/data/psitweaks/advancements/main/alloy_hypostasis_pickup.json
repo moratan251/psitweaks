@@ -1,0 +1,33 @@
+{
+  "parent": "psitweaks:main/hypostasis_gem_pickup",
+  "criteria": {
+    "has_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "psitweaks:alloy_hypostasis"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.psitweaks:alloy_hypostasis_pickup.desc"
+    },
+    "icon": {
+      "item": "psitweaks:alloy_hypostasis"
+    },
+    "title": {
+      "translate": "advancement.psitweaks:alloy_hypostasis_pickup"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

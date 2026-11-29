@@ -28,7 +28,7 @@ public class PieceOperatorNumberListToVector extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        NumberListWrapper numbers = getNotNullParamValue(context, target);
+        NumberListWrapper numbers = getNonnullParamValue(context, target);
         if (numbers.size() != 3) {
             throw new SpellRuntimeException(ERROR_EXPECTED_THREE_NUMBERS);
         }

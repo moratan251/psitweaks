@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +40,10 @@ public class EntityTunnelerArrow extends AbstractArrow {
     private static final double DESPAWN_DISTANCE_SQR = 64.0D * 64.0D;
     private static final float SLOW_SPEED_FACTOR = 0.01F;
     private static final int SLOW_DESPAWN_TICKS = 1200;
+    /** 低速モード以外の矢が、射手との距離に関係なくデスポーンする経過tick数(60秒) */
+    public static final int MAX_LIFETIME_TICKS = 1200;
+    /** 発射からの経過tick数の保存キー。tickCount は保存されず、チャンクを読み直すたびに 0 に戻るため自前で数える */
+    private static final String NBT_AGE = "TunnelerAge";
     private static final float INERTIALESS_SPEED_FACTOR = 0.15F;
 
     public static final int MODE_NORMAL = 0;
@@ -114,10 +120,28 @@ public class EntityTunnelerArrow extends AbstractArrow {
         super.push(x, y, z);
     }
 
+    /**
+     * 発射からの経過tick数（保存される）。デスポーンと無重力の終わりはこれで数える。ブロックを貫通する矢は、シミュレーション距離の
+     * 外で止まって保存され、読み直すたびに tickCount が 0 に戻るので、tickCount で数えると消えずにたまる。
+     */
+    private int age;
+
+    /** 経過tick数を持たない古い保存データから読み込まれた矢。最初の tick で消す（たまった矢の片付け）。 */
+    private boolean legacySave;
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        this.age = Math.max(0, age);
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putByte("ArrowMode", (byte) getMode());
+        compound.putInt(NBT_AGE, age);
     }
 
     @Override
@@ -126,10 +150,22 @@ public class EntityTunnelerArrow extends AbstractArrow {
         if (compound.contains("ArrowMode")) {
             setMode(compound.getByte("ArrowMode"));
         }
+        if (compound.contains(NBT_AGE)) {
+            setAge(compound.getInt(NBT_AGE));
+        } else {
+            // AbstractArrow は保存のたびに "life" を書くので、それがあって経過tick数がないものは、経過tick数を保存する前に
+            // 保存された矢。/summon（"life" を書かない）で出した矢は消さない。
+            legacySave = compound.contains("life");
+        }
     }
 
     @Override
     public void tick() {
+        if (legacySave && !level().isClientSide) {
+            discard();
+            return;
+        }
+
         double inertialessSpeed = getMode() == MODE_INERTIALESS ? getDeltaMovement().length() : -1.0D;
         Vec3 start = position();
         super.tick();
@@ -151,15 +187,24 @@ public class EntityTunnelerArrow extends AbstractArrow {
             }
         }
 
-        if (isNoGravity() && getMode() != MODE_SLOW && tickCount >= NO_GRAVITY_TICKS) {
+        if (age < Integer.MAX_VALUE) {
+            age++;
+        }
+
+        // 低速モードは無期限で無重力のまま（5秒経っても落下しない）
+        if (isNoGravity() && getMode() != MODE_SLOW && age >= NO_GRAVITY_TICKS) {
             setNoGravity(false);
         }
 
+        // ブロックを貫通するため消えない代わりに、発射から一定時間経過し射手から十分離れた矢はデスポーンさせる。
+        // 射手の近くに残る矢も60秒で消える。低速モードは60秒経過で距離に関係なくデスポーンする
         if (!level().isClientSide) {
             boolean despawn;
             if (getMode() == MODE_SLOW) {
-                despawn = tickCount >= SLOW_DESPAWN_TICKS;
-            } else if (tickCount >= DESPAWN_TICKS) {
+                despawn = age >= SLOW_DESPAWN_TICKS;
+            } else if (age >= MAX_LIFETIME_TICKS) {
+                despawn = true;
+            } else if (age >= DESPAWN_TICKS) {
                 Entity owner = getOwner();
                 despawn = owner == null || distanceToSqr(owner) >= DESPAWN_DISTANCE_SQR;
             } else {
@@ -187,6 +232,12 @@ public class EntityTunnelerArrow extends AbstractArrow {
                     onHitEntity(overlap);
                 }
             }
+        }
+
+        // エンティティが tick しないチャンク（シミュレーション距離の外）に入った矢は、そこで止まって保存され、次に近づいたときに
+        // また動き出してすぐ次の境目で止まるので、入った時点で消す。
+        if (!isRemoved() && level() instanceof ServerLevel server && !server.isPositionEntityTicking(blockPosition())) {
+            discard();
         }
     }
 
@@ -221,6 +272,27 @@ public class EntityTunnelerArrow extends AbstractArrow {
         return new ItemStack(PsitweaksItems.TUNNELER.get());
     }
 
+    /** トンネラーの矢のダメージソース。直接の攻撃者はこの矢、原因は射手（いなければこの矢）。 */
+    public DamageSource arrowDamageSource() {
+        Entity owner = getOwner();
+        Holder<DamageType> damageType = level().registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(PsitweaksDamageTypes.TUNNELER);
+        return new DamageSource(damageType, this, owner != null ? owner : this);
+    }
+
+    /**
+     * {@code target} の {@code hurt} に渡すダメージソース。装甲を張ったウィザー（体力が半分以下）は、直接の攻撃者が矢の
+     * ダメージを {@link WitherBoss#hurt} で弾くので、そのときだけ直接の攻撃者を持たず矢の位置を持つソースにして装甲を貫く
+     * （種類と原因は {@code arrowSource} と同じ。ノックバックは矢の位置から離れる向き）。それ以外は {@code arrowSource} のまま。
+     */
+    public DamageSource hurtSourceFor(Entity target, DamageSource arrowSource) {
+        if (target instanceof WitherBoss wither && wither.isPowered()) {
+            return new DamageSource(arrowSource.typeHolder(), null, arrowSource.getEntity(), position());
+        }
+        return arrowSource;
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
@@ -238,10 +310,7 @@ public class EntityTunnelerArrow extends AbstractArrow {
         }
 
         Entity owner = getOwner();
-        Holder<DamageType> damageType = level().registryAccess()
-                .registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(PsitweaksDamageTypes.TUNNELER);
-        DamageSource source = new DamageSource(damageType, this, owner != null ? owner : this);
+        DamageSource source = arrowDamageSource();
         if (owner instanceof LivingEntity livingOwner) {
             livingOwner.setLastHurtMob(target);
         }
@@ -252,7 +321,7 @@ public class EntityTunnelerArrow extends AbstractArrow {
             target.setSecondsOnFire(5);
         }
 
-        if (target.hurt(source, damage)) {
+        if (target.hurt(hurtSourceFor(target, source), damage)) {
             if (enderman) {
                 return;
             }

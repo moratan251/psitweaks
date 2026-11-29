@@ -1,0 +1,37 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "mekanism"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "misc",
+        "key": {
+          "A": {
+            "item": "psitweaks:alloy_hypostasis"
+          },
+          "G": {
+            "tag": "forge:glass/colorless"
+          },
+          "M": {
+            "item": "psi:cad_socket_huge"
+          }
+        },
+        "pattern": [
+          " G ",
+          "AMA",
+          " G "
+        ],
+        "result": {
+          "item": "psitweaks:autonomous_caster_upgrade_memory"
+        },
+        "show_notification": true
+      }
+    }
+  ]
+}

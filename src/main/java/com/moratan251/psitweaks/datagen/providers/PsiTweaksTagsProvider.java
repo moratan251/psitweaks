@@ -93,13 +93,15 @@ public final class PsiTweaksTagsProvider {
                     "psitweaks:plutonium_block",
                     "psitweaks:polonium_block",
                     "psitweaks:raw_antinite_block",
-                    "psitweaks:spellmachinery_casing"
+                    "psitweaks:spellmachinery_casing",
+                    "psitweaks:zone_feeder"
             ));
             addOptional(BlockTags.MINEABLE_WITH_PICKAXE, entries(
                     "psitweaks:program_researcher",
                     "psitweaks:sculk_eroder",
                     "psitweaks:material_mutator",
                     "psitweaks:psionic_generator",
+                    "psitweaks:autonomous_caster",
                     "psitweaks:transcendent_energy_cube"
             ));
             add(BlockTags.NEEDS_DIAMOND_TOOL, entries(
@@ -114,6 +116,24 @@ public final class PsiTweaksTagsProvider {
                     "psitweaks:plutonium_block",
                     "psitweaks:polonium_block",
                     "psitweaks:spellmachinery_casing"
+            ));
+            // 加速領域が速めるブロック（AE2 の ae2:growth_acceleratable と同じ並び）。植物の胴の部分（kelp_plant など）は
+            // ランダムティックしないので入れない。
+            add(blockTag("psitweaks", "zone_acceleratable"), entries(
+                    "#minecraft:crops",
+                    "#minecraft:saplings",
+                    "minecraft:budding_amethyst",
+                    "minecraft:bamboo_sapling",
+                    "minecraft:bamboo",
+                    "minecraft:sugar_cane",
+                    "minecraft:vine",
+                    "minecraft:twisting_vines",
+                    "minecraft:weeping_vines",
+                    "minecraft:cave_vines",
+                    "minecraft:sweet_berry_bush",
+                    "minecraft:nether_wart",
+                    "minecraft:kelp",
+                    "minecraft:cocoa"
             ));
         }
 
@@ -139,8 +159,10 @@ public final class PsiTweaksTagsProvider {
         @Override
         protected void addTags(HolderLookup.Provider provider) {
             add(itemTag("curios", "charm"), entries("psitweaks:flash_charm"));
-            // curios:curio lets the card go in any Curios slot that uses the tag validator.
-            add(itemTag("curios", "curio"), entries("psitweaks:filter_card"));
+            // curios:curio lets the card, the pouch and the zone receiver go in any Curios slot that uses the tag validator.
+            add(itemTag("curios", "curio"), entries("psitweaks:filter_card", "psitweaks:blade_pouch", "psitweaks:zone_receiver"));
+            add(itemTag("forge", "heads"), entries("psitweaks:magicians_head"));
+            add(itemTag("minecraft", "noteblock_top_instruments"), entries("psitweaks:magicians_head"));
             add(itemTag("curios", "magic_calculation_area"), entries(
                     "psitweaks:auto_caster_tick",
                     "psitweaks:auto_caster_second",

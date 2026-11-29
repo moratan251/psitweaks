@@ -1,15 +1,12 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.moratan251.psitweaksqol.api.PsitweaksModeConfigurable;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOptions;
-import com.moratan251.psitweaks.client.spells.ModeOverlayRenderer;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import vazkii.psi.api.internal.Vector3;
@@ -25,7 +22,7 @@ import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.param.ParamVector;
 import vazkii.psi.api.spell.piece.PieceOperator;
 
-abstract class PieceMacroCasterAxialOffsetBase extends PieceOperator implements PsitweaksModeConfigurable {
+public abstract class PieceMacroCasterAxialOffsetBase extends PieceOperator implements PsitweaksModeConfigurable {
     private static final String TAG_MODE = "psitweaksMode";
     private static final List<PsitweaksModeOption> MODES = List.of(PsitweaksModeOptions.NUMBER, PsitweaksModeOptions.VECTOR);
 
@@ -69,11 +66,6 @@ abstract class PieceMacroCasterAxialOffsetBase extends PieceOperator implements 
         Map<String, SpellParam.Side> savedSides = saveParamSides();
         mode = nextMode;
         rebuildParams(savedSides);
-    }
-
-    @Override
-    public void drawAdditional(PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        ModeOverlayRenderer.drawModeOverlay(poseStack, bufferSource, light, getModeOption());
     }
 
     @Override

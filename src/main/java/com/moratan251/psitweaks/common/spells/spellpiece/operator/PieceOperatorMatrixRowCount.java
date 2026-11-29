@@ -22,7 +22,7 @@ public class PieceOperatorMatrixRowCount extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return (double) getNotNullParamValue(context, matrix).rows();
+        return (double) getNonnullParamValue(context, matrix).rows();
     }
 
     @Override

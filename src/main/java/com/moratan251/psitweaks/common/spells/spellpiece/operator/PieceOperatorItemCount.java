@@ -25,7 +25,7 @@ public class PieceOperatorItemCount extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        SpellItemValue value = getNotNullParamValue(context, item);
+        SpellItemValue value = getNonnullParamValue(context, item);
         return value.isEmpty() ? 0.0D : (double) value.copyStack().getCount();
     }
 

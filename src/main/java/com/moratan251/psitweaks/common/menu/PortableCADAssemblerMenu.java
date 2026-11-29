@@ -40,7 +40,10 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
             new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     public final TileCADAssembler assembler;
+    private final Player player;
     private final UUID portableId;
+    /** What the item last got. The item is updated whenever this changes, not only when the screen closes. */
+    private CompoundTag savedData;
     private final int cadComponentStart;
     private final int socketableStart;
     private final int socketableEnd;
@@ -61,12 +64,14 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
     public PortableCADAssemblerMenu(int windowId, Inventory playerInventory, InteractionHand hand, UUID portableId) {
         super(ModMenuTypes.PORTABLE_CAD_ASSEMBLER.get(), windowId);
         this.portableId = portableId;
-        final Player player = playerInventory.player;
+        Player player = playerInventory.player;
+        this.player = player;
         int playerSize = playerInventory.getContainerSize();
 
         this.assembler = createVirtualAssembler(player, hand, portableId);
         IItemHandlerModifiable assemblerInv = assembler.getInventory();
         assembler.clearCachedCAD();
+        this.savedData = player.level().isClientSide ? null : assembler.getUpdateTag();
 
         InventoryAssemblerOutput output = new InventoryAssemblerOutput(player, assembler);
         InventorySocketable bullets = new InventorySocketable(assembler.getSocketableStack());
@@ -215,13 +220,36 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
         super.clicked(slotId, dragType, clickType, player);
     }
 
+    /**
+     * Writes the contents back to the item as soon as they change (after every click and every tick). Saving only in
+     * {@link #removed} lost or doubled parts: on logout the player is saved before the screen closes, and on death the
+     * item drops with the old contents.
+     */
     @Override
-    public void removed(Player playerIn) {
-        super.removed(playerIn);
-        if (!playerIn.level().isClientSide) {
-            findPortableStack(playerIn, portableId).ifPresent(this::saveAssemblerData);
-        }
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        saveIfChanged();
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        saveIfChanged();
         this.assembler.clearCachedCAD();
+    }
+
+    private void saveIfChanged() {
+        if (player.level().isClientSide) {
+            return;
+        }
+        CompoundTag data = this.assembler.getUpdateTag();
+        if (data.equals(savedData)) {
+            return;
+        }
+        findPortableStack(player, portableId).ifPresent(stack -> {
+            stack.getOrCreateTag().put(ItemPortableCADAssembler.TAG_ASSEMBLER_DATA, data);
+            savedData = data;
+        });
     }
 
     private static TileCADAssembler createVirtualAssembler(Player player, InteractionHand hand, UUID portableId) {
@@ -245,10 +273,6 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
         if (data != null) {
             assembler.readPacketNBT(data.copy());
         }
-    }
-
-    private void saveAssemblerData(ItemStack stack) {
-        stack.getOrCreateTag().put(ItemPortableCADAssembler.TAG_ASSEMBLER_DATA, this.assembler.getUpdateTag());
     }
 
     private static Optional<ItemStack> findPortableStack(Player player, UUID portableId) {

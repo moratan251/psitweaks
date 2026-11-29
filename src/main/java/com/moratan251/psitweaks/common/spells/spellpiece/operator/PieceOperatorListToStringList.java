@@ -24,7 +24,7 @@ public class PieceOperatorListToStringList extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, typed(list));
+        Object source = getNonnullParamValue(context, typed(list));
         return ModeStringConversionHelper.anyToStringList(source);
     }
 

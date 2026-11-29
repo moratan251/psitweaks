@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_magicians_brain": {
+    "has_magicians_head": {
       "conditions": {
         "items": [
           {
             "items": [
-              "psitweaks:magicians_brain"
+              "psitweaks:magicians_head"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_magicians_brain",
+      "has_magicians_head",
       "has_the_recipe"
     ]
   ],

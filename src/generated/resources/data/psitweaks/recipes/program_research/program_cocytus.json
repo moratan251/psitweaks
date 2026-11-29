@@ -10,7 +10,7 @@
       ],
       "recipe": {
         "type": "psitweaks:program_research",
-        "energy_per_tick": 1500000,
+        "energy_per_tick": 40000,
         "inputs": [
           {
             "count": 1,
@@ -31,9 +31,9 @@
             }
           },
           {
-            "count": 24,
+            "count": 64,
             "ingredient": {
-              "item": "minecraft:sculk_shrieker"
+              "item": "psitweaks:alloy_hypostasis"
             }
           },
           {
@@ -52,7 +52,7 @@
         "output": {
           "item": "psitweaks:program_cocytus"
         },
-        "time": 108000
+        "time": 144000
       }
     }
   ]

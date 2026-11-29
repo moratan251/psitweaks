@@ -107,15 +107,26 @@ public class EntityTimeAccelerator extends Entity {
 
         for (int i = 0; i < rate; i++) {
             if (blockEntity != null) {
-                BlockEntityTicker ticker = state.getTicker(serverLevel, (BlockEntityType) blockEntity.getType());
+                // 加速した tick の途中で取り除かれた・置き換わったブロックエンティティは、バニラの tick と同じく動かさない。
+                // 動かすと壊れた機械が動き続けたり、覚えていたブロックで自分を置き直したりする。
+                if (blockEntity.isRemoved() || !blockEntity.hasLevel()) {
+                    break;
+                }
+                BlockState current = blockEntity.getBlockState();
+                if (!blockEntity.getType().isValid(current)) {
+                    break;
+                }
+                BlockEntityTicker ticker = current.getTicker(serverLevel, (BlockEntityType) blockEntity.getType());
                 if (ticker != null) {
-                    ticker.tick(serverLevel, targetPos, state, blockEntity);
+                    ticker.tick(serverLevel, targetPos, current, blockEntity);
                 }
             } else if (state.isRandomlyTicking()) {
                 // バニラrandom tickの平均感は “確率” で合わせるのが近い。
                 // ここは固定値でもOK（重いなら間引く）
                 if (serverLevel.random.nextInt(1365) == 0) {
                     state.randomTick(serverLevel, targetPos, serverLevel.random);
+                    // ランダム tick でブロックが変わることがある（作物が育つ、苗木が木になる）。次からは今のブロックを動かす。
+                    state = serverLevel.getBlockState(targetPos);
                 }
             } else {
                 // 対象が無効になった（ブロック破壊など）

@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "psitweaks:program_blank"
+    },
+    {
+      "item": "psi:psimetal_sword"
+    },
+    {
+      "item": "psi:psimetal_sword"
+    },
+    {
+      "item": "psi:psimetal_sword"
+    },
+    {
+      "type": "psitweaks:enchanted_book",
+      "enchantment": "minecraft:loyalty"
+    },
+    {
+      "item": "psitweaks:flashmetal"
+    },
+    {
+      "item": "psitweaks:flashmetal"
+    },
+    {
+      "item": "psitweaks:echo_control_circuit"
+    },
+    {
+      "item": "psitweaks:echo_control_circuit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "psitweaks:program_dancing_blades"
+  }
+}

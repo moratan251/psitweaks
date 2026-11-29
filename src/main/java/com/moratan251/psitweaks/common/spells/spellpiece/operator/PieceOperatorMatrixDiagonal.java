@@ -23,7 +23,7 @@ public class PieceOperatorMatrixDiagonal extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.diagonal(MatrixOperations.asNumberList(getNotNullParamValue(context, values)));
+        return MatrixOperations.diagonal(MatrixOperations.asNumberList(getNonnullParamValue(context, values)));
     }
 
     @Override

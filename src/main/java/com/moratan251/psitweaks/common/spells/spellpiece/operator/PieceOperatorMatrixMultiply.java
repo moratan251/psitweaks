@@ -27,8 +27,8 @@ public class PieceOperatorMatrixMultiply extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue a = getNotNullParamValue(context, matrix1);
-        MatrixValue b = getNotNullParamValue(context, matrix2);
+        MatrixValue a = getNonnullParamValue(context, matrix1);
+        MatrixValue b = getNonnullParamValue(context, matrix2);
         MatrixValue c = getParamValueOrDefault(context, matrix3, null);
         return MatrixOperations.multiply(a, b, c);
     }

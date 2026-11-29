@@ -20,9 +20,9 @@ public class PieceOperatorListInsert extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, typed(list));
-        Object value = getNotNullParamValue(context, typed(element));
-        int index = getNotNullParamValue(context, number).intValue();
+        Object source = getNonnullParamValue(context, typed(list));
+        Object value = getNonnullParamValue(context, typed(element));
+        int index = getNonnullParamValue(context, number).intValue();
         int normalizedIndex = normalizeInsertIndex(index, currentAdapter().size(source));
         return currentAdapter().insert(source, normalizedIndex, currentAdapter().coerceElement(context, value));
     }

@@ -19,7 +19,7 @@ public class PieceOperatorListSlice extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        Object source = getNotNullParamValue(context, typed(list));
+        Object source = getNonnullParamValue(context, typed(list));
         int size = currentAdapter().size(source);
         Number startValue = getParamValue(context, numberA);
         Number endValue = getParamValue(context, numberB);

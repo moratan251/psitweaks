@@ -23,7 +23,7 @@ public class PieceOperatorMatrixInverse extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.inverse(getNotNullParamValue(context, matrix));
+        return MatrixOperations.inverse(getNonnullParamValue(context, matrix));
     }
 
     @Override

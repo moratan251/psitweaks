@@ -3,299 +3,288 @@ package com.moratan251.psitweaks.common.spells;
 import com.moratan251.psitweaks.common.compat.MekanismCompat;
 import com.moratan251.psitweaks.common.spells.spellpiece.constant.*;
 import com.moratan251.psitweaks.common.spells.spellpiece.etc.*;
-import com.moratan251.psitweaks.common.spells.spellpiece.trick.*;
 import com.moratan251.psitweaks.common.spells.spellpiece.operator.*;
 import com.moratan251.psitweaks.common.spells.spellpiece.selector.*;
-import vazkii.psi.api.spell.SpellPiece;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import vazkii.psi.api.PsiAPI;
+import vazkii.psi.api.spell.SpellPiece;
 
+/**
+ * Psitweaks のピースの登録。1.20.1 の Psi はピースとその解放のグループをコードで登録するので、ピースごとにグループも渡す
+ * （1.21.1 ではグループはデータパックの {@code psi/spell_piece_group}）。グループは 1.21.1 と同じにする（Psitweaks の解放の
+ * 定義が、グループの ID でピースを引くことがある）。
+ */
 @Mod.EventBusSubscriber(modid = "psitweaks", bus = Mod.EventBusSubscriber.Bus.MOD)
 public class PsitweaksSpells {
 
-
     @SubscribeEvent
     public static void registerPieces(FMLCommonSetupEvent event) {
-       // System.out.println("Psitweaks: register spells");
         event.enqueueWork(() -> {
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_explode_no_destroy"), PieceTrickExplodeNoDestroy.class);
-            PsiAPI.addPieceToGroup(PieceTrickExplodeNoDestroy.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_explode_no_destroy"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_parade"), PieceTrickParade.class);
-            PsiAPI.addPieceToGroup(PieceTrickParade.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_parade"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_flight"), PieceTrickFlight.class);
-            PsiAPI.addPieceToGroup(PieceTrickFlight.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_flight"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_hardening"), PieceTrickHardening.class);
-            PsiAPI.addPieceToGroup(PieceTrickHardening.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_hardening"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_barrier"), PieceTrickBarrier.class);
-            PsiAPI.addPieceToGroup(PieceTrickBarrier.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_barrier"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_interact_block"), PieceTrickInteractBlock.class);
-            PsiAPI.addPieceToGroup(PieceTrickInteractBlock.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_interact_block"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_freeze_block"), PieceTrickFreezeBlock.class);
-            PsiAPI.addPieceToGroup(PieceTrickFreezeBlock.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_freeze_block"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_melt_block"), PieceTrickMeltBlock.class);
-            PsiAPI.addPieceToGroup(PieceTrickMeltBlock.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_melt_block"), false);
-
-            ResourceLocation pulsarGroup = ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_pulsar");
-            registerSpellPiece("trick_pulsar", PieceTrickConjurePulsar.class, pulsarGroup);
-            registerSpellPiece("trick_pulsar_sequence", PieceTrickConjurePulsarSequence.class, pulsarGroup);
-            registerSpellPiece("trick_pulsar_light", PieceTrickConjurePulsarLight.class, pulsarGroup);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_store_entity"), PieceTrickStoreEntityUUID.class);
-            PsiAPI.addPieceToGroup(PieceTrickStoreEntityUUID.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_store_entity"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "selector_stored_entity"), PieceSelectorStoredEntity.class);
-            PsiAPI.addPieceToGroup(PieceSelectorStoredEntity.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "selector_stored_entity"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "selector_nearby_spellgram"), PieceSelectorNearbySpellGram.class);
-            PsiAPI.addPieceToGroup(PieceSelectorNearbySpellGram.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "selector_nearby_spellgram"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel"), PieceTrickDispel.class);
-            PsiAPI.addPieceToGroup(PieceTrickDispel.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel_beneficial"), PieceTrickDispelBeneficial.class);
-            PsiAPI.addPieceToGroup(PieceTrickDispelBeneficial.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel_beneficial"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel_non_beneficial"), PieceTrickDispelNonBeneficial.class);
-            PsiAPI.addPieceToGroup(PieceTrickDispelNonBeneficial.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dispel_non_beneficial"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_cocytus"), PieceTrickCocytus.class);
-            PsiAPI.addPieceToGroup(PieceTrickCocytus.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_cocytus"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_supply_fe"), PieceTrickSupplyFE.class);
-            PsiAPI.addPieceToGroup(PieceTrickSupplyFE.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_supply_fe"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_time_accelerate"), PieceTrickTimeAccelerate.class);
-            PsiAPI.addPieceToGroup(PieceTrickTimeAccelerate.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_time_accelerate"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_phonon_maser"), PieceTrickPhononMaser.class);
-            PsiAPI.addPieceToGroup(PieceTrickPhononMaser.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_phonon_maser"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_meteor_line"), PieceTrickMeteorLine.class);
-            PsiAPI.addPieceToGroup(PieceTrickMeteorLine.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_meteor_line"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dry_meteor"), PieceTrickDryMeteor.class);
-            PsiAPI.addPieceToGroup(PieceTrickDryMeteor.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_dry_meteor"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_supreme_infusion"), PieceTrickSupremeInfusion.class);
-            PsiAPI.addPieceToGroup(PieceTrickSupremeInfusion.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_supreme_infusion"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_molecular_divider"), PieceTrickMolecularDivider.class);
-            PsiAPI.addPieceToGroup(PieceTrickMolecularDivider.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_molecular_divider"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_break_fortune"), PieceTrickBreakBlockFortune.class);
-            PsiAPI.addPieceToGroup(PieceTrickBreakBlockFortune.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_break_fortune"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_break_silk"), PieceTrickBreakBlockSilk.class);
-            PsiAPI.addPieceToGroup(PieceTrickBreakBlockSilk.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_break_silk"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_aqua_cutter"), PieceTrickAquaCutter.class);
-            PsiAPI.addPieceToGroup(PieceTrickAquaCutter.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_aqua_cutter"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_blaze_ball"), PieceTrickBlazeBall.class);
-            PsiAPI.addPieceToGroup(PieceTrickBlazeBall.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_blaze_ball"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_active_air_mine"), PieceTrickActiveAirMine.class);
-            PsiAPI.addPieceToGroup(PieceTrickActiveAirMine.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_active_air_mine"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_flare_circle"), PieceTrickFlareCircle.class);
-            PsiAPI.addPieceToGroup(PieceTrickFlareCircle.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_flare_circle"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_ice_circle"), PieceTrickIceCircle.class);
-            PsiAPI.addPieceToGroup(PieceTrickIceCircle.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_ice_circle"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_set_spellgram_follow_target"), PieceTrickSetSpellGramFollowTarget.class);
-            PsiAPI.addPieceToGroup(PieceTrickSetSpellGramFollowTarget.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_set_spellgram_follow_target"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_die_flex"), PieceTrickDieFlex.class);
-            PsiAPI.addPieceToGroup(PieceTrickDieFlex.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_die_flex"), false);
-
-            if (MekanismCompat.isMekanismLoaded()) {
-                registerSpellPiece("trick_radiation_injection", PieceTrickRadiationInjection.class);
-                registerSpellPiece("trick_radiation_filter", PieceTrickRadiationFilter.class);
-                registerSpellPiece("trick_cure_radiation", PieceTrickCureRadiation.class);
+            registerSpellPiece("trick_explode_no_destroy", PieceTrickExplodeNoDestroy.class, "trick_explode_no_destroy");
+            registerSpellPiece("trick_parade", PieceTrickParade.class, "trick_parade");
+            registerSpellPiece("trick_flight", PieceTrickFlight.class, "trick_flight");
+            registerSpellPiece("trick_hardening", PieceTrickHardening.class, "trick_hardening");
+            registerSpellPiece("trick_barrier", PieceTrickBarrier.class, "trick_barrier");
+            registerSpellPiece("selector_barrier_amount", PieceSelectorBarrierAmount.class, "trick_barrier");
+            registerSpellPiece("trick_interact_block", PieceTrickInteractBlock.class, "trick_interact_block");
+            registerSpellPiece("trick_freeze_block", PieceTrickFreezeBlock.class, "trick_freeze_block");
+            registerSpellPiece("trick_melt_block", PieceTrickMeltBlock.class, "trick_melt_block");
+            registerSpellPiece("trick_pulsar", PieceTrickConjurePulsar.class, "trick_pulsar");
+            registerSpellPiece("trick_pulsar_sequence", PieceTrickConjurePulsarSequence.class, "trick_pulsar");
+            registerSpellPiece("trick_pulsar_light", PieceTrickConjurePulsarLight.class, "trick_pulsar");
+            registerSpellPiece("trick_store_entity", PieceTrickStoreEntityUUID.class, "trick_store_entity");
+            registerSpellPiece("selector_stored_entity", PieceSelectorStoredEntity.class, "selector_stored_entity");
+            registerSpellPiece("trick_store_value", PieceTrickStoreValue.class, "trick_store_value");
+            registerSpellPiece("selector_stored_value", PieceSelectorStoredValue.class, "selector_stored_value");
+            registerSpellPiece("selector_nearby_spellgram", PieceSelectorNearbySpellGram.class, "selector_nearby_spellgram");
+            registerSpellPiece("trick_dispel", PieceTrickDispel.class, "trick_dispel");
+            registerSpellPiece("trick_dispel_beneficial", PieceTrickDispelBeneficial.class, "trick_dispel_beneficial");
+            registerSpellPiece("trick_dispel_non_beneficial", PieceTrickDispelNonBeneficial.class, "trick_dispel_non_beneficial");
+            registerSpellPiece("trick_cocytus", PieceTrickCocytus.class, "trick_cocytus");
+            registerSpellPiece("trick_supply_fe", PieceTrickSupplyFE.class, "trick_supply_fe");
+            registerSpellPiece("trick_time_accelerate", PieceTrickTimeAccelerate.class, "trick_time_accelerate");
+            registerSpellPiece("trick_phonon_maser", PieceTrickPhononMaser.class, "trick_phonon_maser");
+            registerSpellPiece("trick_meteor_line", PieceTrickMeteorLine.class, "trick_meteor_line");
+            registerSpellPiece("trick_supreme_infusion", PieceTrickSupremeInfusion.class, "trick_supreme_infusion");
+            registerSpellPiece("trick_molecular_divider", PieceTrickMolecularDivider.class, "trick_molecular_divider");
+            registerSpellPiece("trick_break_fortune", PieceTrickBreakBlockFortune.class, "trick_break_fortune");
+            registerSpellPiece("trick_break_silk", PieceTrickBreakBlockSilk.class, "trick_break_silk");
+            registerSpellPiece("trick_aqua_cutter", PieceTrickAquaCutter.class, "trick_aqua_cutter");
+            registerSpellPiece("trick_dry_meteor", PieceTrickDryMeteor.class, "trick_dry_meteor");
+            registerSpellPiece("trick_blaze_ball", PieceTrickBlazeBall.class, "trick_blaze_ball");
+            registerSpellPiece("trick_active_air_mine", PieceTrickActiveAirMine.class, "trick_active_air_mine");
+            registerSpellPiece("trick_flare_circle", PieceTrickFlareCircle.class, "trick_flare_circle");
+            registerSpellPiece("trick_ice_circle", PieceTrickIceCircle.class, "trick_ice_circle");
+            registerSpellPiece("trick_die_flex", PieceTrickDieFlex.class, "trick_die_flex");
+            registerSpellPiece("trick_jump", PieceTrickJump.class, "trick_jump");
+            registerSpellPiece("trick_jump_flex", PieceTrickJumpFlex.class, "trick_jump_flex");
+            registerSpellPiece("trick_switch", PieceTrickSwitch.class, "trick_switch");
+            registerSpellPiece("trick_switch_flex", PieceTrickSwitchFlex.class, "trick_switch_flex");
+            registerSpellPiece("jump_anchor", PieceJumpAnchor.class, "jump_anchor");
+            registerSpellPiece("safety", PieceSafety.class, "safety");
+            if (MekanismCompat.isRadiationInjectionEnabled()) {
+                registerSpellPiece("trick_radiation_injection", PieceTrickRadiationInjection.class, "trick_radiation_injection");
             }
-
-            registerSpellPiece("trick_material_mutation", PieceTrickMaterialMutation.class);
-            registerSpellPiece("trick_pull_item", PieceTrickPullItem.class);
-            registerSpellPiece("trick_send_item", PieceTrickSendItem.class);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_guillotine"), PieceTrickGuillotine.class);
-            PsiAPI.addPieceToGroup(PieceTrickGuillotine.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_guillotine"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_tan"), PieceOperatorTan.class);
-            PsiAPI.addPieceToGroup(PieceOperatorTan.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_tan"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_atan"), PieceOperatorAtan.class);
-            PsiAPI.addPieceToGroup(PieceOperatorAtan.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_atan"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_sinh"), PieceOperatorSinh.class);
-            PsiAPI.addPieceToGroup(PieceOperatorSinh.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_sinh"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_cosh"), PieceOperatorCosh.class);
-            PsiAPI.addPieceToGroup(PieceOperatorCosh.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_cosh"), false);
-
-            PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_tanh"), PieceOperatorTanh.class);
-            PsiAPI.addPieceToGroup(PieceOperatorTanh.class, ResourceLocation.fromNamespaceAndPath("psitweaks", "operator_tanh"), false);
-            registerSpellPiece("trick_jump", PieceTrickJump.class);
-            registerSpellPiece("trick_jump_flex", PieceTrickJumpFlex.class);
-            registerSpellPiece("trick_switch", PieceTrickSwitch.class);
-            registerSpellPiece("trick_switch_flex", PieceTrickSwitchFlex.class);
-            registerSpellPiece("jump_anchor", PieceJumpAnchor.class);
-            registerSpellPiece("safety", PieceSafety.class);
-            registerSpellPiece("trick_store_value", PieceTrickStoreValue.class);
-            registerSpellPiece("selector_stored_value", PieceSelectorStoredValue.class);
-            registerSpellPiece("constant_string", PieceConstantString.class);
-            registerSpellPiece("operator_format_string", PieceOperatorFormatString.class);
-            registerSpellPiece("operator_from_string", PieceOperatorFromString.class);
-            registerSpellPiece("operator_list_from_string_list", PieceOperatorListFromStringList.class);
-            registerSpellPiece("operator_number_list_to_vector", PieceOperatorNumberListToVector.class);
-            registerSpellPiece("operator_vector_to_number_list", PieceOperatorVectorToNumberList.class);
-            registerSpellPiece("operator_to_string", PieceOperatorToString.class);
-            registerSpellPiece("operator_list_to_string_list", PieceOperatorListToStringList.class);
-            registerSpellPiece("operator_string_partial_match", PieceOperatorStringPartialMatch.class);
-            registerSpellPiece("operator_string_starts_with", PieceOperatorStringStartsWith.class);
-            registerSpellPiece("operator_string_ends_with", PieceOperatorStringEndsWith.class);
-            registerSpellPiece("operator_string_concat", PieceOperatorStringConcat.class);
-            registerSpellPiece("operator_string_split", PieceOperatorStringSplit.class);
-            registerSpellPiece("operator_string_slice", PieceOperatorStringSlice.class);
-            registerSpellPiece("operator_string_length", PieceOperatorStringLength.class);
-            registerSpellPiece("operator_string_replace", PieceOperatorStringReplace.class);
-            registerSpellPiece("operator_string_trim", PieceOperatorStringTrim.class);
-            registerSpellPiece("operator_string_list_join", PieceOperatorStringListJoin.class);
-            registerSpellPiece("operator_player_name", PieceOperatorPlayerName.class);
-            registerSpellPiece("operator_list_search", PieceOperatorListSearch.class);
-            registerSpellPiece("operator_list_search_exclude", PieceOperatorListSearchExclude.class);
-            registerSpellPiece("operator_random_element", PieceOperatorRandomElement.class);
-            registerSpellPiece("operator_list_add", PieceOperatorListAdd.class);
-            registerSpellPiece("operator_list_remove", PieceOperatorListRemove.class);
-            registerSpellPiece("operator_list_remove_indices", PieceOperatorListRemoveIndices.class);
-            registerSpellPiece("operator_list_insert", PieceOperatorListInsert.class);
-            registerSpellPiece("operator_list_slice", PieceOperatorListSlice.class);
-            registerSpellPiece("operator_list_size", PieceOperatorListSize.class);
-            registerSpellPiece("operator_list_exclusion", PieceOperatorListExclusion.class);
-            registerSpellPiece("operator_list_intersection", PieceOperatorListIntersection.class);
-            registerSpellPiece("operator_list_concatenation", PieceOperatorListConcatenation.class);
-            registerSpellPiece("selector_block", PieceSelectorBlock.class);
-            registerSpellPiece("selector_block_list", PieceSelectorBlockList.class);
-            registerSpellPiece("selector_held_item", PieceSelectorHeldItem.class);
-            registerSpellPiece("selector_held_items", PieceSelectorHeldItems.class);
-            registerSpellPiece("operator_block_position", PieceOperatorBlockPosition.class);
-            registerSpellPiece("operator_block_position_list", PieceOperatorBlockPositionList.class);
-            registerSpellPiece("operator_block_item", PieceOperatorBlockItem.class);
-            registerSpellPiece("operator_strict_item", PieceOperatorStrictItem.class);
-            registerSpellPiece("operator_block_resource_amount", PieceOperatorBlockResourceAmount.class);
-            registerSpellPiece("operator_block_free_capacity", PieceOperatorBlockFreeCapacity.class);
-            registerSpellPiece("operator_block_state", PieceOperatorBlockState.class);
-            registerSpellPiece("operator_block_state_entries", PieceOperatorBlockStateEntries.class);
-            registerSpellPiece("operator_block_state_value", PieceOperatorBlockStateValue.class);
-            registerSpellPiece("operator_equal", PieceOperatorEqual.class);
-            registerSpellPiece("operator_greater_than", PieceOperatorGreaterThan.class);
-            registerSpellPiece("operator_greater_than_or_equal", PieceOperatorGreaterThanOrEqual.class);
-            registerSpellPiece("operator_get_id", PieceOperatorGetId.class);
-            registerSpellPiece("operator_get_id_list", PieceOperatorGetIdList.class);
-            registerSpellPiece("operator_tag_list", PieceOperatorTagList.class);
-            registerSpellPiece("operator_item_count", PieceOperatorItemCount.class);
-            registerSpellPiece("operator_item_total_count", PieceOperatorItemTotalCount.class);
-            registerSpellPiece("operator_item_slot", PieceOperatorItemSlot.class);
-            registerSpellPiece("operator_dropped_items", PieceOperatorDroppedItems.class);
-            registerSpellPiece("selector_internal_items", PieceSelectorInternalItems.class);
-            registerSpellPiece("selector_internal_slot_item", PieceSelectorInternalSlotItem.class);
-            registerSpellPiece("selector_filter_card", PieceSelectorFilterCard.class);
-            registerSpellPiece("selector_selected_slot_item", PieceSelectorSelectedSlotItem.class);
-            registerSpellPiece("selector_entity_slot_item", PieceSelectorEntitySlotItem.class);
-            registerSpellPiece("selector_display_name", PieceSelectorDisplayName.class);
-            registerSpellPiece("selector_display_name_list", PieceSelectorDisplayNameList.class);
-            registerSpellPiece("selector_effect_list", PieceSelectorEffectList.class);
-            registerSpellPiece("selector_nbt", PieceSelectorNbt.class);
-            registerSpellPiece("selector_nbt_keys", PieceSelectorNbtKeys.class);
-            registerSpellPiece("selector_nbt_value", PieceSelectorNbtValue.class);
-            registerSpellPiece("selector_online_players", PieceSelectorOnlinePlayers.class);
-            registerSpellPiece("selector_indexed_element", PieceSelectorIndexedElement.class);
-            registerSpellPiece("operator_matrix_add", PieceOperatorMatrixAdd.class);
-            registerSpellPiece("operator_matrix_subtract", PieceOperatorMatrixSubtract.class);
-            registerSpellPiece("operator_matrix_multiply", PieceOperatorMatrixMultiply.class);
-            registerSpellPiece("operator_matrix_scalar_multiply", PieceOperatorMatrixScalarMultiply.class);
-            registerSpellPiece("operator_matrix_transpose", PieceOperatorMatrixTranspose.class);
-            registerSpellPiece("operator_matrix_determinant", PieceOperatorMatrixDeterminant.class);
-            registerSpellPiece("operator_matrix_inverse", PieceOperatorMatrixInverse.class);
-            registerSpellPiece("operator_matrix_extract_row", PieceOperatorMatrixExtractRow.class);
-            registerSpellPiece("operator_matrix_extract_column", PieceOperatorMatrixExtractColumn.class);
-            registerSpellPiece("operator_matrix_replace_row", PieceOperatorMatrixReplaceRow.class);
-            registerSpellPiece("operator_matrix_replace_column", PieceOperatorMatrixReplaceColumn.class);
-            registerSpellPiece("operator_matrix_transform_vector", PieceOperatorMatrixTransformVector.class);
-            registerSpellPiece("operator_matrix_replace_element", PieceOperatorMatrixReplaceElement.class);
-            registerSpellPiece("operator_matrix_delete_row", PieceOperatorMatrixDeleteRow.class);
-            registerSpellPiece("operator_matrix_delete_column", PieceOperatorMatrixDeleteColumn.class);
-            registerSpellPiece("operator_matrix_element", PieceOperatorMatrixElement.class);
-            registerSpellPiece("operator_matrix_row_count", PieceOperatorMatrixRowCount.class);
-            registerSpellPiece("operator_matrix_column_count", PieceOperatorMatrixColumnCount.class);
-            registerSpellPiece("operator_matrix_multiply_vector", PieceOperatorMatrixMultiplyVector.class);
-            registerSpellPiece("operator_matrix_column_from_list", PieceOperatorMatrixColumnFromList.class);
-            registerSpellPiece("operator_matrix_flatten", PieceOperatorMatrixFlatten.class);
-            registerSpellPiece("operator_matrix_identity", PieceOperatorMatrixIdentity.class);
-            registerSpellPiece("operator_matrix_zero", PieceOperatorMatrixZero.class);
-            registerSpellPiece("operator_matrix_diagonal", PieceOperatorMatrixDiagonal.class);
-            registerSpellPiece("operator_matrix_linear_part", PieceOperatorMatrixLinearPart.class);
-            registerSpellPiece("operator_matrix_cuboid_region", PieceOperatorMatrixCuboidRegion.class);
-            registerSpellPiece("operator_region_vector_list", PieceOperatorRegionVectorList.class);
-            registerSpellPiece("operator_inside_region", PieceOperatorInsideRegion.class);
-            registerSpellPiece("operator_outside_region", PieceOperatorOutsideRegion.class);
-            registerSpellPiece("operator_matrix_caster_basis", PieceOperatorMatrixCasterBasis.class);
-            registerSpellPiece("operator_matrix_rotation", PieceOperatorMatrixRotation.class);
-            registerSpellPiece("operator_matrix_translation", PieceOperatorMatrixTranslation.class);
-            registerSpellPiece("trick_show_region", PieceTrickShowRegion.class);
-            registerSpellPiece("operator_alive", PieceOperatorAlive.class);
-            registerSpellPiece("operator_weak_raycast", PieceOperatorWeakRaycast.class);
-            registerSpellPiece("operator_weak_raycast_axis", PieceOperatorWeakRaycastAxis.class);
-            registerSpellPiece("operator_strong_raycast", PieceOperatorStrongRaycast.class);
-            registerSpellPiece("operator_strong_raycast_axis", PieceOperatorStrongRaycastAxis.class);
-            registerSpellPiece("macro_caster_raycast", PieceMacroCasterRaycast.class);
-            registerSpellPiece("macro_caster_raycast_axis", PieceMacroCasterAxisRaycast.class);
-            registerSpellPiece("macro_caster_strong_raycast", PieceMacroCasterStrongRaycast.class);
-            registerSpellPiece("macro_caster_strong_raycast_axis", PieceMacroCasterStrongAxisRaycast.class);
-            registerSpellPiece("macro_caster_weak_raycast", PieceMacroCasterWeakRaycast.class);
-            registerSpellPiece("macro_caster_weak_raycast_axis", PieceMacroCasterWeakAxisRaycast.class);
-            registerSpellPiece("macro_caster_axial_offset", PieceMacroCasterAxialOffset.class);
-            registerSpellPiece("macro_caster_axial_rotation", PieceMacroCasterAxialRotation.class);
-            registerSpellPiece("macro_caster_axial_offset_3d", PieceMacroCasterAxialOffset3D.class);
-            registerSpellPiece("macro_caster_axial_rotation_3d", PieceMacroCasterAxialRotation3D.class);
-            registerSpellPiece("macro_face_axial_offset", PieceMacroFaceAxialOffset.class);
-            registerSpellPiece("macro_face_axial_rotation", PieceMacroFaceAxialRotation.class);
-            registerSpellPiece("trick_mass_block_break", PieceTrickMassBlockBreak.class);
-            ResourceLocation ideaStorageGroup = ResourceLocation.fromNamespaceAndPath("psitweaks", "trick_idea_storage_view");
-            registerSpellPiece("selector_idea_storage_amount", PieceSelectorIdeaStorageAmount.class, ideaStorageGroup);
-            registerSpellPiece("selector_idea_storage_free_capacity", PieceSelectorIdeaStorageFreeCapacity.class, ideaStorageGroup);
-            registerSpellPiece("selector_idea_storage_type_count", PieceSelectorIdeaStorageTypeCount.class, ideaStorageGroup);
-            registerSpellPiece("selector_idea_storage_last_transfer", PieceSelectorIdeaStorageLastTransfer.class, ideaStorageGroup);
-            registerSpellPiece("trick_ideaspace_connector", PieceTrickIdeaspaceConnector.class, ideaStorageGroup);
-            registerSpellPiece("trick_idea_storage_deposit", PieceTrickIdeaStorageDeposit.class, ideaStorageGroup);
-            registerSpellPiece("trick_idea_storage_withdraw", PieceTrickIdeaStorageWithdraw.class, ideaStorageGroup);
-            registerSpellPiece("trick_idea_storage_deposit_slot", PieceTrickIdeaStorageDepositSlot.class, ideaStorageGroup);
-            registerSpellPiece("trick_idea_storage_withdraw_slot", PieceTrickIdeaStorageWithdrawSlot.class, ideaStorageGroup);
-            registerSpellPiece("trick_idea_storage_view", PieceTrickIdeaStorageView.class, ideaStorageGroup);
-
-
+            registerSpellPiece("trick_guillotine", PieceTrickGuillotine.class, "trick_guillotine");
+            registerSpellPiece("trick_chain_lightning", PieceTrickChainLightning.class, "trick_chain_lightning");
+            registerSpellPiece("trick_mine_genesis", PieceTrickMineGenesis.class, "trick_mine_genesis");
+            registerSpellPiece("trick_burst", PieceTrickBurst.class, "trick_burst");
+            registerSpellPiece("trick_air_bullet", PieceTrickAirBullet.class, "trick_air_bullet");
+            registerSpellPiece("trick_psi_bullet", PieceTrickPsiBullet.class, "trick_psi_bullet");
+            registerSpellPiece("trick_gram_demolition", PieceTrickGramDemolition.class, "trick_gram_demolition");
+            registerSpellPiece("trick_dancing_blades", PieceTrickDancingBlades.class, "trick_dancing_blades");
+            registerSpellPiece("trick_pseudo_meteor", PieceTrickPseudoMeteor.class, "trick_pseudo_meteor");
+            registerSpellPiece("trick_micro_black_hole", PieceTrickMicroBlackHole.class, "trick_micro_black_hole");
+            registerSpellPiece("trick_material_mutation", PieceTrickMaterialMutation.class, "trick_material_mutation");
+            registerSpellPiece("trick_pull_item", PieceTrickPullItem.class, "trick_pull_item");
+            registerSpellPiece("trick_send_item", PieceTrickSendItem.class, "trick_send_item");
+            registerSpellPiece("operator_tan", PieceOperatorTan.class, "operator_tan");
+            registerSpellPiece("operator_atan", PieceOperatorAtan.class, "operator_atan");
+            registerSpellPiece("operator_atan2", PieceOperatorAtan2.class, "operator_atan");
+            registerSpellPiece("operator_sinh", PieceOperatorSinh.class, "operator_sinh");
+            registerSpellPiece("operator_cosh", PieceOperatorCosh.class, "operator_cosh");
+            registerSpellPiece("operator_tanh", PieceOperatorTanh.class, "operator_tanh");
+            registerSpellPiece("operator_greater_than", PieceOperatorGreaterThan.class, "operator_greater_than");
+            registerSpellPiece("operator_greater_than_or_equal", PieceOperatorGreaterThanOrEqual.class, "operator_greater_than_or_equal");
+            registerSpellPiece("operator_equal", PieceOperatorEqual.class, "operator_equal");
+            registerSpellPiece("operator_conditional_select", PieceOperatorConditionalSelect.class, "operator_equal");
+            registerSpellPiece("operator_list_conditional_select", PieceOperatorListConditionalSelect.class, "operator_equal");
+            registerSpellPiece("constant_string", PieceConstantString.class, "string");
+            registerSpellPiece("constant_signed_wrapper", PieceConstantSignedWrapper.class, "constant_signed_wrapper");
+            registerSpellPiece("operator_format_string", PieceOperatorFormatString.class, "string");
+            registerSpellPiece("operator_from_string", PieceOperatorFromString.class, "string");
+            registerSpellPiece("operator_list_from_string_list", PieceOperatorListFromStringList.class, "string");
+            registerSpellPiece("operator_number_list_to_vector", PieceOperatorNumberListToVector.class, "string");
+            registerSpellPiece("operator_vector_to_number_list", PieceOperatorVectorToNumberList.class, "string");
+            registerSpellPiece("operator_to_string", PieceOperatorToString.class, "string");
+            registerSpellPiece("operator_list_to_string_list", PieceOperatorListToStringList.class, "string");
+            registerSpellPiece("operator_get_id", PieceOperatorGetId.class, "string");
+            registerSpellPiece("operator_get_id_list", PieceOperatorGetIdList.class, "string");
+            registerSpellPiece("selector_display_name", PieceSelectorDisplayName.class, "string");
+            registerSpellPiece("selector_display_name_list", PieceSelectorDisplayNameList.class, "string");
+            registerSpellPiece("selector_effect_list", PieceSelectorEffectList.class, "string");
+            registerSpellPiece("selector_block", PieceSelectorBlock.class, "block");
+            registerSpellPiece("selector_block_list", PieceSelectorBlockList.class, "block");
+            registerSpellPiece("operator_block_state", PieceOperatorBlockState.class, "block");
+            registerSpellPiece("operator_block_state_value", PieceOperatorBlockStateValue.class, "block");
+            registerSpellPiece("operator_block_state_entries", PieceOperatorBlockStateEntries.class, "block");
+            registerSpellPiece("operator_tag_list", PieceOperatorTagList.class, "string");
+            registerSpellPiece("operator_block_position", PieceOperatorBlockPosition.class, "block");
+            registerSpellPiece("operator_block_position_list", PieceOperatorBlockPositionList.class, "block");
+            registerSpellPiece("operator_block_item", PieceOperatorBlockItem.class, "block");
+            registerSpellPiece("operator_strict_item", PieceOperatorStrictItem.class, "item");
+            registerSpellPiece("operator_block_resource_amount", PieceOperatorBlockResourceAmount.class, "block");
+            registerSpellPiece("operator_block_free_capacity", PieceOperatorBlockFreeCapacity.class, "block");
+            registerSpellPiece("selector_online_players", PieceSelectorOnlinePlayers.class, "string");
+            registerSpellPiece("selector_held_item", PieceSelectorHeldItem.class, "item");
+            registerSpellPiece("selector_selected_slot_item", PieceSelectorSelectedSlotItem.class, "item");
+            registerSpellPiece("selector_entity_slot_item", PieceSelectorEntitySlotItem.class, "item");
+            registerSpellPiece("selector_internal_slot_item", PieceSelectorInternalSlotItem.class, "item");
+            registerSpellPiece("selector_filter_card", PieceSelectorFilterCard.class, "item");
+            registerSpellPiece("operator_item_count", PieceOperatorItemCount.class, "item");
+            registerSpellPiece("operator_item_slot", PieceOperatorItemSlot.class, "item");
+            registerSpellPiece("operator_item_total_count", PieceOperatorItemTotalCount.class, "item");
+            registerSpellPiece("operator_dropped_items", PieceOperatorDroppedItems.class, "item");
+            registerSpellPiece("selector_held_items", PieceSelectorHeldItems.class, "string");
+            registerSpellPiece("selector_internal_items", PieceSelectorInternalItems.class, "string");
+            registerSpellPiece("selector_indexed_element", PieceSelectorIndexedElement.class, "string");
+            registerSpellPiece("selector_nbt", PieceSelectorNbt.class, "string");
+            registerSpellPiece("selector_nbt_keys", PieceSelectorNbtKeys.class, "string");
+            registerSpellPiece("selector_nbt_value", PieceSelectorNbtValue.class, "string");
+            registerSpellPiece("selector_nbt_exists", PieceSelectorNbtExists.class, "string");
+            registerSpellPiece("operator_string_partial_match", PieceOperatorStringPartialMatch.class, "string");
+            registerSpellPiece("operator_string_starts_with", PieceOperatorStringStartsWith.class, "string");
+            registerSpellPiece("operator_string_ends_with", PieceOperatorStringEndsWith.class, "string");
+            registerSpellPiece("operator_string_concat", PieceOperatorStringConcat.class, "string");
+            registerSpellPiece("operator_string_split", PieceOperatorStringSplit.class, "string");
+            registerSpellPiece("operator_string_slice", PieceOperatorStringSlice.class, "string");
+            registerSpellPiece("operator_string_length", PieceOperatorStringLength.class, "string");
+            registerSpellPiece("operator_string_replace", PieceOperatorStringReplace.class, "string");
+            registerSpellPiece("operator_string_trim", PieceOperatorStringTrim.class, "string");
+            registerSpellPiece("operator_string_list_join", PieceOperatorStringListJoin.class, "string");
+            registerSpellPiece("operator_player_name", PieceOperatorPlayerName.class, "string");
+            registerSpellPiece("operator_list_search", PieceOperatorListSearch.class, "string");
+            registerSpellPiece("operator_list_search_exclude", PieceOperatorListSearchExclude.class, "string");
+            registerSpellPiece("operator_list_name_search", PieceOperatorListNameSearch.class, "string");
+            registerSpellPiece("operator_list_name_search_exclude", PieceOperatorListNameSearchExclude.class, "string");
+            registerSpellPiece("operator_list_nbt_search", PieceOperatorListNbtSearch.class, "string");
+            registerSpellPiece("operator_list_nbt_search_exclude", PieceOperatorListNbtSearchExclude.class, "string");
+            registerSpellPiece("operator_list_nbt_range", PieceOperatorListNbtRange.class, "string");
+            registerSpellPiece("operator_list_nbt_range_outside", PieceOperatorListNbtRangeOutside.class, "string");
+            registerSpellPiece("operator_random_element", PieceOperatorRandomElement.class, "string");
+            registerSpellPiece("operator_list_distance_keep", PieceOperatorListDistanceKeep.class, "string");
+            registerSpellPiece("operator_list_distance_element", PieceOperatorListDistanceElement.class, "string");
+            registerSpellPiece("selector_nbt_number_list", PieceSelectorNbtNumberList.class, "string");
+            registerSpellPiece("operator_list_value_range", PieceOperatorListValueRange.class, "string");
+            registerSpellPiece("operator_list_value_keep", PieceOperatorListValueKeep.class, "string");
+            registerSpellPiece("operator_list_value_element", PieceOperatorListValueElement.class, "string");
+            registerSpellPiece("operator_list_add", PieceOperatorListAdd.class, "string");
+            registerSpellPiece("operator_list_remove", PieceOperatorListRemove.class, "string");
+            registerSpellPiece("operator_list_remove_indices", PieceOperatorListRemoveIndices.class, "string");
+            registerSpellPiece("operator_list_insert", PieceOperatorListInsert.class, "string");
+            registerSpellPiece("operator_list_slice", PieceOperatorListSlice.class, "string");
+            registerSpellPiece("operator_list_replace_element", PieceOperatorListReplaceElement.class, "string");
+            registerSpellPiece("operator_list_remove_duplicates", PieceOperatorListRemoveDuplicates.class, "string");
+            registerSpellPiece("operator_list_reverse", PieceOperatorListReverse.class, "string");
+            registerSpellPiece("operator_list_index_of", PieceOperatorListIndexOf.class, "string");
+            registerSpellPiece("operator_list_size", PieceOperatorListSize.class, "string");
+            registerSpellPiece("operator_list_exclusion", PieceOperatorListExclusion.class, "string");
+            registerSpellPiece("operator_list_intersection", PieceOperatorListIntersection.class, "string");
+            registerSpellPiece("operator_list_concatenation", PieceOperatorListConcatenation.class, "string");
+            registerSpellPiece("operator_entity_position_list", PieceOperatorEntityPositionList.class, "string");
+            registerSpellPiece("operator_list_sum", PieceOperatorListSum.class, "string");
+            registerSpellPiece("operator_list_average", PieceOperatorListAverage.class, "string");
+            registerSpellPiece("operator_number_list_add", PieceOperatorNumberListAdd.class, "string");
+            registerSpellPiece("operator_number_list_subtract", PieceOperatorNumberListSubtract.class, "string");
+            registerSpellPiece("operator_number_list_multiply", PieceOperatorNumberListMultiply.class, "string");
+            registerSpellPiece("operator_number_list_divide", PieceOperatorNumberListDivide.class, "string");
+            registerSpellPiece("operator_number_sequence", PieceOperatorNumberSequence.class, "string");
+            registerSpellPiece("operator_matrix_add", PieceOperatorMatrixAdd.class, "matrix");
+            registerSpellPiece("operator_matrix_subtract", PieceOperatorMatrixSubtract.class, "matrix");
+            registerSpellPiece("operator_matrix_multiply", PieceOperatorMatrixMultiply.class, "matrix");
+            registerSpellPiece("operator_matrix_scalar_multiply", PieceOperatorMatrixScalarMultiply.class, "matrix");
+            registerSpellPiece("operator_matrix_transpose", PieceOperatorMatrixTranspose.class, "matrix");
+            registerSpellPiece("operator_matrix_determinant", PieceOperatorMatrixDeterminant.class, "matrix");
+            registerSpellPiece("operator_matrix_inverse", PieceOperatorMatrixInverse.class, "matrix");
+            registerSpellPiece("operator_matrix_extract_row", PieceOperatorMatrixExtractRow.class, "matrix");
+            registerSpellPiece("operator_matrix_extract_column", PieceOperatorMatrixExtractColumn.class, "matrix");
+            registerSpellPiece("operator_matrix_element", PieceOperatorMatrixElement.class, "matrix");
+            registerSpellPiece("operator_matrix_row_count", PieceOperatorMatrixRowCount.class, "matrix");
+            registerSpellPiece("operator_matrix_column_count", PieceOperatorMatrixColumnCount.class, "matrix");
+            registerSpellPiece("operator_matrix_multiply_vector", PieceOperatorMatrixMultiplyVector.class, "matrix");
+            registerSpellPiece("operator_matrix_flatten", PieceOperatorMatrixFlatten.class, "matrix");
+            registerSpellPiece("operator_matrix_reshape", PieceOperatorMatrixReshape.class, "matrix");
+            registerSpellPiece("operator_matrix_identity", PieceOperatorMatrixIdentity.class, "matrix");
+            registerSpellPiece("operator_matrix_zero", PieceOperatorMatrixZero.class, "matrix");
+            registerSpellPiece("operator_matrix_diagonal", PieceOperatorMatrixDiagonal.class, "matrix");
+            registerSpellPiece("operator_matrix_replace_column", PieceOperatorMatrixReplaceColumn.class, "matrix");
+            registerSpellPiece("operator_matrix_replace_row", PieceOperatorMatrixReplaceRow.class, "matrix");
+            registerSpellPiece("operator_matrix_append_column", PieceOperatorMatrixAppendColumn.class, "matrix");
+            registerSpellPiece("operator_matrix_append_row", PieceOperatorMatrixAppendRow.class, "matrix");
+            registerSpellPiece("operator_matrix_transform_vector", PieceOperatorMatrixTransformVector.class, "matrix");
+            registerSpellPiece("operator_matrix_linear_part", PieceOperatorMatrixLinearPart.class, "matrix");
+            registerSpellPiece("operator_matrix_affine", PieceOperatorMatrixAffine.class, "matrix");
+            registerSpellPiece("operator_matrix_replace_element", PieceOperatorMatrixReplaceElement.class, "matrix");
+            registerSpellPiece("operator_matrix_delete_row", PieceOperatorMatrixDeleteRow.class, "matrix");
+            registerSpellPiece("operator_matrix_delete_column", PieceOperatorMatrixDeleteColumn.class, "matrix");
+            registerSpellPiece("operator_matrix_cuboid_region", PieceOperatorMatrixCuboidRegion.class, "matrix");
+            registerSpellPiece("operator_matrix_cuboid_corners", PieceOperatorMatrixCuboidCorners.class, "matrix");
+            registerSpellPiece("operator_region_vector_list", PieceOperatorRegionVectorList.class, "matrix");
+            registerSpellPiece("operator_inside_region", PieceOperatorInsideRegion.class, "matrix");
+            registerSpellPiece("operator_outside_region", PieceOperatorOutsideRegion.class, "matrix");
+            registerSpellPiece("operator_matrix_caster_basis", PieceOperatorMatrixCasterBasis.class, "matrix");
+            registerSpellPiece("operator_matrix_rotation", PieceOperatorMatrixRotation.class, "matrix");
+            registerSpellPiece("operator_matrix_translation", PieceOperatorMatrixTranslation.class, "matrix");
+            registerSpellPiece("operator_matrix_set_y_axis", PieceOperatorMatrixSetYAxis.class, "matrix");
+            registerSpellPiece("trick_show_region", PieceTrickShowRegion.class, "matrix");
+            registerSpellPiece("trick_soak_zone", PieceTrickSoakZone.class, "spellgram_zone");
+            registerSpellPiece("trick_gravity_zone", PieceTrickGravityZone.class, "spellgram_zone");
+            registerSpellPiece("trick_heat_zone", PieceTrickHeatZone.class, "spellgram_zone");
+            registerSpellPiece("trick_freeze_zone", PieceTrickFreezeZone.class, "spellgram_zone");
+            registerSpellPiece("trick_turbulence_zone", PieceTrickTurbulenceZone.class, "spellgram_zone");
+            registerSpellPiece("trick_interference_zone", PieceTrickInterferenceZone.class, "spellgram_zone");
+            registerSpellPiece("trick_silence_zone", PieceTrickSilenceZone.class, "spellgram_zone");
+            registerSpellPiece("trick_charged_zone", PieceTrickChargedZone.class, "spellgram_zone");
+            registerSpellPiece("trick_acceleration_zone", PieceTrickAccelerationZone.class, "spellgram_zone");
+            registerSpellPiece("trick_deceleration_zone", PieceTrickDecelerationZone.class, "spellgram_zone");
+            registerSpellPiece("selector_own_spellgrams", com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorOwnSpellGrams.class, "spellgram_control");
+            registerSpellPiece("trick_recall_spellgram", PieceTrickRecallSpellGram.class, "spellgram_control");
+            registerSpellPiece("trick_extend_spellgram", PieceTrickExtendSpellGram.class, "spellgram_control");
+            registerSpellPiece("trick_circle_follow", PieceTrickCircleFollow.class, "spellgram_control");
+            registerSpellPiece("selector_spellgram_integrity", com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorSpellGramIntegrity.class, "spellgram_control");
+            registerSpellPiece("selector_spellgram_integrity_list", com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorSpellGramIntegrityList.class, "spellgram_control");
+            registerSpellPiece("operator_alive", PieceOperatorAlive.class, "operator_alive");
+            registerSpellPiece("operator_weak_raycast", PieceOperatorWeakRaycast.class, "operator_weak_raycast");
+            registerSpellPiece("operator_weak_raycast_axis", PieceOperatorWeakRaycastAxis.class, "operator_weak_raycast_axis");
+            registerSpellPiece("operator_strong_raycast", PieceOperatorStrongRaycast.class, "operator_strong_raycast");
+            registerSpellPiece("operator_strong_raycast_axis", PieceOperatorStrongRaycastAxis.class, "operator_strong_raycast_axis");
+            registerSpellPiece("macro_caster_raycast", PieceMacroCasterRaycast.class, "macro_caster_raycast");
+            registerSpellPiece("macro_caster_raycast_axis", PieceMacroCasterAxisRaycast.class, "macro_caster_raycast_axis");
+            registerSpellPiece("macro_caster_strong_raycast", PieceMacroCasterStrongRaycast.class, "macro_caster_strong_raycast");
+            registerSpellPiece("macro_caster_strong_raycast_axis", PieceMacroCasterStrongAxisRaycast.class, "macro_caster_strong_raycast_axis");
+            registerSpellPiece("macro_caster_weak_raycast", PieceMacroCasterWeakRaycast.class, "macro_caster_weak_raycast");
+            registerSpellPiece("macro_caster_weak_raycast_axis", PieceMacroCasterWeakAxisRaycast.class, "macro_caster_weak_raycast_axis");
+            registerSpellPiece("macro_caster_axial_offset", PieceMacroCasterAxialOffset.class, "macro_caster_axial_offset");
+            registerSpellPiece("macro_caster_axial_rotation", PieceMacroCasterAxialRotation.class, "macro_caster_axial_rotation");
+            registerSpellPiece("macro_caster_axial_offset_3d", PieceMacroCasterAxialOffset3D.class, "macro_caster_axial_offset_3d");
+            registerSpellPiece("macro_caster_axial_rotation_3d", PieceMacroCasterAxialRotation3D.class, "macro_caster_axial_rotation_3d");
+            registerSpellPiece("macro_face_axial_offset", PieceMacroFaceAxialOffset.class, "macro_face_axial_offset");
+            registerSpellPiece("macro_face_axial_rotation", PieceMacroFaceAxialRotation.class, "macro_face_axial_rotation");
+            registerSpellPiece("trick_mass_block_break", PieceTrickMassBlockBreak.class, "trick_mass_block_break");
+            registerSpellPiece("trick_idea_storage_view", PieceTrickIdeaStorageView.class, "idea_storage");
+            registerSpellPiece("trick_ideaspace_connector", com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickIdeaspaceConnector.class, "idea_storage");
+            registerSpellPiece("trick_idea_storage_deposit", PieceTrickIdeaStorageDeposit.class, "idea_storage");
+            registerSpellPiece("trick_idea_storage_withdraw", PieceTrickIdeaStorageWithdraw.class, "idea_storage");
+            registerSpellPiece("trick_idea_storage_deposit_slot", PieceTrickIdeaStorageDepositSlot.class, "idea_storage");
+            registerSpellPiece("trick_idea_storage_withdraw_slot", PieceTrickIdeaStorageWithdrawSlot.class, "idea_storage");
+            registerSpellPiece("selector_idea_storage_amount", PieceSelectorIdeaStorageAmount.class, "idea_storage");
+            registerSpellPiece("selector_idea_storage_free_capacity", PieceSelectorIdeaStorageFreeCapacity.class, "idea_storage");
+            registerSpellPiece("selector_idea_storage_type_count", PieceSelectorIdeaStorageTypeCount.class, "idea_storage");
+            registerSpellPiece("selector_idea_storage_last_transfer", PieceSelectorIdeaStorageLastTransfer.class, "idea_storage");
+            registerSpellPiece("trick_ender_chest", PieceTrickEnderChest.class, "trick_ender_chest");
+            registerSpellPiece("trick_crafting_table", PieceTrickCraftingTable.class, "trick_crafting_table");
+            registerSpellPiece("trick_harvest", PieceTrickHarvest.class, "trick_harvest");
+            registerSpellPiece("trick_harvest_sequence", PieceTrickHarvestSequence.class, "trick_harvest");
+            registerSpellPiece("trick_mass_harvest", PieceTrickMassHarvest.class, "trick_harvest");
+            registerSpellPiece("trick_shear", PieceTrickShear.class, "trick_shear");
+            registerSpellPiece("trick_breed", PieceTrickBreed.class, "trick_breed");
+            registerSpellPiece("operator_connected_blocks", PieceOperatorConnectedBlocks.class, "block");
+            if (MekanismCompat.isMekanismLoaded()) {
+                registerSpellPiece("selector_autonomous_caster_position", PieceSelectorAutonomousCasterPosition.class, "selector_autonomous_caster_position");
+                registerSpellPiece("trick_radiation_filter", PieceTrickRadiationFilter.class, "trick_radiation_filter");
+                registerSpellPiece("trick_cure_radiation", PieceTrickCureRadiation.class, "trick_cure_radiation");
+                registerSpellPiece("trick_decontamination", PieceTrickDecontamination.class, "trick_decontamination");
+                registerSpellPiece("trick_contamination_zone", PieceTrickContaminationZone.class, "spellgram_zone");
+            }
         });
     }
-    private static void registerSpellPiece(String id, Class<? extends SpellPiece> pieceClass) {
-        ResourceLocation location = ResourceLocation.fromNamespaceAndPath("psitweaks", id);
-        PsiAPI.registerSpellPieceAndTexture(location, pieceClass);
-        PsiAPI.addPieceToGroup(pieceClass, location, false);
-    }
 
-    private static void registerSpellPiece(String id, Class<? extends SpellPiece> pieceClass,
-                                           ResourceLocation group) {
+    private static void registerSpellPiece(String id, Class<? extends SpellPiece> pieceClass, String group) {
         PsiAPI.registerSpellPieceAndTexture(ResourceLocation.fromNamespaceAndPath("psitweaks", id), pieceClass);
-        PsiAPI.addPieceToGroup(pieceClass, group, false);
+        PsiAPI.addPieceToGroup(pieceClass, ResourceLocation.fromNamespaceAndPath("psitweaks", group), false);
     }
 }

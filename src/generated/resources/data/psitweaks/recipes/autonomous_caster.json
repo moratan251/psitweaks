@@ -1,0 +1,43 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "mekanism"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "misc",
+        "key": {
+          "A": {
+            "item": "psitweaks:hypostasis_control_circuit"
+          },
+          "B": {
+            "item": "psitweaks:cad_assembly_psycheonic_metal"
+          },
+          "C": {
+            "item": "psitweaks:nano_reactor"
+          },
+          "D": {
+            "item": "psitweaks:spellmachinery_casing"
+          },
+          "E": {
+            "item": "mekanism:robit"
+          }
+        },
+        "pattern": [
+          "ABA",
+          "CDC",
+          "AEA"
+        ],
+        "result": {
+          "item": "psitweaks:autonomous_caster"
+        },
+        "show_notification": true
+      }
+    }
+  ]
+}

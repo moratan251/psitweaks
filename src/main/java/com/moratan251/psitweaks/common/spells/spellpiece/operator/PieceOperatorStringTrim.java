@@ -26,7 +26,7 @@ public class PieceOperatorStringTrim extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String value = getNotNullParamValue(context, string);
+        String value = getNonnullParamValue(context, string);
         return value.trim();
     }
 

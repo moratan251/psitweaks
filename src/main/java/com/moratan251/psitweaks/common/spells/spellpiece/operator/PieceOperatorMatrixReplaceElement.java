@@ -30,9 +30,9 @@ public class PieceOperatorMatrixReplaceElement extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
-        NumberListWrapper list = getNotNullParamValue(context, indices);
-        double number = getNotNullParamValue(context, value).doubleValue();
+        MatrixValue mat = getNonnullParamValue(context, matrix);
+        NumberListWrapper list = getNonnullParamValue(context, indices);
+        double number = getNonnullParamValue(context, value).doubleValue();
         return MatrixOperations.replaceElement(mat, list, number);
     }
 

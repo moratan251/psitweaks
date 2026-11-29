@@ -1,0 +1,59 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "mekanism"
+        }
+      ],
+      "recipe": {
+        "type": "psitweaks:program_research",
+        "energy_per_tick": 40000,
+        "inputs": [
+          {
+            "count": 1,
+            "ingredient": {
+              "item": "psitweaks:program_blank"
+            }
+          },
+          {
+            "count": 1,
+            "ingredient": {
+              "item": "minecraft:lodestone"
+            }
+          },
+          {
+            "count": 8,
+            "ingredient": {
+              "item": "mekanism:pellet_antimatter"
+            }
+          },
+          {
+            "count": 4,
+            "ingredient": {
+              "item": "psitweaks:dimensional_crystal"
+            }
+          },
+          {
+            "count": 8,
+            "ingredient": {
+              "item": "minecraft:nether_star"
+            }
+          },
+          {
+            "count": 24,
+            "ingredient": {
+              "item": "psitweaks:gravitized_plate"
+            }
+          }
+        ],
+        "output": {
+          "item": "psitweaks:program_micro_black_hole"
+        },
+        "time": 144000
+      }
+    }
+  ]
+}

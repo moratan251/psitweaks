@@ -25,9 +25,8 @@ public class MissingMappingsEventHandler {
     private static final Map<ResourceLocation, ResourceLocation> BLOCK_REMAPS = new LinkedHashMap<>();
 
     static {
-        // Example:
-        // addItemRemap("old_item_name", "new_item_name");
-        // addBlockRemap("old_block_name", "new_block_name");
+        // 古いワールドの「魔法師の脳」は「魔法師の頭」として読み込む。
+        addItemRemap("magicians_brain", "magicians_head");
     }
 
     private static void addItemRemap(String oldIdOrPath, String newIdOrPath) {

@@ -1,0 +1,6 @@
+{
+  "command_id": "gram_demolition",
+  "piece": "psitweaks:trick_gram_demolition",
+  "unlock_item": "psitweaks:program_gram_demolition",
+  "unlock_tag": "psitweaks.unlock.trick_gram_demolition"
+}

@@ -26,8 +26,8 @@ public class PieceOperatorMatrixDeleteRow extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
-        int index = getNotNullParamValue(context, row).intValue();
+        MatrixValue mat = getNonnullParamValue(context, matrix);
+        int index = getNonnullParamValue(context, row).intValue();
         return MatrixOperations.deleteRow(mat, index);
     }
 

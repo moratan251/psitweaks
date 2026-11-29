@@ -58,11 +58,6 @@ public class PsitweaksJeiPlugin implements IModPlugin {
         if (MekanismCompat.isMekanismLoaded()) {
             MekanismJeiIntegration.registerRecipes(registration, level);
         }
-        registration.addIngredientInfo(
-                new ItemStack(PsitweaksItems.MAGICIANS_BRAIN.get()),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("description.psitweaks.magicians_brain")
-        );
     }
 
     @Override
@@ -82,7 +77,7 @@ public class PsitweaksJeiPlugin implements IModPlugin {
 
     private static List<MaterialMutationJeiRecipe> getMaterialMutationJeiRecipes() {
         List<MaterialMutationJeiRecipe> recipes = new ArrayList<>();
-        for (Map.Entry<Block, ItemStack> entry : MaterialMutationRecipeHandler.getAllMutationOutputs().entrySet()) {
+        for (Map.Entry<Block, ItemStack> entry : MaterialMutationRecipeHandler.getClientMutationOutputs().entrySet()) {
             ItemStack output = entry.getValue();
             if (!output.isEmpty()) {
                 ItemStack input = new ItemStack(entry.getKey());

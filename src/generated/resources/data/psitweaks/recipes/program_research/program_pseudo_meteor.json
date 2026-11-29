@@ -1,0 +1,46 @@
+{
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 10000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 2,
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "minecraft:fire_charge"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "minecraft:magma_block"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "psitweaks:heavy_psimetal"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "psitweaks:antinite_ingot"
+      }
+    }
+  ],
+  "output": {
+    "item": "psitweaks:program_pseudo_meteor"
+  },
+  "time": 72000
+}

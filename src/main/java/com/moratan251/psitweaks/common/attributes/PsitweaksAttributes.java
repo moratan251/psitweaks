@@ -14,7 +14,7 @@ public class PsitweaksAttributes {
 
     public static final RegistryObject<Attribute> SPELL_DAMAGE_FACTOR =
             ATTRIBUTES.register("spell_damage_factor",
-                    () -> new RangedAttribute("attribute.psitweaks.spell_damage_factor", 1.0, 0.0, 100.0)
+                    () -> new SpellDamageFactorAttribute("attribute.psitweaks.spell_damage_factor", 1.0, 0.0, 100.0)
                             .setSyncable(true));
 
     public static final RegistryObject<Attribute> MAX_PSI_BONUS =

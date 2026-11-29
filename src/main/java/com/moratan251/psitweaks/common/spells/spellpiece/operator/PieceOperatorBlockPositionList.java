@@ -27,7 +27,7 @@ public class PieceOperatorBlockPositionList extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return SpellParamValueConversionHelper.positionList(getNotNullParamValue(context, target));
+        return SpellParamValueConversionHelper.positionList(getNonnullParamValue(context, target));
     }
 
     @Override

@@ -1,0 +1,80 @@
+package com.moratan251.psitweaks.client.render.tile;
+
+import com.moratan251.psitweaks.common.tile.machine.AutonomousCasterBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import mekanism.client.render.tileentity.MekanismTileEntityRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+
+/**
+ * 自律詠唱機の視線。GUI のタブで表示をオンにした機械だけ、詠唱主体の目の位置から視線の先へ線を引き、
+ * 視線が当たったブロックを枠で囲む。
+ */
+public class RenderAutonomousCaster extends MekanismTileEntityRenderer<AutonomousCasterBlockEntity> {
+    private static final float RED = 0.37F;
+    private static final float GREEN = 0.72F;
+    private static final float BLUE = 1.0F;
+
+    public RenderAutonomousCaster(BlockEntityRendererProvider.Context context) {
+        super(context);
+    }
+
+    @Override
+    protected void render(AutonomousCasterBlockEntity caster, float partialTick, PoseStack matrix, MultiBufferSource renderer,
+                          int light, int overlayLight, ProfilerFiller profiler) {
+        Level level = caster.getLevel();
+        if (level == null) {
+            return;
+        }
+        Vec3 eye = caster.eyePosition();
+        // 線を引く長さは、機械が詠唱する術式の射程（干渉距離アップグレードで延びる）に合わせる。
+        Vec3 end = eye.add(caster.lookVector().scale(caster.getSpellRange()));
+        BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, null));
+        boolean hitBlock = hit.getType() == HitResult.Type.BLOCK;
+        // 描画の原点は機械のブロックの角。
+        Vec3 origin = Vec3.atLowerCornerOf(caster.getBlockPos());
+        Vec3 from = eye.subtract(origin);
+        Vec3 to = (hitBlock ? hit.getLocation() : end).subtract(origin);
+        Vec3 normal = to.subtract(from).normalize();
+
+        VertexConsumer lines = renderer.getBuffer(RenderType.lines());
+        PoseStack.Pose pose = matrix.last();
+        lines.vertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z).color(RED, GREEN, BLUE, 1.0F)
+                .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
+        lines.vertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z).color(RED, GREEN, BLUE, 1.0F)
+                .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
+        if (hitBlock) {
+            BlockPos target = hit.getBlockPos();
+            AABB box = new AABB(target).move(-origin.x, -origin.y, -origin.z).inflate(0.002D);
+            LevelRenderer.renderLineBox(matrix, lines, box, RED, GREEN, BLUE, 1.0F);
+        }
+    }
+
+    @Override
+    protected String getProfilerSection() {
+        return "psitweaks_autonomous_caster";
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(AutonomousCasterBlockEntity caster) {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRender(AutonomousCasterBlockEntity caster, Vec3 camera) {
+        return caster.isClientRendering() && super.shouldRender(caster, camera);
+    }
+
+}

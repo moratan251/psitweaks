@@ -27,9 +27,9 @@ public class PieceOperatorMatrixElement extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        MatrixValue mat = getNotNullParamValue(context, matrix);
-        int i = getNotNullParamValue(context, row).intValue();
-        int j = getNotNullParamValue(context, col).intValue();
+        MatrixValue mat = getNonnullParamValue(context, matrix);
+        int i = getNonnullParamValue(context, row).intValue();
+        int j = getNonnullParamValue(context, col).intValue();
         return MatrixOperations.element(mat, i, j);
     }
 

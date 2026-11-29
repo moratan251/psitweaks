@@ -26,7 +26,7 @@ public class PieceOperatorFromString extends PieceOperatorModeConversionBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        String value = getNotNullParamValue(context, string);
+        String value = getNonnullParamValue(context, string);
         PsitweaksModeOption mode = currentMode();
 
         // Number/Vector modes preserve the legacy fallback behavior from ListAdapter implementations.

@@ -22,7 +22,7 @@ public class PieceOperatorMatrixDeterminant extends PsitweaksPieceOperator {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
-        return MatrixOperations.determinant(getNotNullParamValue(context, matrix));
+        return MatrixOperations.determinant(getNonnullParamValue(context, matrix));
     }
 
     @Override
