@@ -7,6 +7,8 @@ import com.moratan251.psitweaks.common.spells.combat.CombatEffects;
 import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import com.moratan251.psitweaks.common.spells.combat.SwordStrikes;
+import com.moratan251.psitweaks.mixin.ProjectileInvoker;
+import com.moratan251.psitweaks.mixin.ThrownTridentAccessor;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,12 +28,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -490,7 +496,9 @@ public class EntityDancingBlade extends CombatSpellEntity {
 
     /**
      * Knocks down a projectile about to reach the caster (not one of the caster's own, their pets' or allies'), using up
-     * one strike. The blade meets it within {@link #GUARD_REACH} of the caster.
+     * one strike. The blade meets it within {@link #GUARD_REACH} of the caster. One that would end on hitting something
+     * ends there; one that would stay ({@link #outlastsAHit}) hits the blade instead and does what it does after a hit:
+     * a trident drops (or flies home by Loyalty), a boomerang turns back.
      *
      * @return whether one was knocked down
      */
@@ -505,8 +513,15 @@ public class EntityDancingBlade extends CombatSpellEntity {
             if (at == null) {
                 continue;
             }
-            projectile.discard();
             setPos(at.x, at.y, at.z);
+            if (outlastsAHit(projectile)) {
+                // The blade takes no damage from it (an Entity's hurt does nothing), as a shield's block or an
+                // invulnerable creature: the projectile gets the reaction it gets from those.
+                projectile.setPos(at.x, at.y, at.z);
+                ((ProjectileInvoker) projectile).psitweaks$onHit(new EntityHitResult(this, at));
+            } else {
+                projectile.discard();
+            }
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.3);
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
             CombatEffects.sound(level, at, SoundEvents.SHIELD_BLOCK, 0.7F, 1.4F);
@@ -526,7 +541,7 @@ public class EntityDancingBlade extends CombatSpellEntity {
     private static Vec3 meetingPoint(LivingEntity caster, Projectile projectile, AABB guard) {
         Vec3 motion = projectile.getDeltaMovement();
         double speed = motion.length();
-        if (speed < 0.1) {
+        if (speed < 0.1 || isSpent(projectile)) {
             return null;
         }
         Entity owner = projectile.getOwner();
@@ -562,6 +577,29 @@ public class EntityDancingBlade extends CombatSpellEntity {
         double along = direction.dot(center.subtract(from));
         double entry = along - Math.sqrt(Math.max(0.0, along * along - (distance * distance - GUARD_REACH * GUARD_REACH)));
         return from.add(direction.scale(Mth.clamp(entry, 0.0, impact)));
+    }
+
+    /**
+     * Whether a projectile stays in the world after it hits something: a trident, or anything else that carries a thrown
+     * weapon with durability (a javelin, a boomerang). Arrows, snowballs, potions, fireballs and the like end on a hit.
+     * The carried item is read where vanilla keeps it: an arrow's pickup item, or an {@link ItemSupplier}'s item.
+     */
+    public static boolean outlastsAHit(Projectile projectile) {
+        if (projectile instanceof ThrownTrident) {
+            return true;
+        }
+        ItemStack carried = projectile instanceof AbstractArrow arrow ? arrow.getPickupItemStackOrigin()
+                : projectile instanceof ItemSupplier supplier ? supplier.getItem() : ItemStack.EMPTY;
+        return !carried.isEmpty() && carried.getMaxDamage() > 0;
+    }
+
+    /**
+     * Whether a projectile can no longer hit anyone: a trident that has struck (or been knocked down), or an arrow without
+     * physics (a trident flying home by Loyalty).
+     */
+    private static boolean isSpent(Projectile projectile) {
+        return projectile instanceof AbstractArrow arrow && arrow.isNoPhysics()
+                || projectile instanceof ThrownTrident trident && ((ThrownTridentAccessor) trident).psitweaks$hasDealtDamage();
     }
 
     private void setState(byte state) {

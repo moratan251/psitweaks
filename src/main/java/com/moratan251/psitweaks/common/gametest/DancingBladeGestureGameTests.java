@@ -6,11 +6,16 @@ import com.moratan251.psitweaks.common.items.BladePouches;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickDancingBlades;
+import com.moratan251.psitweaks.mixin.ThrownTridentAccessor;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,8 +23,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -76,11 +86,37 @@ public final class DancingBladeGestureGameTests {
         return EntityDancingBlade.bladesOf(helper.getLevel(), player);
     }
 
+    /**
+     * What removes the caster and their blades at the end of a test. Until it runs, the chunks around the test box stay
+     * loaded: GameTest loads only the chunks of the box itself, and a blade circling a caster near the edge of the box
+     * would stop moving where it strays into the next chunk.
+     */
     private static Runnable cleanup(GameTestHelper helper, ServerPlayer player) {
+        Runnable release = forceChunksAround(helper, 3);
         return () -> {
             blades(helper, player).forEach(Entity::discard);
             GameTestPlayers.remove(helper, player);
+            release.run();
         };
+    }
+
+    /**
+     * Force-loads the chunks within {@code margin} blocks of the test box and returns what undoes that. Chunks that were
+     * forced already stay forced.
+     */
+    private static Runnable forceChunksAround(GameTestHelper helper, int margin) {
+        ServerLevel level = helper.getLevel();
+        AABB bounds = helper.getBounds().inflate(margin);
+        List<ChunkPos> added = new ArrayList<>();
+        for (int cx = Mth.floor(bounds.minX) >> 4; cx <= Mth.floor(bounds.maxX) >> 4; cx++) {
+            for (int cz = Mth.floor(bounds.minZ) >> 4; cz <= Mth.floor(bounds.maxZ) >> 4; cz++) {
+                if (!level.getForcedChunks().contains(ChunkPos.asLong(cx, cz))) {
+                    level.setChunkForced(cx, cz, true);
+                    added.add(new ChunkPos(cx, cz));
+                }
+            }
+        }
+        return () -> added.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, false));
     }
 
     @GameTest(template = TEMPLATE, batch = BATCH + "_look", timeoutTicks = 200)
@@ -183,6 +219,123 @@ public final class DancingBladeGestureGameTests {
                         helper.assertTrue(distance <= 3.0 + EPSILON && distance >= 2.5,
                                 "The blade must meet the arrow at the edge of its reach, met it " + distance + " out");
                     } finally {
+                        cleanup.run();
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** A trident thrown by {@code thrower} (nobody when null), flying from {@code from} (relative) along {@code motion}. */
+    private static ThrownTrident trident(GameTestHelper helper, ServerPlayer thrower, ItemStack item, Vec3 from, Vec3 motion) {
+        Vec3 at = helper.absoluteVec(from);
+        ThrownTrident trident = thrower != null ? new ThrownTrident(helper.getLevel(), thrower, item)
+                : new ThrownTrident(helper.getLevel(), at.x, at.y, at.z, item);
+        trident.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        trident.setDeltaMovement(motion);
+        helper.getLevel().addFreshEntity(trident);
+        return trident;
+    }
+
+    private static boolean hasStruck(ThrownTrident trident) {
+        return ((ThrownTridentAccessor) trident).psitweaks$hasDealtDamage();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH + "_guard_kinds", timeoutTicks = 40)
+    public static void onlyProjectilesThatEndOnAHitAreMadeToVanish(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Snowball snowball = EntityType.SNOWBALL.create(level);
+        Snowball carryingAWeapon = EntityType.SNOWBALL.create(level);
+        // Stands in for a mod's boomerang or javelin: a thrown item with durability.
+        carryingAWeapon.setItem(new ItemStack(Items.IRON_SWORD));
+        helper.assertTrue(EntityDancingBlade.outlastsAHit(EntityType.TRIDENT.create(level)), "A trident stays after a hit");
+        helper.assertTrue(EntityDancingBlade.outlastsAHit(carryingAWeapon), "A thrown weapon with durability stays after a hit");
+        helper.assertFalse(EntityDancingBlade.outlastsAHit(EntityType.ARROW.create(level)), "An arrow ends on a hit");
+        helper.assertFalse(EntityDancingBlade.outlastsAHit(snowball), "A snowball ends on a hit");
+        helper.assertFalse(EntityDancingBlade.outlastsAHit(EntityType.POTION.create(level)), "A thrown potion ends on a hit");
+        helper.assertFalse(EntityDancingBlade.outlastsAHit(EntityType.SMALL_FIREBALL.create(level)), "A fireball ends on a hit");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH + "_guard_trident", timeoutTicks = 200)
+    public static void guardingBladesKnockDownATridentWithoutMakingItVanish(GameTestHelper helper) throws Exception {
+        ServerPlayer player = caster(helper, "blade-guard-trident", new Vec3(0.5, 1.0, 2.5), -90.0F, 1);
+        Runnable cleanup = cleanup(helper, player);
+        player.setShiftKeyDown(true);
+        deploy(player);
+        ThrownTrident[] trident = new ThrownTrident[1];
+        Vec3[] met = new Vec3[2];
+        // Thrown at full strength (2.5 blocks a tick) by nobody, from just outside the blades' reach.
+        helper.runAfterDelay(AFTER_SPAWN_INVULNERABILITY,
+                () -> trident[0] = trident(helper, null, new ItemStack(Items.TRIDENT), new Vec3(3.7, 2.2, 2.5), new Vec3(-2.5, 0.0, 0.0)));
+        helper.startSequence()
+                .thenIdle(AFTER_SPAWN_INVULNERABILITY + 1)
+                .thenWaitUntil(() -> {
+                    if (met[0] == null && hasStruck(trident[0])) {
+                        // The trident has moved on by its own tick since; the blade still stands where it met it.
+                        met[0] = blades(helper, player).get(0).position();
+                        met[1] = trident[0].getDeltaMovement();
+                    }
+                    helper.assertTrue(met[0] != null, "The trident must be knocked down");
+                })
+                .thenExecute(() -> {
+                    double distance = met[0].distanceTo(CombatSpellHelper.center(player));
+                    helper.assertTrue(distance <= 3.0 + EPSILON, "The blade must meet the trident within 3 blocks, met it " + distance + " out");
+                    // Gravity may already pull it down; what it must lose is its flight towards the caster.
+                    helper.assertTrue(met[1].horizontalDistance() < 0.1, "A knocked-down trident must lose its speed, " + met[1]);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    try {
+                        helper.assertTrue(trident[0].isAlive(), "A knocked-down trident must stay in the world");
+                        Vec3 drift = trident[0].position().subtract(met[0]);
+                        helper.assertTrue(drift.horizontalDistance() < 1.0 && drift.y < 0.0,
+                                "A knocked-down trident must drop where it was met, now at " + trident[0].position());
+                        helper.assertTrue(player.getHealth() >= player.getMaxHealth() - EPSILON,
+                                "The trident must not reach the caster, health " + player.getHealth());
+                        helper.assertTrue(blades(helper, player).size() == 1, "Knocking down one trident uses one of five strikes");
+                    } finally {
+                        trident[0].discard();
+                        cleanup.run();
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A Loyalty trident knocked down flies home as after any hit. The thrower stands behind the caster, so it flies back
+     * through the guarding blades, which let it pass: it can no longer hit anyone.
+     */
+    @GameTest(template = TEMPLATE, batch = BATCH + "_guard_loyalty", timeoutTicks = 200)
+    public static void aKnockedDownLoyaltyTridentFliesHomeThroughTheGuard(GameTestHelper helper) throws Exception {
+        ServerPlayer player = caster(helper, "blade-guard-loyalty", new Vec3(1.5, 1.0, 2.5), -90.0F, 1);
+        ServerPlayer thrower = GameTestPlayers.inLevel(helper, "blade-guard-thrower", new Vec3(0.5, 1.0, 2.5));
+        Runnable casterCleanup = cleanup(helper, player);
+        Runnable cleanup = () -> {
+            casterCleanup.run();
+            GameTestPlayers.remove(helper, thrower);
+        };
+        ItemStack loyal = new ItemStack(Items.TRIDENT);
+        loyal.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOYALTY), 3);
+        player.setShiftKeyDown(true);
+        deploy(player);
+        ThrownTrident[] trident = new ThrownTrident[1];
+        helper.runAfterDelay(AFTER_SPAWN_INVULNERABILITY,
+                () -> trident[0] = trident(helper, thrower, loyal, new Vec3(4.6, 2.2, 2.5), new Vec3(-2.5, 0.0, 0.0)));
+        helper.startSequence()
+                .thenIdle(AFTER_SPAWN_INVULNERABILITY + 1)
+                .thenWaitUntil(() -> helper.assertTrue(hasStruck(trident[0]), "The trident must be knocked down"))
+                // Home: by the thrower's eyes, or already picked up by them.
+                .thenWaitUntil(() -> helper.assertTrue(trident[0].isAlive()
+                                ? trident[0].position().distanceTo(thrower.getEyePosition()) < 1.0
+                                : thrower.getInventory().hasAnyOf(Set.of(Items.TRIDENT)),
+                        "The trident must fly home to its thrower, now at " + trident[0].position()))
+                .thenExecute(() -> {
+                    try {
+                        helper.assertTrue(player.getHealth() >= player.getMaxHealth() - EPSILON,
+                                "The trident must not hurt the caster on its way home, health " + player.getHealth());
+                        helper.assertTrue(blades(helper, player).size() == 1, "The blade must still be out");
+                    } finally {
+                        trident[0].discard();
                         cleanup.run();
                     }
                 })
