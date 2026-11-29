@@ -382,8 +382,9 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
         ensureCaster();
         adoptSelectedSlot();
         if (virtualCad.getItem() instanceof ICAD cad) {
+            // 時刻だけでは保存の印を付けない（毎 tick 付けると、何もしていない機械のチャンクが保存され続ける）。
+            // 時刻は、詠唱や Psi の回復などで機械が保存されるときに一緒に保存される。
             cad.incrementTime(virtualCad);
-            markForSave();
         }
         reconcileMirror();
         syncCasterPsi();
