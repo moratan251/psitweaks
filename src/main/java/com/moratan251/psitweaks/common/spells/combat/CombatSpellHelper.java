@@ -102,11 +102,15 @@ public final class CombatSpellHelper {
     /**
      * The optional Position input of a trick that otherwise fires from the caster: null when it is not given, or its
      * piece gave nothing, so the trick starts where it did before the input existed. A given position must be within the
-     * spell radius.
+     * spell radius; without one the caster must be, as for a trick that targets the caster (Psi always lets the caster
+     * through, but another's Trick: Interference Zone around them does not).
      */
     @Nullable
     public static Vec3 optionalPosition(SpellContext context, @Nullable Vector3 position) throws SpellRuntimeException {
         if (position == null) {
+            if (!context.isInRadius(context.caster)) {
+                throw new SpellRuntimeException(SpellRuntimeException.OUTSIDE_RADIUS);
+            }
             return null;
         }
         if (!context.isInRadius(position)) {

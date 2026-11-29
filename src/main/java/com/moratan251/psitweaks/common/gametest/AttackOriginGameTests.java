@@ -2,15 +2,20 @@ package com.moratan251.psitweaks.common.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.api.value.MatrixValue;
+import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
 import com.moratan251.psitweaks.common.entities.EntityAquaCutterProjectile;
 import com.moratan251.psitweaks.common.entities.EntityBlazeBall;
 import com.moratan251.psitweaks.common.entities.EntityDryIceProjectile;
+import com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex;
 import com.moratan251.psitweaks.common.entities.combat.EntityChainLightning;
+import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickAquaCutter;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickBlazeBall;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickChainLightning;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickDryMeteor;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickInterferenceZone;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -158,6 +163,60 @@ public final class AttackOriginGameTests {
             helper.assertTrue(shots(helper, shooter).isEmpty(), shooter.name() + " must fire nothing when it fails");
         }
         helper.succeed();
+    }
+
+    /**
+     * Fired from the caster (no Position), the shots stop where a given Position would: inside another's, stronger
+     * Trick: Interference Zone. The zone's owner still fires from inside it.
+     */
+    @GameTest(template = TEMPLATE, batch = BATCH + "_interference")
+    public static void projectileTricksFromTheCasterStopInAnothersInterferenceZone(GameTestHelper helper) throws Exception {
+        var owner = GameTestPlayers.inLevel(helper, "origin-zone-owner", new Vec3(0.5, 1.0, 0.5));
+        var weaker = caster(helper, new BlockPos(3, 1, 3), "origin-zone-weak");
+        try {
+            owner.getAttribute(PsitweaksAttributes.SPELL_DAMAGE_FACTOR).setBaseValue(3.0);
+            interferenceZone(helper, new BlockPos(2, 1, 2), 5.0).execute(new SpellContext().setPlayer(owner));
+            for (Shooter shooter : SHOOTERS) {
+                helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(castError(() -> shooter.piece()
+                                .apply(Map.of(POWER, 1.0)).execute(new SpellContext().setPlayer(weaker)))),
+                        shooter.name() + " without a position must fail inside another's Interference Zone");
+                helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(castError(() -> shooter.piece()
+                                .apply(Map.of(POWER, 1.0, POSITION, vector(weaker.getEyePosition())))
+                                .execute(new SpellContext().setPlayer(weaker)))),
+                        shooter.name() + " from the caster's own eyes must fail there the same way");
+                helper.assertTrue(shots(helper, shooter).isEmpty(), shooter.name() + " must fire nothing when it fails");
+
+                shooter.piece().apply(Map.of(POWER, 1.0)).execute(new SpellContext().setPlayer(owner));
+                onlyShot(helper, shooter).discard();
+            }
+        } finally {
+            SpellGramIndex.ofCaster(helper.getLevel(), owner.getUUID()).forEach(Entity::discard);
+            GameTestPlayers.remove(helper, owner);
+        }
+        helper.succeed();
+    }
+
+    /** Trick: Interference Zone, {@code edge} blocks a side, centred on the block {@code relativeCenter}. */
+    private static PieceTrickInterferenceZone interferenceZone(GameTestHelper helper, BlockPos relativeCenter, double edge) {
+        BlockPos center = helper.absolutePos(relativeCenter);
+        double low = -Math.floor((edge - 1) / 2.0) - 0.5;
+        MatrixValue matrix = new MatrixValue(4, 4, new double[]{
+                edge, 0, 0, center.getX() + low,
+                0, edge, 0, center.getY() + low,
+                0, 0, edge, center.getZ() + low,
+                0, 0, 0, 1});
+        return new PieceTrickInterferenceZone(new Spell()) {
+            @Override
+            public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                if (param.name.equals(PsitweaksSpellParams.MATRIX)) {
+                    return matrix;
+                }
+                if (param.name.equals(PsitweaksSpellParams.SIZE)) {
+                    return edge;
+                }
+                return param.name.equals(POWER) ? 0.0 : null;
+            }
+        };
     }
 
     /**
