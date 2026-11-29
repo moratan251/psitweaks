@@ -184,6 +184,20 @@ dependencies {
     runtimeOnly fg.deobf("curse.maven:geckolib-388172:6920925")
     // runtimeOnly fg.deobf("curse.maven:ars-nouveau-401955:6688854")
     compileOnly fg.deobf("curse.maven:emi-580555:8081375")
+    // Jade: compiled against for the optional plugin that keeps Trick: Parade's disguise.
+    compileOnly fg.deobf("curse.maven:jade-324717:8479276")
+    // Create: optional zone integrations (bulk processing, Blaze Burner heat).
+    // Dev runs include it; -Ppsitweaks.includeCreateInRuns=false leaves it out.
+    compileOnly fg.deobf("curse.maven:create-328085:7178761")
+    if (providers.gradleProperty("psitweaks.includeCreateInRuns").orElse("true").get().toBoolean()) {
+        runtimeOnly fg.deobf("curse.maven:create-328085:7178761")
+    }
+    // Immersive Engineering: optional windmill link of Trick: Turbulence Zone.
+    // Dev runs include it; -Ppsitweaks.includeImmersiveEngineeringInRuns=false leaves it out.
+    compileOnly fg.deobf("curse.maven:immersive-engineering-231951:6206989")
+    if (providers.gradleProperty("psitweaks.includeImmersiveEngineeringInRuns").orElse("true").get().toBoolean()) {
+        runtimeOnly fg.deobf("curse.maven:immersive-engineering-231951:6206989")
+    }
     // runtimeOnly fg.deobf("curse.maven:emi-professions-emip-1065904:7279969")
     // runtimeOnly fg.deobf("curse.maven:projecte-226410:4901949")
     runtimeOnly fg.deobf("curse.maven:applied-energistics-2-223794:7096071")

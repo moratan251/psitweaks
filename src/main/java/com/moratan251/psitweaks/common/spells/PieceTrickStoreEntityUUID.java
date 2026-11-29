@@ -6,6 +6,7 @@ import vazkii.psi.api.spell.*;
 import vazkii.psi.api.spell.param.ParamEntity;
 import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.piece.PieceTrick;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 
 public class PieceTrickStoreEntityUUID extends PieceTrick {
 
@@ -26,7 +27,7 @@ public class PieceTrickStoreEntityUUID extends PieceTrick {
         meta.addStat(EnumSpellStat.COMPLEXITY, 1);
         Double numberVal = (Double)this.getParamEvaluation(this.number);
         if (numberVal != null && !(numberVal <= (double)0.0F) && numberVal == (double)numberVal.intValue()) {
-            meta.addStat(EnumSpellStat.POTENCY, numberVal.intValue() * 8);
+            meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(numberVal * 8.0));
         } else {
             throw new SpellCompilationException("psi.spellerror.nonpositiveinteger", this.x, this.y);
         }

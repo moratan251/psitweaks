@@ -30,7 +30,7 @@ public class PieceTrickBreakBlockFortune extends PieceTrick {
 
     public PieceTrickBreakBlockFortune(Spell spell) {
         super(spell);
-        setStatLabel(EnumSpellStat.POTENCY, new StatLabel(100).add(new StatLabel("psi.spellparam.power", true).mul(100)));
+        setStatLabel(EnumSpellStat.POTENCY, new StatLabel(150).add(new StatLabel("psi.spellparam.power", true).mul(100)));
         setStatLabel(EnumSpellStat.COST, new StatLabel(100).add(new StatLabel("psi.spellparam.power", true).mul(100)));
     }
 
@@ -50,8 +50,8 @@ public class PieceTrickBreakBlockFortune extends PieceTrick {
         }
 
         int fortune = fortuneVal.intValue();
-        meta.addStat(EnumSpellStat.POTENCY, 100 + fortune * 100);
-        meta.addStat(EnumSpellStat.COST, 100 + fortune * 100);
+        meta.addStat(EnumSpellStat.POTENCY, Math.addExact(150, Math.multiplyExact(fortune, 100)));
+        meta.addStat(EnumSpellStat.COST, Math.addExact(100, Math.multiplyExact(fortune, 100)));
     }
 
     @Override

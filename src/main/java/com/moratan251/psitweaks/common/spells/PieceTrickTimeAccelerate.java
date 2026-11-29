@@ -14,6 +14,7 @@ import vazkii.psi.api.spell.param.ParamVector;
 import vazkii.psi.api.spell.piece.PieceTrick;
 
 import java.util.Optional;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 
 public class PieceTrickTimeAccelerate extends PieceTrick {
 
@@ -24,8 +25,10 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
     public PieceTrickTimeAccelerate(Spell spell) {
         super(spell);
 
-        this.setStatLabel(EnumSpellStat.COST, new StatLabel("psi.spellparam.power", true).mul(200).floor());
-        this.setStatLabel(EnumSpellStat.POTENCY, new StatLabel("psi.spellparam.time", true).mul(100).floor());
+        // 実際のコスト（addToMetadata）と同じ 2^威力 × 秒 × 4
+        this.setStatLabel(EnumSpellStat.COST, new StatLabel(2).pow("psi.spellparam.power", true)
+                .mul("psi.spellparam.time", true).mul(4).floor());
+        this.setStatLabel(EnumSpellStat.POTENCY, new StatLabel("psi.spellparam.power", true).mul(150).add(50).floor());
     }
 
     @Override
@@ -54,7 +57,7 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
 
         // ざっくり：倍率と秒数に比例して重くなるのでコストも比例
         meta.addStat(EnumSpellStat.COST, (int) (Math.pow(2,rate) * seconds * 4));
-        meta.addStat(EnumSpellStat.POTENCY, 100 + rate * 100);
+        meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(50.0 + rate * 150.0));
     }
 
     @Override

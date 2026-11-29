@@ -21,7 +21,7 @@ public class PieceTrickSupplyFE extends PieceTrick {
     // powerVal 1.0 あたりの Psi Cost
     private static final double COST_PER_POWER = 200.0D;
     // powerVal 1.0 あたりに供給する FE 量
-    private static final int FE_PER_POWER = 4000;
+    private static final int FE_PER_POWER = 16000;
 
     SpellParam<Vector3> position;
     SpellParam<Number> power;
@@ -29,7 +29,7 @@ public class PieceTrickSupplyFE extends PieceTrick {
 
     public PieceTrickSupplyFE(Spell spell) {
         super(spell);
-        this.setStatLabel(EnumSpellStat.POTENCY, (new StatLabel("psi.spellparam.power", true)).max(MIN_POWER).mul(POTENCY_PER_POWER).floor());
+        this.setStatLabel(EnumSpellStat.POTENCY, (new StatLabel("psi.spellparam.power", true)).max(MIN_POWER).mul(POTENCY_PER_POWER).add(POTENCY_BASE).floor());
         this.setStatLabel(EnumSpellStat.COST, (new StatLabel("psi.spellparam.power", true)).max(MIN_POWER).mul(COST_PER_POWER).floor());
         this.addParam(this.direction = new ParamVector("psi.spellparam.direction", SpellParam.GREEN, true, false));
 

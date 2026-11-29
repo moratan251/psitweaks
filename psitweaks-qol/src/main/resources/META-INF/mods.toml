@@ -7,6 +7,8 @@ license="${mod_license}"
 modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
+# The mod has no server component, so a server without it is still shown as compatible.
+displayTest="IGNORE_ALL_VERSION"
 authors="${mod_authors}" #optional
 description='''${mod_description}'''
 

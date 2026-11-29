@@ -1,22 +1,21 @@
 package com.moratan251.psitweaks.common.items.component;
 
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import vazkii.psi.api.cad.EnumCADStat;
 import vazkii.psi.common.item.component.ItemCADComponent;
 
 @EventBusSubscriber(modid = "psitweaks", bus = EventBusSubscriber.Bus.MOD)
-public class ComponentStats {
+public final class ComponentStats {
+    private ComponentStats() {
+    }
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        // DeferredRegister の登録処理が終わってから実行する
-        // registerCoreStats();
-        // registerSocketStats();
-        // registerBatteryStats();
+        // Runs after the DeferredRegister entries exist.
         event.enqueueWork(() -> {
             registerAssemblyStats();
             registerCoreStats();
@@ -24,93 +23,32 @@ public class ComponentStats {
         });
     }
 
-    private static void registerAssemblyStats() {
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_ALLOY_PSION.get(),
-                EnumCADStat.EFFICIENCY,
-                250
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_ALLOY_PSION.get(),
-                EnumCADStat.POTENCY,
-                60
-        );
-
-
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_CHAOTIC_PSIMETAL.get(),
-                EnumCADStat.EFFICIENCY,
-                110
-
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_CHAOTIC_PSIMETAL.get(),
-                EnumCADStat.POTENCY,
-                640//450
-        );
-
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_FLASHMETAL.get(),
-                EnumCADStat.EFFICIENCY,
-                125
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_FLASHMETAL.get(),
-                EnumCADStat.POTENCY,
-                1050//550
-
-
-        );
-
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_ALPHA.get(),
-                EnumCADStat.EFFICIENCY,
-                150
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_ALPHA.get(),
-                EnumCADStat.POTENCY,
-                1600//750
-        );
-
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_BETA.get(),
-                EnumCADStat.EFFICIENCY,
-                175
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_BETA.get(),
-                EnumCADStat.POTENCY,
-                1400//640
-        );
-
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_PSYCHEONIC_METAL.get(),
-                EnumCADStat.EFFICIENCY,
-                200
-        );
-        ItemCADComponent.addStatToStack(
-                PsitweaksItems.CAD_ASSEMBLY_PSYCHEONIC_METAL.get(),
-                EnumCADStat.POTENCY,
-                2000
-        );
-
-
-
-
+    public static void registerAssemblyStats() {
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_ALLOY_PSION.get(), 250, 60);
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_CHAOTIC_PSIMETAL.get(), 110, 600);
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_FLASHMETAL.get(), 125, 800);
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_ALPHA.get(), 135, 1200);
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_HEAVY_PSIMETAL_BETA.get(), 150, 1000);
+        addAssemblyStats(PsitweaksItems.CAD_ASSEMBLY_PSYCHEONIC_METAL.get(), 175, 1500);
     }
 
-    private static void registerCoreStats() {
-        ItemCADComponent.addStatToStack(PsitweaksItems.CAD_CORE_ABSORPTIVE.get(), EnumCADStat.PROJECTION, 10);
-        ItemCADComponent.addStatToStack(PsitweaksItems.CAD_CORE_ABSORPTIVE.get(), EnumCADStat.COMPLEXITY, 46);
-        ItemCADComponent.addStatToStack(PsitweaksItems.CAD_CORE_ULTRACLOCKED.get(), EnumCADStat.PROJECTION, 9);
-        ItemCADComponent.addStatToStack(PsitweaksItems.CAD_CORE_ULTRACLOCKED.get(), EnumCADStat.COMPLEXITY, 54);
+    public static void registerCoreStats() {
+        addCoreStats(PsitweaksItems.CAD_CORE_ABSORPTIVE.get(), 10, 46);
+        addCoreStats(PsitweaksItems.CAD_CORE_ULTRACLOCKED.get(), 9, 54);
     }
 
-    private static void registerBatteryStats() {
+    public static void registerBatteryStats() {
         ItemCADComponent.addStatToStack(PsitweaksItems.CAD_BATTERY_REACTIVE.get(), EnumCADStat.OVERFLOW, 1000);
         ItemCADComponent.addStatToStack(PsitweaksItems.CAD_BATTERY_QUANTUM.get(), EnumCADStat.OVERFLOW, 1500);
     }
 
-    // 他の registerXXXStats は同様にここへ
+    private static void addAssemblyStats(Item assembly, int efficiency, int potency) {
+        ItemCADComponent.addStatToStack(assembly, EnumCADStat.EFFICIENCY, efficiency);
+        ItemCADComponent.addStatToStack(assembly, EnumCADStat.POTENCY, potency);
+    }
+
+    private static void addCoreStats(Item core, int projection, int complexity) {
+        ItemCADComponent.addStatToStack(core, EnumCADStat.PROJECTION, projection);
+        ItemCADComponent.addStatToStack(core, EnumCADStat.COMPLEXITY, complexity);
+    }
 }

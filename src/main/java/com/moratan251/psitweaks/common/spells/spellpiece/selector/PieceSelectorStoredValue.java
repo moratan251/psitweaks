@@ -21,6 +21,7 @@ import vazkii.psi.api.spell.SpellParam;
 import vazkii.psi.api.spell.SpellRuntimeException;
 import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.piece.PieceSelector;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 
 public class PieceSelectorStoredValue extends PieceSelector implements PsitweaksModeConfigurable {
     private static final String TAG_MODE = "psitweaksMode";
@@ -42,7 +43,7 @@ public class PieceSelectorStoredValue extends PieceSelector implements Psitweaks
         super.addToMetadata(meta);
         Double numberVal = (Double) getParamEvaluation(number);
         if (numberVal != null && numberVal > 0D && numberVal == numberVal.intValue()) {
-            meta.addStat(EnumSpellStat.POTENCY, numberVal.intValue() * 6);
+            meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(numberVal * 6.0));
         } else {
             throw new SpellCompilationException("psi.spellerror.nonpositiveinteger", x, y);
         }

@@ -15,6 +15,7 @@ import vazkii.psi.api.spell.param.ParamNumber;
 import vazkii.psi.api.spell.piece.PieceSelector;
 
 import java.util.UUID;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 
 public class PieceSelectorStoredEntity extends PieceSelector {
 
@@ -39,7 +40,7 @@ public class PieceSelectorStoredEntity extends PieceSelector {
         super.addToMetadata(meta);
         Double numberVal = (Double) getParamEvaluation(number);
         if (numberVal != null && numberVal > 0D && numberVal == numberVal.intValue()) {
-            meta.addStat(EnumSpellStat.POTENCY, numberVal.intValue() * 6);
+            meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(numberVal * 6.0));
         } else {
             throw new SpellCompilationException("psi.spellerror.nonpositiveinteger", x, y);
         }

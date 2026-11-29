@@ -79,6 +79,7 @@ public class PsiTweaksLootTableProvider implements DataProvider {
                         new NbtCopy("lastOwnerUUID", "lastOwnerUUID")
                 )
         ));
+        dropSelf(futures, output, PsitweaksMekanismBlocks.TRANSCENDENT_CABLE.getBlock());
         save(futures, output, PsitweaksMekanismBlocks.TRANSCENDENT_ENERGY_CUBE.getBlock(), machineDrop(
                 PsitweaksMekanismBlocks.TRANSCENDENT_ENERGY_CUBE.getBlock(),
                 nbtPaths("Items")

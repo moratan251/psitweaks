@@ -15,7 +15,8 @@
     "isInRadiusMixin",
     "rangeLimitParamMixin",
     "SpellPieceMigrationMixin",
-    "SpellPieceParamConversionMixin"
+    "SpellPieceParamConversionMixin",
+    "DefaultStatsAssemblyMixin"
   ],
   "client": [
     "client.PatchouliGuiButtonEntryMixin"
