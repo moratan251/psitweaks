@@ -5,6 +5,7 @@ import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.handler.DimensionalCrystalDropHandler;
 import com.moratan251.psitweaks.common.handler.PsitweaksAdvancements;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
+import com.moratan251.psitweaks.common.spells.util.SpellPsiRefundLedger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +26,8 @@ import vazkii.psi.api.spell.PreSpellCastEvent;
 import vazkii.psi.api.spell.Spell;
 import vazkii.psi.api.spell.SpellCastEvent;
 import vazkii.psi.api.spell.SpellContext;
+import vazkii.psi.common.core.handler.PlayerData;
+import vazkii.psi.common.core.handler.PlayerDataHandler;
 
 /**
  * The Dimensional Crystal always glints. A cast that yields one rings an amethyst chime, says so above the hotbar and awards the
@@ -87,6 +90,49 @@ public final class DimensionalCrystalGameTests {
             castWithCertainDrop(player);
             helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(),
                     "A crystal from a cast must award the advancement");
+            helper.succeed();
+        } finally {
+            GameTestPlayers.remove(helper, player);
+        }
+    }
+
+    /**
+     * The chance follows the Psi a cast consumed: what a Flex trick hands back for the tricks it skipped
+     * ({@link SpellPsiRefundLedger}) does not count.
+     */
+    @GameTest(template = "psi110_empty")
+    public static void refundedPsiDoesNotCountTowardTheCrystal(GameTestHelper helper) {
+        ServerPlayer player = GameTestPlayers.inLevel(helper, "dimensional-crystal-refund", new Vec3(0.5, 1.0, 0.5));
+        try {
+            int cost = 4000;
+            int skipped = 3000;
+            Spell spell = new Spell();
+            SpellContext context = new SpellContext().setPlayer(player);
+            DimensionalCrystalDropHandler.onPreSpellCast(new PreSpellCastEvent(cost, 0.0F, 0, 0, spell, context, player,
+                    null, ItemStack.EMPTY, ItemStack.EMPTY));
+            float charged = DimensionalCrystalDropHandler.dropChance(context);
+            helper.assertTrue(charged > 0.0F && charged < 1.0F, "A cast of " + cost + " Psi must have a chance between 0 and 1: " + charged);
+
+            // The cast paid its cost from a full pool, then a Flex trick skipped tricks worth 3000 Psi.
+            PlayerData data = PlayerDataHandler.get(player);
+            int pool = data.getTotalPsi();
+            helper.assertTrue(pool >= cost, "The test player's Psi pool is smaller than the cost: " + pool);
+            data.availablePsi = pool - cost;
+            SpellPsiRefundLedger ledger = new SpellPsiRefundLedger(ItemStack.EMPTY, ItemStack.EMPTY, cost, pool, 0);
+            context.customData.put(SpellPsiRefundLedger.CONTEXT_KEY, ledger);
+            ledger.refundRawCost(player, skipped);
+            helper.assertTrue(ledger.refunded() == skipped && data.availablePsi == pool - cost + skipped,
+                    "The skipped tricks must be refunded: " + ledger.refunded() + " back, " + data.availablePsi + " Psi left");
+
+            float consumed = DimensionalCrystalDropHandler.dropChance(context);
+            float expected = charged * (cost - skipped) / cost;
+            helper.assertTrue(Math.abs(consumed - expected) < 1.0E-9F,
+                    "The chance must count the " + (cost - skipped) + " Psi the cast kept: " + consumed + " instead of " + expected);
+
+            // A cast that got everything back consumed nothing.
+            ledger.refundRawCost(player, cost);
+            helper.assertTrue(ledger.refunded() == cost && DimensionalCrystalDropHandler.dropChance(context) == 0.0F,
+                    "A fully refunded cast must have no chance: " + DimensionalCrystalDropHandler.dropChance(context));
             helper.succeed();
         } finally {
             GameTestPlayers.remove(helper, player);

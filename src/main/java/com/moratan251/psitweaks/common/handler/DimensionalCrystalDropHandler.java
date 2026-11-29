@@ -1,6 +1,7 @@
 package com.moratan251.psitweaks.common.handler;
 
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
+import com.moratan251.psitweaks.common.spells.util.SpellPsiRefundLedger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +36,7 @@ public final class DimensionalCrystalDropHandler {
             return;
         }
 
-        float chance = Math.min(MAX_CHANCE, getConsumedPsi(event.context) * CHANCE_PER_PSI);
+        float chance = dropChance(event.context);
         if (chance <= 0.0F || player.getRandom().nextFloat() >= chance) {
             return;
         }
@@ -61,11 +62,22 @@ public final class DimensionalCrystalDropHandler {
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
+    /** The chance that the cast of {@code context} yields a crystal: in proportion to the Psi it consumed. */
+    public static float dropChance(SpellContext context) {
+        return Math.min(MAX_CHANCE, getConsumedPsi(context) * CHANCE_PER_PSI);
+    }
+
+    /**
+     * The Psi the cast was charged, less what it handed back: the Flex tricks refund the cost of the tricks they skip
+     * ({@link SpellPsiRefundLedger}), and Psi that came back was not consumed.
+     */
     private static int getConsumedPsi(SpellContext context) {
         if (context == null) {
             return 0;
         }
         Object cost = context.customData.get(COST_CONTEXT_KEY);
-        return cost instanceof Integer value ? Math.max(value, 0) : 0;
+        int charged = cost instanceof Integer value ? Math.max(value, 0) : 0;
+        SpellPsiRefundLedger ledger = SpellPsiRefundLedger.get(context);
+        return ledger == null ? charged : Math.max(charged - ledger.refunded(), 0);
     }
 }
