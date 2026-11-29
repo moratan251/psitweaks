@@ -55,8 +55,8 @@ import vazkii.psi.api.spell.SpellRuntimeException;
 @PrefixGameTestTemplate(false)
 public final class IdeaLogisticsPlusGameTests {
     /**
-     * Every piece of the Ideaspace Storage research group besides the view trick. On 1.20.1 the group is the ID
-     * psitweaks:trick_idea_storage_view and the view trick is a plain member of it (Psi 1.20.1 has no main piece here).
+     * Every piece of the Ideaspace Storage research group (psitweaks:idea_storage) besides the view trick. The view trick
+     * is a plain member of it (Psi 1.20.1 has no main piece here).
      */
     static final List<String> GROUP_PIECES = List.of("trick_ideaspace_connector",
             "selector_idea_storage_amount", "selector_idea_storage_free_capacity", "selector_idea_storage_type_count",

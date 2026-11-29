@@ -6,7 +6,9 @@ import com.moratan251.psitweaks.api.value.BlockValue;
 import com.moratan251.psitweaks.api.value.MatrixValue;
 import com.moratan251.psitweaks.common.compat.BlockResourceChemicalChecks;
 import com.moratan251.psitweaks.common.compat.MekanismCompat;
+import com.moratan251.psitweaks.common.network.MessageRegionOutline;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
+import com.moratan251.psitweaks.common.entities.SpellGram.zone.ZoneArea;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.item.ItemEntitySource;
 import com.moratan251.psitweaks.common.spells.item.SpellItemFilters;
@@ -45,6 +47,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -58,6 +62,7 @@ import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
@@ -144,10 +149,18 @@ public final class ItemBlockMatrixGameTests {
 
     @GameTest(template = "psi110_empty")
     public static void newPiecesAreRegisteredWithTheirGroupsTypesAndStats(GameTestHelper helper) throws Exception {
-        // 1.20.1 has no shared block/item/matrix groups: each new piece is researched in its own group named after its ID.
-        List<String> pieces = List.of("operator_block_item", "operator_block_resource_amount", "operator_block_free_capacity",
-                "operator_dropped_items", "operator_matrix_caster_basis", "operator_matrix_rotation",
-                "operator_matrix_translation", "trick_show_region", "operator_strict_item");
+        Map<String, String> groups = new LinkedHashMap<>();
+        groups.put("operator_block_item", "block");
+        groups.put("operator_block_resource_amount", "block");
+        groups.put("operator_block_free_capacity", "block");
+        groups.put("operator_dropped_items", "item");
+        groups.put("operator_matrix_caster_basis", "matrix");
+        groups.put("operator_matrix_rotation", "matrix");
+        groups.put("operator_matrix_translation", "matrix");
+        groups.put("operator_matrix_set_y_axis", "matrix");
+        groups.put("operator_matrix_cuboid_corners", "matrix");
+        groups.put("trick_show_region", "matrix");
+        groups.put("operator_strict_item", "item");
         Map<String, Class<?>> outputs = Map.of(
                 "operator_strict_item", StrictItemFilter.class,
                 "operator_block_item", SpellItemValue.class,
@@ -156,14 +169,16 @@ public final class ItemBlockMatrixGameTests {
                 "operator_dropped_items", SpellItemListWrapper.class,
                 "operator_matrix_caster_basis", MatrixValue.class,
                 "operator_matrix_rotation", MatrixValue.class,
-                "operator_matrix_translation", MatrixValue.class);
-        for (String name : pieces) {
-            var id = Psitweaks.location(name);
-            helper.assertTrue(PsiAPI.isPieceRegistered(id), "Piece is not registered: " + id);
-            helper.assertTrue(id.equals(PsiAPI.getGroupForPiece(PsiAPI.getSpellPiece(id))),
-                    "Piece is researched in the wrong group: " + id);
-            var piece = create(name);
-            Class<?> output = outputs.get(name);
+                "operator_matrix_translation", MatrixValue.class,
+                "operator_matrix_set_y_axis", MatrixValue.class,
+                "operator_matrix_cuboid_corners", MatrixValue.class);
+        for (var entry : groups.entrySet()) {
+            var id = Psitweaks.location(entry.getKey());
+            helper.assertTrue(PsiAPI.getSpellPieceRegistry().get(id) != null, "Piece is not registered: " + id);
+            helper.assertTrue(PieceGroups.of(id).orElseThrow()
+                    .equals(Psitweaks.location(entry.getValue())), "Piece is researched in the wrong group: " + id);
+            var piece = create(entry.getKey());
+            Class<?> output = outputs.get(entry.getKey());
             helper.assertTrue(output == null || piece.getEvaluationType() == output, "Unexpected output type: " + id);
         }
 
@@ -467,6 +482,317 @@ public final class ItemBlockMatrixGameTests {
         helper.succeed();
     }
 
+    /** Operator: Cuboid Region: Number mode makes the cube that Vector mode makes from the same size on all axes. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidRegionNumberModeMakesACube(GameTestHelper helper) throws Exception {
+        var player = fakeCaster(helper, new BlockPos(2, 1, 2), "cuboid-cube");
+        var context = new SpellContext().setPlayer(player);
+        Vector3 center = new Vector3(10, 64, 5);
+        Object[] size = {new Vector3(3, 3, 3)};
+        var cuboid = new PieceOperatorMatrixCuboidRegion(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                return param.name.equals(POSITION) ? center : size[0];
+            }
+        };
+        helper.assertTrue(cuboid.getModeOption().id().equals(PsitweaksModeOptions.VECTOR.id()), "Vector mode must be the default");
+        var byVector = (MatrixValue) cuboid.execute(context);
+        cuboid.setModeOption(PsitweaksModeOptions.NUMBER);
+        size[0] = 3.0;
+        var byNumber = (MatrixValue) cuboid.execute(context);
+        for (int row = 0; row < 4; row++) {
+            for (int col = 0; col < 4; col++) {
+                helper.assertTrue(byVector.get(row, col) == byNumber.get(row, col),
+                        "Number mode must match Vector mode with the same size on every axis at " + row + "," + col);
+            }
+        }
+        helper.assertTrue(new HashSet<>(MassBlockBreakHelper.collectRegionPositions(byNumber)).size() == 27,
+                "A Size of 3 must make a 3x3x3 cube");
+
+        var saved = (PieceOperatorMatrixCuboidRegion) create("operator_matrix_cuboid_region");
+        var oldTag = new CompoundTag();
+        saved.writeToNBT(oldTag);
+        oldTag.remove("psitweaksMode");
+        helper.assertTrue(((PieceOperatorMatrixCuboidRegion) SpellPiece.createFromNBT(new Spell(), oldTag)).getModeOption().id()
+                .equals(PsitweaksModeOptions.VECTOR.id()), "Spells saved before the modes must load in Vector mode");
+        saved.setModeOption(PsitweaksModeOptions.NUMBER);
+        var tag = new CompoundTag();
+        saved.writeToNBT(tag);
+        helper.assertTrue(((PieceOperatorMatrixCuboidRegion) SpellPiece.createFromNBT(new Spell(), tag)).isNumberMode(),
+                "Number mode lost on reload");
+        helper.succeed();
+    }
+
+    /**
+     * Operator: Cuboid Region: a whole-number size counts blocks around the block that contains Position, so a zone
+     * given the matrix covers the same blocks as a zone placed without one, and a position on a block centre does not
+     * take in an extra layer. Other sizes stay continuous around Position itself.
+     */
+    @GameTest(template = "connector_empty")
+    public static void cuboidRegionCountsFromTheContainingBlock(GameTestHelper helper) throws Exception {
+        var player = fakeCaster(helper, new BlockPos(2, 1, 2), "cuboid-block");
+        var context = new SpellContext().setPlayer(player);
+        Object[] input = new Object[2];
+        var cuboid = new PieceOperatorMatrixCuboidRegion(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                return param.name.equals(POSITION) ? input[0] : input[1];
+            }
+        };
+
+        input[0] = new Vector3(10.7, 64.2, 5.9);
+        input[1] = new Vector3(3, 3, 3);
+        helper.assertTrue(regionBlocks((MatrixValue) cuboid.execute(context)).equals(blockBox(9, 63, 4, 11, 65, 6)),
+                "A Size of 3 must be centred on the block that contains Position, also in the upper half of the block");
+
+        input[0] = new Vector3(10.5, 64.5, 5.5);
+        input[1] = new Vector3(1, 1, 1);
+        helper.assertTrue(regionBlocks((MatrixValue) cuboid.execute(context)).equals(blockBox(10, 64, 5, 10, 64, 5)),
+                "A Size of 1 on a block centre must be that one block");
+        input[1] = new Vector3(3, 3, 3);
+        helper.assertTrue(regionBlocks((MatrixValue) cuboid.execute(context)).equals(blockBox(9, 63, 4, 11, 65, 6)),
+                "A Size of 3 on a block centre must be 3x3x3, not 4x4x4");
+
+        input[0] = new Vector3(10.7, 64.2, 5.9);
+        input[1] = new Vector3(4, -4, 1);
+        helper.assertTrue(regionBlocks((MatrixValue) cuboid.execute(context)).equals(blockBox(9, 62, 5, 12, 65, 5)),
+                "Even sizes must keep their extra block on the positive side, negative even sizes on the negative side");
+
+        input[0] = new Vector3(-0.3, 64.2, 5.9);
+        input[1] = new Vector3(1, 1, 1);
+        helper.assertTrue(regionBlocks((MatrixValue) cuboid.execute(context)).equals(blockBox(-1, 64, 5, -1, 64, 5)),
+                "A negative coordinate must use the block that contains it");
+
+        input[0] = new Vector3(10.7, 64.2, 5.9);
+        input[1] = new Vector3(2.5, 3, 3);
+        var continuous = (MatrixValue) cuboid.execute(context);
+        helper.assertTrue(Math.abs(continuous.get(0, 3) - 9.45) < 1e-9 && continuous.get(0, 0) == 2.5,
+                "A size that is not a whole number must stay continuous around Position");
+
+        input[0] = new Vector3(10.7, 64.2, 5.9);
+        input[1] = new Vector3(5, 5, 5);
+        var withMatrix = ZoneArea.of((MatrixValue) cuboid.execute(context), 5);
+        var withoutMatrix = ZoneArea.cube(new BlockPos(10, 64, 5), 5);
+        helper.assertTrue(withMatrix.bounds().equals(withoutMatrix.bounds()),
+                "A zone given the matrix must cover the same 5x5x5 blocks as a zone placed without one: "
+                        + withMatrix.bounds() + " vs " + withoutMatrix.bounds());
+        cuboid.setModeOption(PsitweaksModeOptions.NUMBER);
+        input[1] = 5.0;
+        helper.assertTrue(ZoneArea.of((MatrixValue) cuboid.execute(context), 5).bounds().equals(withoutMatrix.bounds()),
+                "Number mode must cover the same blocks as Vector mode");
+        helper.succeed();
+    }
+
+    /**
+     * 座標が int の範囲を超える行列でも、領域の範囲の計算はあふれない。遠すぎる中心は射程外のエラーになり（中心を -1 にして
+     * 原点の近くで通ることはない）、int の範囲をまたぐ広い行列は、本当の真ん中を中心にする。
+     */
+    @GameTest(template = "psi110_empty")
+    public static void zoneAreasBeyondTheIntRangeDoNotOverflow(GameTestHelper helper) throws SpellRuntimeException {
+        MatrixValue far = new MatrixValue(4, 4, new double[]{
+                5, 0, 0, 3.0E9,
+                0, 5, 0, 60,
+                0, 0, 5, 3.0E9,
+                0, 0, 0, 1});
+        String error = null;
+        try {
+            ZoneArea.of(far, 5);
+        } catch (SpellRuntimeException e) {
+            error = e.getMessage();
+        }
+        helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(error),
+                "A zone centred past the int range must be out of range, got " + error);
+
+        MatrixValue wide = new MatrixValue(4, 4, new double[]{
+                6.0E9, 0, 0, -3.0E9 + 100.5,
+                0, 5, 0, 59.5,
+                0, 0, 6.0E9, -3.0E9 - 40.5,
+                0, 0, 0, 1});
+        ZoneArea area = ZoneArea.of(wide, 5);
+        helper.assertTrue(area.center().equals(new BlockPos(100, 62, -41)),
+                "A wide zone across the int range must centre on its true middle, got " + area.center());
+        helper.assertTrue(area.bounds().equals(ZoneArea.cube(new BlockPos(100, 62, -41), 5).bounds()),
+                "A wide zone across the int range must keep its size around the middle, got " + area.bounds());
+        helper.succeed();
+    }
+
+    private static Set<BlockPos> regionBlocks(MatrixValue matrix) throws SpellRuntimeException {
+        return new HashSet<>(MassBlockBreakHelper.collectRegionPositions(matrix));
+    }
+
+    private static Set<BlockPos> blockBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        Set<BlockPos> blocks = new HashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+            blocks.add(pos.immutable());
+        }
+        return blocks;
+    }
+
+    /** Operator: Matrix Cuboid From Corners with its Vector A and Vector B fed from {@code input}. */
+    private static PieceOperatorMatrixCuboidCorners corners(Object[] input) {
+        return new PieceOperatorMatrixCuboidCorners(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                return param.name.equals(SpellParam.GENERIC_NAME_VECTOR1) ? input[0] : input[1];
+            }
+        };
+    }
+
+    private static boolean sameMatrix(MatrixValue a, MatrixValue b) {
+        if (a.rows() != b.rows() || a.cols() != b.cols()) {
+            return false;
+        }
+        for (int row = 0; row < a.rows(); row++) {
+            for (int col = 0; col < a.cols(); col++) {
+                if (Math.abs(a.get(row, col) - b.get(row, col)) > 1e-9) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Block mode takes in both corner blocks, whichever corner comes first. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersBlockModeIncludesBothCorners(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-both"));
+        Object[] input = {new Vector3(10, 64, 5), new Vector3(13, 62, 9)};
+        var piece = corners(input);
+        var forward = (MatrixValue) piece.execute(context);
+        Set<BlockPos> blocks = regionBlocks(forward);
+        helper.assertTrue(blocks.size() == 60 && blocks.equals(blockBox(10, 62, 5, 13, 64, 9)),
+                "The box must hold both corner blocks and the blocks between them: " + blocks.size());
+        input[0] = new Vector3(13, 62, 9);
+        input[1] = new Vector3(10, 64, 5);
+        helper.assertTrue(sameMatrix(forward, (MatrixValue) piece.execute(context)), "Swapping the corners must not change the matrix");
+        helper.assertTrue(forward.get(0, 0) > 0 && forward.get(1, 1) > 0 && forward.get(2, 2) > 0, "The edges must point the positive way");
+        helper.succeed();
+    }
+
+    /** Block mode uses the block that contains each corner, as Psi's tricks do. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersBlockModeFloorsFractions(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-floor"));
+        Object[] input = {new Vector3(10.7, 63.9999999999, -0.3), new Vector3(10.5, 64.0, 2.0)};
+        var matrix = (MatrixValue) corners(input).execute(context);
+        helper.assertTrue(regionBlocks(matrix).equals(blockBox(10, 64, -1, 10, 64, 2)),
+                "10.7 and 10.5 must be block 10, -0.3 block -1, and a hair under 64 block 64");
+        helper.assertTrue(matrix.get(0, 3) == 9.5 && matrix.get(0, 0) == 1.0 && matrix.get(2, 3) == -1.5 && matrix.get(2, 2) == 4.0,
+                "The box must run half a block past the corner blocks");
+        helper.succeed();
+    }
+
+    /** Block mode: one point is one block, and corners at the same height make a layer, not an error. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersSinglePointAndLayer(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-layer"));
+        Object[] input = {new Vector3(3.2, 70.9, -4.5), new Vector3(3.2, 70.9, -4.5)};
+        var piece = corners(input);
+        helper.assertTrue(regionBlocks((MatrixValue) piece.execute(context)).equals(blockBox(3, 70, -5, 3, 70, -5)),
+                "The same point twice must be its one block");
+        input[0] = new Vector3(0, 64, 0);
+        input[1] = new Vector3(4, 64.6, 2);
+        var layer = (MatrixValue) piece.execute(context);
+        helper.assertTrue(regionBlocks(layer).equals(blockBox(0, 64, 0, 4, 64, 2)), "Corners at the same height must make a layer one block thick");
+        helper.assertTrue(!ZoneArea.of(layer, 16).isEmpty(), "A zone must take the layer");
+        helper.succeed();
+    }
+
+    /** Corners around a centre give the matrix Operator: Matrix Cuboid Region makes from that centre and the odd sizes. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersMatchesCuboidRegion(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-cuboid"));
+        Object[] corner = new Object[2];
+        var piece = corners(corner);
+        Object[] centre = new Object[1];
+        Vector3 size = new Vector3(3, 5, 7);
+        var cuboid = new PieceOperatorMatrixCuboidRegion(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                return param.name.equals(POSITION) ? centre[0] : size;
+            }
+        };
+        for (Vector3 c : new Vector3[]{new Vector3(10, 64, 5), new Vector3(10.7, 64.2, 5.9), new Vector3(-3.5, 70.5, -0.25)}) {
+            centre[0] = c;
+            corner[0] = c.copy().add(-1, -2, -3);
+            corner[1] = c.copy().add(1, 2, 3);
+            var fromCorners = (MatrixValue) piece.execute(context);
+            var fromCentre = (MatrixValue) cuboid.execute(context);
+            helper.assertTrue(sameMatrix(fromCorners, fromCentre),
+                    "Corners c -/+ (1, 2, 3) must match Cuboid Region (c, (3, 5, 7)) at " + c);
+        }
+        helper.succeed();
+    }
+
+    /** Vector mode uses the two points as they are; a shared coordinate is the usual flat-region error. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersVectorModeExactBox(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-vector"));
+        Object[] input = {new Vector3(2.5, 70, 1.25), new Vector3(0.5, 66.5, 4.25)};
+        var piece = corners(input);
+        piece.setModeOption(PsitweaksModeOptions.VECTOR);
+        var matrix = (MatrixValue) piece.execute(context);
+        helper.assertTrue(near(new Vector3(matrix.get(0, 3), matrix.get(1, 3), matrix.get(2, 3)), 0.5, 66.5, 1.25)
+                        && near(new Vector3(matrix.get(0, 0), matrix.get(1, 1), matrix.get(2, 2)), 2, 3.5, 3),
+                "Vector mode must start at the smaller corner with the differences as edges");
+        var region = RegionMatrix.parse(matrix);
+        helper.assertTrue(region.contains((Vector3) input[0]) && region.contains((Vector3) input[1])
+                        && region.contains(new Vector3(1.5, 68.25, 2.75)),
+                "Both corners and the middle must be inside");
+        for (Vector3 outside : new Vector3[]{new Vector3(2.6, 68, 2), new Vector3(1.5, 66.4, 2), new Vector3(1.5, 68, 4.35)}) {
+            helper.assertTrue(!region.contains(outside), "A point just outside must be outside: " + outside);
+        }
+        input[1] = new Vector3(0.5, 70, 4.25);
+        var flat = (MatrixValue) piece.execute(context);
+        helper.assertTrue(MassBlockBreakHelper.ERROR_DEGENERATE_EDGES.equals(error(() -> RegionMatrix.parse(flat))),
+                "Vector mode corners at the same height must be a flat region");
+        input[1] = new Vector3(Double.NaN, 70, 4.25);
+        helper.assertTrue(MassBlockBreakHelper.ERROR_REGION_TOO_LARGE.equals(error(() -> piece.execute(context))),
+                "A corner that is not finite must fail");
+        piece.setModeOption(PsitweaksModeOptions.BLOCK);
+        input[1] = new Vector3(3e9, 70, 4.25);
+        helper.assertTrue(MassBlockBreakHelper.ERROR_REGION_TOO_LARGE.equals(error(() -> piece.execute(context))),
+                "Block mode must reject a corner past the block coordinates");
+        helper.succeed();
+    }
+
+    /** A zone given the matrix covers the corner blocks to their outer faces, cut down to Size around the box centre. */
+    @GameTest(template = "connector_empty")
+    public static void cuboidCornersZoneArea(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(fakeCaster(helper, new BlockPos(2, 1, 2), "corners-zone"));
+        Object[] input = {new Vector3(10, 64, 5), new Vector3(13, 62, 9)};
+        var piece = corners(input);
+        var bounds = ZoneArea.of((MatrixValue) piece.execute(context), 16).bounds();
+        helper.assertTrue(bounds.equals(new AABB(10, 62, 5, 14, 65, 10)),
+                "The zone must reach the outer faces of the corner blocks: " + bounds);
+        input[0] = new Vector3(10, 64, 5);
+        input[1] = new Vector3(30, 64, 5);
+        var wide = ZoneArea.of((MatrixValue) piece.execute(context), 16).bounds();
+        helper.assertTrue(wide.minX == 13 && wide.maxX == 29, "A box of blocks 10 to 30 must be cut to 13 to 28 by a Size of 16: " + wide);
+        helper.succeed();
+    }
+
+    /** Block is the default, Vector mode survives a reload, an unknown mode reads as Block, and switching keeps the wires. */
+    @GameTest(template = "psi110_empty")
+    public static void cuboidCornersModeSurvivesReload(GameTestHelper helper) throws Exception {
+        var saved = (PieceOperatorMatrixCuboidCorners) create("operator_matrix_cuboid_corners");
+        helper.assertTrue(saved.isBlockMode(), "Block mode must be the default");
+        var a = saved.params.get(SpellParam.GENERIC_NAME_VECTOR1);
+        var b = saved.params.get(SpellParam.GENERIC_NAME_VECTOR2);
+        helper.assertTrue(a != null && b != null && !a.canDisable && !b.canDisable, "Vector A and Vector B must both be required");
+        saved.paramSides.put(a, SpellParam.Side.LEFT);
+        saved.paramSides.put(b, SpellParam.Side.TOP);
+        saved.setModeOption(PsitweaksModeOptions.VECTOR);
+        helper.assertTrue(saved.paramSides.get(saved.params.get(SpellParam.GENERIC_NAME_VECTOR1)) == SpellParam.Side.LEFT
+                        && saved.paramSides.get(saved.params.get(SpellParam.GENERIC_NAME_VECTOR2)) == SpellParam.Side.TOP,
+                "Switching the mode must keep the wires");
+        var tag = new CompoundTag();
+        saved.writeToNBT(tag);
+        var reloaded = (PieceOperatorMatrixCuboidCorners) SpellPiece.createFromNBT(new Spell(), tag);
+        helper.assertTrue(!reloaded.isBlockMode() && reloaded.paramSides.get(reloaded.params.get(SpellParam.GENERIC_NAME_VECTOR1)) == SpellParam.Side.LEFT,
+                "Vector mode and the wires must survive a reload");
+        tag.putString(TAG_MODE, "no_such_mode");
+        helper.assertTrue(((PieceOperatorMatrixCuboidCorners) SpellPiece.createFromNBT(new Spell(), tag)).isBlockMode(),
+                "An unknown mode must read as Block");
+        helper.succeed();
+    }
+
     @GameTest(template = "connector_empty")
     public static void showRegionOutlinesTheBlocksOfTheRegion(GameTestHelper helper) throws Exception {
         var area = RegionMatrix.parse(cube(new Vector3(-0.5, -0.5, -0.5), 3));
@@ -519,6 +845,20 @@ public final class ItemBlockMatrixGameTests {
         matrix[0] = cube(vector(helper.absolutePos(new BlockPos(1, 1, 1))), 0);
         helper.assertTrue(MassBlockBreakHelper.ERROR_DEGENERATE_EDGES.equals(error(() -> show.execute(context))),
                 "A flat region must fail");
+
+        // The outline goes out as one payload of the 12 edges with the spell colour (0xRRGGBB) and the sparkle lifetime.
+        var outlineEdges = PieceTrickShowRegion.outline(area, true);
+        List<Vec3> from = new ArrayList<>();
+        List<Vec3> to = new ArrayList<>();
+        for (Vector3[] edge : outlineEdges) {
+            from.add(edge[0].toVec3D());
+            to.add(edge[1].toVec3D());
+        }
+        var outline = new MessageRegionOutline(from, to, 0xFFFFFF, 20);
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        MessageRegionOutline.STREAM_CODEC.encode(buf, outline);
+        helper.assertTrue(MessageRegionOutline.STREAM_CODEC.decode(buf).equals(outline), "The region outline payload changed in transit");
+        helper.assertTrue(new MessageRegionOutline(from, to, 0, 0).lifetime() == 1, "The sparkles must live at least one tick");
 
         var saved = (PieceTrickShowRegion) create("trick_show_region");
         saved.setModeOption(PsitweaksModeOptions.VECTOR);
@@ -613,11 +953,9 @@ public final class ItemBlockMatrixGameTests {
         helper.assertTrue(heldValues.size() == 1 && heldValues.get(0).source().equals(heldValue.source()),
                 "Selector: Held Items must list a dropped item's own stack");
         apples.discard();
-        // Psi 1.20.1 does not reject removed entities (no IMMUNE_TARGET as on 1.21.1), so a picked up item reads as nothing.
-        helper.assertTrue(error(() -> held.execute(context)) == null && ((SpellItemValue) held.execute(context)).isEmpty()
-                        && error(() -> heldList.execute(context)) == null
-                        && ((SpellItemListWrapper) heldList.execute(context)).size() == 0,
-                "A picked up item entity must read as no item");
+        helper.assertTrue(SpellRuntimeException.IMMUNE_TARGET.equals(error(() -> held.execute(context)))
+                        && SpellRuntimeException.IMMUNE_TARGET.equals(error(() -> heldList.execute(context))),
+                "A picked up item entity must fail like any removed entity");
         helper.assertTrue(((SpellItemListWrapper) dropped.execute(context)).size() == 1,
                 "A picked up item entity must drop out of the list");
         helper.succeed();
@@ -754,7 +1092,7 @@ public final class ItemBlockMatrixGameTests {
         } finally {
             MinecraftForge.EVENT_BUS.unregister(deny);
         }
-        helper.assertTrue("psitweaks.spellerror.accessdenyed".equals(denied), "A protected block must fail");
+        helper.assertTrue("psitweaks.spellerror.access_denied".equals(denied), "A protected block must fail");
         helper.succeed();
     }
 

@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.gametest;
 
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
@@ -567,7 +568,7 @@ public final class IdeaspaceConnectorGameTests {
         piece.execute(context);
         helper.assertTrue(helper.getLevel().getBlockEntity(pos) == connector, "Recast replaced configured connector");
         var group = PsiAPI.getGroupForPiece(PieceTrickIdeaspaceConnector.class);
-        helper.assertTrue(group.equals(Psitweaks.location("trick_idea_storage_view")), "Connector has a separate research group");
+        helper.assertTrue(group.equals(Psitweaks.location("idea_storage")), "Connector has a separate research group");
         helper.succeed();
     }
 

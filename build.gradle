@@ -84,6 +84,9 @@ minecraft {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+            // Run only these GameTest classes: comma-separated simple names, case-insensitive (GameTestClassFilter), e.g.
+            // -Ppsitweaks.gametest.classes=AdvancementGameTests. Unset or empty runs every test.
+            property 'psitweaks.gametest.classes', providers.gradleProperty('psitweaks.gametest.classes').getOrElse('')
             workingDirectory project.file('run-gametest')
             mods {
                 "${mod_id}" { source sourceSets.gameTest }
@@ -209,9 +212,13 @@ dependencies {
     runtimeOnly fg.deobf("curse.maven:re-avaritia-623969:7525231")
 
     runtimeOnly fg.deobf("curse.maven:botania-225643:6870713")
-    runtimeOnly fg.deobf("curse.maven:placebo-283644:6274231")
-    runtimeOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
-    runtimeOnly fg.deobf("curse.maven:apothic-attributes-898963:5634071")
+    // Apotheosis and Apothic Attributes change vanilla combat math (enchantments, armor), which the combat GameTests
+    // measure; -Ppsitweaks.includeApotheosisInRuns=false leaves them out.
+    if (providers.gradleProperty("psitweaks.includeApotheosisInRuns").orElse("true").get().toBoolean()) {
+        runtimeOnly fg.deobf("curse.maven:placebo-283644:6274231")
+        runtimeOnly fg.deobf("curse.maven:apotheosis-313970:6461960")
+        runtimeOnly fg.deobf("curse.maven:apothic-attributes-898963:5634071")
+    }
 
     if (!isRunDataInvocation) {
         runtimeOnly fg.deobf("curse.maven:konkrete-410295:5028413")
@@ -368,3 +375,16 @@ tasks.register('buildDeobf', Jar) {
 }
 
 tasks.named("test", Test).configure { useJUnitPlatform() }
+
+// The GameTests expect vanilla's flat game test world, but Forge 1.20.1 makes the world from server.properties and
+// defaults to a normal one, with the tests underground. A world made before this setting has to be deleted once.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { task ->
+    task.doFirst {
+        // The run's own directory: the task's workingDir is still the project directory here.
+        def properties = new File(project.file(project.minecraft.runs.getByName('gameTestServer').workingDirectory), 'server.properties')
+        def lines = properties.exists() ? properties.readLines('UTF-8').findAll { !it.startsWith('level-type=') } : []
+        lines << 'level-type=minecraft:flat'
+        properties.parentFile.mkdirs()
+        properties.write(lines.join(System.lineSeparator()) + System.lineSeparator(), 'UTF-8')
+    }
+}

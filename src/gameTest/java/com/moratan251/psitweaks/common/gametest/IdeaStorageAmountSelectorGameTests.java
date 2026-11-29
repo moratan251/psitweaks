@@ -174,7 +174,7 @@ public final class IdeaStorageAmountSelectorGameTests {
             helper.assertTrue(metadata.getStat(EnumSpellStat.COMPLEXITY) == 8
                     && metadata.getStat(EnumSpellStat.POTENCY) == 15
                     && metadata.getStat(EnumSpellStat.COST) == 20, "Expected Complexity +1, Potency/Cost +0");
-            helper.assertTrue(PsiAPI.getGroupForPiece(piece.getClass()).equals(Psitweaks.location("trick_idea_storage_view")), "Wrong research group");
+            helper.assertTrue(PsiAPI.getGroupForPiece(piece.getClass()).equals(Psitweaks.location("idea_storage")), "Wrong research group");
         }
         var amount = (PieceSelectorIdeaStorageAmount) SpellPiece.create(PsiAPI.getSpellPiece(Psitweaks.location("selector_idea_storage_amount")), spell);
         amount.paramSides.replaceAll((param, side) -> SpellParam.Side.RIGHT);

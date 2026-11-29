@@ -76,10 +76,9 @@ public final class IdeaStorageEnergySelectorGameTests {
                 && metadata.getStat(EnumSpellStat.POTENCY) == 15
                 && metadata.getStat(EnumSpellStat.COST) == 20, "Selector changed other pieces' stats");
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "program-user"));
-        // Psi 1.20.1 has no piece group registry: a group is just an ID. The Ideaspace Storage group is
-        // psitweaks:trick_idea_storage_view on 1.20.1 (psitweaks:idea_storage on 1.21.1).
+        // Psi 1.20.1 has no piece group registry: a group is just an ID, the same psitweaks:idea_storage as on 1.21.1.
         ResourceLocation group = PsiAPI.getGroupForPiece(piece.getClass());
-        helper.assertTrue(Psitweaks.location("trick_idea_storage_view").equals(group),
+        helper.assertTrue(Psitweaks.location("idea_storage").equals(group),
                 "Selector must share the Ideaspace Storage group");
         var data = PlayerDataHandler.get(player);
         // Every group member, and also a piece ID with no definition of its own, must be judged by the group-wide unlock.

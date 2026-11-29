@@ -1,4 +1,5 @@
 package com.moratan251.psitweaks.common.gametest;
+import net.minecraft.nbt.CompoundTag;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.storage.idea.*;
 import com.moratan251.psitweaks.common.storage.connector.*;

@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.storage.idea;
 
+import net.minecraft.nbt.CompoundTag;
 import com.moratan251.psitweaks.common.menu.IdeaStorageMenu;
 import com.moratan251.psitweaks.common.network.*;
 import io.netty.buffer.Unpooled;
