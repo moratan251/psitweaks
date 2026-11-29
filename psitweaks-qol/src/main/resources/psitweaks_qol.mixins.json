@@ -7,10 +7,14 @@
   "refmap": "psitweaks_qol.refmap.json",
   "client": [
     "client.GuiButtonSpellPieceBookmarkMixin",
+    "client.GuiButtonSpellPieceEnglishNameMixin",
+    "client.GuiButtonSpellPieceRecentMixin",
+    "client.GuiButtonSpellPieceSortMixin",
     "client.GuiProgrammerOverlayInputMixin",
-    "client.PiecePanelWidgetBookmarkMixin",
-    "client.PsionicUtilitiesProgrammerMixin",
-    "client.PiecePanelWidgetEnglishSearchMixin"
+    "client.GuiProgrammerSpellNameSyncMixin",
+    "client.PiecePanelWidgetEnglishSearchMixin",
+    "client.PiecePanelWidgetTabMixin",
+    "client.PsionicUtilitiesProgrammerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

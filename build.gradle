@@ -130,7 +130,7 @@ dependencies {
     def isRunDataInvocation = gradle.startParameter.taskNames.any { it.toLowerCase().contains("rundata") }
     implementation fg.deobf("curse.maven:psi-241665:6472034")
     implementation "com.moratan251:psitweaks-qol"
-    jarJar("com.moratan251:psitweaks-qol:[1.20.1-1.0.0,)") {
+    jarJar("com.moratan251:psitweaks-qol:[1.20.1-2.0.0,)") {
         // Composite-build project dependencies pull in their whole transitive tree
         // (including Minecraft/Forge libraries); only the qol jar itself may be bundled.
         transitive = false
