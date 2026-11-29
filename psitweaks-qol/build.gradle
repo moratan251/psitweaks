@@ -90,7 +90,7 @@ dependencies {
 
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
     implementation fg.deobf("curse.maven:psi-241665:6472034")
-    implementation fg.deobf("curse.maven:patchouli-306770:4892162")
+    implementation fg.deobf("curse.maven:patchouli-306770:7731017")
     runtimeOnly fg.deobf("curse.maven:psionic-utilities-611991:6549076")
 }
 

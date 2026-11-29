@@ -132,9 +132,11 @@ dependencies {
         // (including Minecraft/Forge libraries); only the qol jar itself may be bundled.
         transitive = false
     }
-    implementation fg.deobf("curse.maven:patchouli-306770:4892162")
+    implementation fg.deobf("curse.maven:patchouli-306770:7731017")
     implementation fg.deobf("curse.maven:curios-309927:6418456")
-    implementation fg.deobf("curse.maven:jei-238222:6600311")
+    implementation fg.deobf("curse.maven:jei-238222:9882487")
+    // JEI needs the Mezz Config library at runtime.
+    runtimeOnly fg.deobf("maven.modrinth:mezzconfig:wcPo3ErK")
     implementation fg.deobf("curse.maven:just-enough-professions-jep-417645:4587024")
     compileOnly fg.deobf("curse.maven:mekanism-268560:6552911")
     compileOnly fg.deobf("curse.maven:mekanism-generators-268566:6552914")
@@ -143,9 +145,9 @@ dependencies {
         runtimeOnly fg.deobf("curse.maven:mekanism-generators-268566:6552914")
     }
     implementation fg.deobf("curse.maven:moffs-addonapi-dynload-1242459:8143523")
-    compileOnly fg.deobf("curse.maven:psiex-1408745:8164937")
-    implementation fg.deobf("curse.maven:mantle-74924:7563777")
-    implementation fg.deobf("curse.maven:tinkers-construct-74072:7449219")
+    compileOnly fg.deobf("curse.maven:psiex-1408745:9488806")
+    implementation fg.deobf("curse.maven:mantle-74924:9446748")
+    implementation fg.deobf("curse.maven:tinkers-construct-74072:8944121")
     implementation fg.deobf("maven.modrinth:gu7yAYhd:m0egtvtI")
     compileOnly fg.deobf("curse.maven:cucumber-272335:7180783")
     compileOnly fg.deobf("curse.maven:mystical-agriculture-246640:8034376")
@@ -167,8 +169,8 @@ dependencies {
     runtimeOnly fg.deobf("curse.maven:server-tab-info-291788:4594932")
     runtimeOnly fg.deobf("curse.maven:mmmmmmmmmmmm-225738:6860192")
     runtimeOnly fg.deobf("curse.maven:selene-499980:6933139")
-    runtimeOnly fg.deobf("curse.maven:ticex-tinkers-construct-ex-1242469:7913989")
-    runtimeOnly fg.deobf("curse.maven:jade-324717:6271651")
+    runtimeOnly fg.deobf("curse.maven:ticex-tinkers-construct-ex-1242469:9406206")
+    runtimeOnly fg.deobf("curse.maven:jade-324717:8479276")
     //runtimeOnly fg.deobf("curse.maven:nuclearcraft-neoteric-840010:8581060")
     if (providers.gradleProperty("psitweaks.includeProductiveBeesInRuns").orElse("true").get().toBoolean()) {
         runtimeOnly fg.deobf("curse.maven:productivebees-377897:5566102")
@@ -181,7 +183,7 @@ dependencies {
     }
     runtimeOnly fg.deobf("curse.maven:geckolib-388172:6920925")
     // runtimeOnly fg.deobf("curse.maven:ars-nouveau-401955:6688854")
-    compileOnly fg.deobf("curse.maven:emi-580555:6420945")
+    compileOnly fg.deobf("curse.maven:emi-580555:8081375")
     // runtimeOnly fg.deobf("curse.maven:emi-professions-emip-1065904:7279969")
     // runtimeOnly fg.deobf("curse.maven:projecte-226410:4901949")
     runtimeOnly fg.deobf("curse.maven:applied-energistics-2-223794:7096071")
