@@ -398,7 +398,7 @@ public final class PsitweaksItems {
             "zone_receiver",
             () -> new ItemZoneReceiver(new Item.Properties().stacksTo(1))
     );
-    /** デバッグ用: 見ている魔法式オブジェクトの耐久値を減らす。レシピはなく、クリエイティブのタブから取る。 */
+    /** デバッグ用: 見ている魔法式オブジェクトの耐久値を減らす。レシピはなく、クリエイティブのタブにも出さない（/give で取る）。 */
     public static final DeferredItem<ItemSpellGramIntegrityDebugger> SPELLGRAM_INTEGRITY_DEBUGGER = ITEMS.register(
             "spellgram_integrity_debugger",
             () -> new ItemSpellGramIntegrityDebugger(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))

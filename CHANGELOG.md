@@ -21,10 +21,9 @@
   + Zones periodically alter blocks at random and show integrity and usage when aiming at the core (floor magic circle resolution and particle limits can be adjusted in the client config)
   + Added the Zone Feeder (feeds stored FE into a Charged Zone to cover demand beyond its own capacity) and Zone Receiver (when carried or worn in a Curios slot, charges FE items in your inventory, armor, and Curios slots inside a Charged Zone)
 - Added Trick: Decontamination (with Mekanism; unlocked by research): places a Resident SpellGram core that weakens radiation sources within 32 blocks based on Cost
-- Added spell pieces and a debug item for SpellGram objects
+- Added spell pieces for SpellGram objects
   + Selector: Own Resident SpellGrams, Selector: SpellGram Integrity, Selector: SpellGram Integrity List
   + Trick: Recall SpellGram, Trick: Extend SpellGram, Trick: Circle Follow, Trick: Psi Bullet, Trick: Gram Demolition (unlocked by research)
-  + SpellGram Integrity Debugger (creative only)
 - Added utility spell pieces
   + Trick: Ender Chest (unlocked by research), Trick: Crafting Table, Trick: Harvest, Trick: Harvest Sequence, Trick: Mass Harvest, Trick: Shear, Trick: Breed, and Operator: Connected Blocks
 - Added Constant: Signed Wrapper: computes spell stats from Constant while clamping Target to ±Constant at cast time without dropping its sign
