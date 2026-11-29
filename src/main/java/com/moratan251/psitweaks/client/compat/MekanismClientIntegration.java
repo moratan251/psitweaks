@@ -10,6 +10,7 @@ import com.moratan251.psitweaks.client.render.item.block.RenderTranscendentEnerg
 import com.moratan251.psitweaks.client.render.tile.ProgramHologramGlyphs;
 import com.moratan251.psitweaks.client.render.tile.RenderAutonomousCaster;
 import com.moratan251.psitweaks.client.render.tile.RenderProgramResearcher;
+import com.moratan251.psitweaks.client.render.tile.RenderTranscendentEnergyCube;
 import com.moratan251.psitweaks.common.caster.VirtualCad;
 import com.moratan251.psitweaks.common.items.PsitweaksDataComponents;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
@@ -82,6 +83,7 @@ public final class MekanismClientIntegration {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.AUTONOMOUS_CASTER.get(), RenderAutonomousCaster::new);
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.PROGRAM_RESEARCHER.get(), RenderProgramResearcher::new);
+        event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.TRANSCENDENT_ENERGY_CUBE.get(), RenderTranscendentEnergyCube::new);
     }
 
     private static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {

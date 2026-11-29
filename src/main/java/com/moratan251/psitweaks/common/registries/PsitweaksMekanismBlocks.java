@@ -1,6 +1,7 @@
 package com.moratan251.psitweaks.common.registries;
 
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.blocks.machine.BlockTranscendentEnergyCube;
 import com.moratan251.psitweaks.common.blocks.transmitter.BlockTranscendentCable;
 import com.moratan251.psitweaks.common.caster.AutonomousCasterSettings;
 import com.moratan251.psitweaks.common.items.block.ItemBlockTranscendentCable;
@@ -10,7 +11,6 @@ import com.moratan251.psitweaks.common.tile.machine.MaterialMutatorBlockEntity;
 import com.moratan251.psitweaks.common.tile.machine.ProgramResearcherBlockEntity;
 import com.moratan251.psitweaks.common.tile.machine.PsionicGeneratorBlockEntity;
 import com.moratan251.psitweaks.common.tile.machine.SculkEroderBlockEntity;
-import com.moratan251.psitweaks.common.tile.machine.TileEntityTranscendentEnergyCube;
 import java.util.Map;
 import java.util.function.Predicate;
 import mekanism.api.chemical.ChemicalStack;
@@ -123,9 +123,9 @@ public final class PsitweaksMekanismBlocks {
     public static final BlockRegistryObject<BlockTranscendentCable, ItemBlockTranscendentCable> TRANSCENDENT_CABLE =
             BLOCKS.register("transcendent_universal_cable", BlockTranscendentCable::new, ItemBlockTranscendentCable::new);
 
-    public static final BlockRegistryObject<BlockTile.BlockTileModel<TileEntityTranscendentEnergyCube, BlockTypeTile<TileEntityTranscendentEnergyCube>>, ItemBlockTranscendentEnergyCube> TRANSCENDENT_ENERGY_CUBE =
+    public static final BlockRegistryObject<BlockTranscendentEnergyCube, ItemBlockTranscendentEnergyCube> TRANSCENDENT_ENERGY_CUBE =
             BLOCKS.register("transcendent_energy_cube",
-                    () -> new BlockTile.BlockTileModel<>(PsitweaksMekanismBlockTypes.TRANSCENDENT_ENERGY_CUBE, properties -> properties),
+                    BlockTranscendentEnergyCube::new,
                     ItemBlockTranscendentEnergyCube::new)
                     // Discharge and charge: the slots of TileEntityTranscendentEnergyCube, as on Mekanism's energy cubes.
                     .forItemHolder(holder -> holder.addAttachmentOnlyContainers(ContainerType.ITEM, () -> ItemSlotsBuilder.builder()

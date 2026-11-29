@@ -106,6 +106,7 @@
 - Fixed Tunneler arrows piling up without despawning
 - Fixed Trick: Show Region outlines being invisible with pure-colored CADs such as white or red
 - Fixed attack spell aiming and Macro: Face Axial Offset / Face Axial Rotation not reaching the extended range of the Interference Range Extender
+- Fixed the Transcendent Energy Cube's hitbox and made it render its inner core when FE is stored
 - Fixed missing translations and text typos
 
 
