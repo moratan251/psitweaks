@@ -26,8 +26,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * those points instead of from the entity, before armour. The shield always takes a hit whole: one larger than the
  * points left breaks it, but none of that hit reaches the entity. A hit the shield takes causes no knockback, no hurt
  * flash and no hurt sound, only the honeycomb flash. Damage in {@code #psitweaks:bypasses_barrier}
- * (void, starvation, drowning, falling, poison and other damage over time) goes past it. A shielded entity does not
- * catch fire ({@code EntityBarrierFireMixin}).
+ * (void, starvation, drowning, falling, poison and other damage over time, and Psi's overload from casting beyond
+ * one's Psi) goes past it. A shielded entity does not catch fire ({@code EntityBarrierFireMixin}).
  */
 public final class BarrierShields {
     /** Shield points per point of Power, before the config multiplier. */

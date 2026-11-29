@@ -195,6 +195,7 @@ public class PsiTweaksTagsProvider implements DataProvider {
                 pseudoMeteor, microBlackHole, flareCircle, iceCircle, heatStorm, blizzard, rainstorm,
                 thundercloud, contaminatedStream);
         // Trick: Barrier does not absorb these: damage from inside the body or the world, not from an attack.
+        // Psi's overload is the price of casting beyond one's Psi, so a shield does not pay it either.
         tag(tags, "psitweaks", "bypasses_barrier",
                 tagRef("minecraft:bypasses_invulnerability"),
                 "minecraft:starve",
@@ -210,7 +211,8 @@ public class PsiTweaksTagsProvider implements DataProvider {
                 tagRef("neoforge:is_poison"),
                 "minecraft:on_fire",
                 "minecraft:dry_out",
-                carbonPoisoning);
+                carbonPoisoning,
+                "psi:psi_overload");
         // Trick: Hardening caps damage that armor reduces, and these even though they bypass armor.
         tag(tags, "psitweaks", "hardening_reduces",
                 "minecraft:fall",

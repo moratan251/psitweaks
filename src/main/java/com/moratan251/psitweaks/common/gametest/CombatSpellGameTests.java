@@ -128,6 +128,7 @@ import vazkii.psi.api.spell.SpellParam;
 import vazkii.psi.api.spell.SpellPiece;
 import vazkii.psi.api.spell.SpellRuntimeException;
 import vazkii.psi.common.item.base.ModItems;
+import vazkii.psi.common.lib.LibResources;
 import vazkii.psi.common.spell.operator.entity.PieceOperatorEntityLook;
 import vazkii.psi.common.spell.operator.entity.PieceOperatorEntityPosition;
 import vazkii.psi.common.spell.operator.entity.PieceOperatorFocusedEntity;
@@ -414,6 +415,22 @@ public final class CombatSpellGameTests {
         husk.hurt(sources.generic(), 3.0F);
         helper.assertTrue(near(husk.getHealth(), 16) && near(shield(husk), 8),
                 "A weaker hit during the cooldown must cost nothing: shield " + shield(husk));
+        helper.succeed();
+    }
+
+    /** Psi's overload, the price of casting beyond one's Psi, comes from within: the shield does not take it. */
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void barrierShieldLetsPsiOverloadThrough(GameTestHelper helper) throws Exception {
+        var player = caster(helper, new BlockPos(0, 0, 0), "barrier-overload");
+        var husk = husk(helper, new BlockPos(2, 0, 2), false);
+        barrier(Map.of(TARGET, husk, POWER, 1.0)).execute(new SpellContext().setPlayer(player));
+        helper.assertTrue(near(shield(husk), 10), "Power 1 must raise a shield of 10: " + shield(husk));
+
+        var overload = new DamageSource(helper.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(LibResources.PSI_OVERLOAD));
+        husk.hurt(overload, 6.0F);
+        helper.assertTrue(near(husk.getHealth(), 14) && near(shield(husk), 10),
+                "Psi overload must bypass the shield: health " + husk.getHealth() + ", shield " + shield(husk));
         helper.succeed();
     }
 
