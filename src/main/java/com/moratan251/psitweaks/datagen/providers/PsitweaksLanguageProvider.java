@@ -709,7 +709,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addEffect(root, "hardening", "Hardening", "硬化");
         addEffect(root, "radiation_filter", "Radiation Filter", "放射線フィルタ");
         addEffect(root, "carbon_poisoning", "Carbon Poisoning", "炭素中毒");
-        addEffect(root, "torpor", "Torpor", "鈍化");
+        addEffect(root, "torpor", "Torpor", "減速");
 
         addSpellPieces(root);
         addSpellPiecesBook(root);
@@ -2272,7 +2272,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         // 減速領域
         addBookPage(root, "trick_deceleration_zone.0",
                 "Applies Torpor to living beings inside, heavily reducing movement and flying speed (and players' attack speed) according to Power. Spares you, pets, allies, and bosses.$(p)Also slows projectiles inside every tick (excluding magic projectiles). Does not cancel out Acceleration Zones. See $(l:psitweaks/zone_magic)Zone Magic$(/l) for shared rules.",
-                "範囲内の生物に鈍化を与え, 「威力」に応じて移動・飛行速度 (プレイヤーは攻撃速度も) を大きく下げます. 術者・ペット・味方・ボスには効きません.$(p)範囲内の飛び道具も毎 tick 減速します (魔法の弾などは対象外). 加速領域とは打ち消し合いません. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
+                "範囲内の生物に減速の効果を与え, 「威力」に応じて移動・飛行速度 (プレイヤーは攻撃速度も) を大きく下げます. 術者・ペット・味方・ボスには効きません.$(p)範囲内の飛び道具も毎 tick 減速します (魔法の弾などは対象外). 加速領域とは打ち消し合いません. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
 
         // 作動式: 除染（領域ではない常駐魔法式）
         addBookPage(root, "trick_decontamination.0",

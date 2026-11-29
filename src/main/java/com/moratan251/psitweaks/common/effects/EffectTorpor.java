@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * 鈍化（Torpor）: 減速領域の中の生き物にかける。強さ（レベル = 増幅値 + 1）1 ごとに、移動速度と飛ぶ速さを 1%、攻撃速度
+ * 効果「減速」（Torpor）: 減速領域の中の生き物にかける。強さ（レベル = 増幅値 + 1）1 ごとに、移動速度と飛ぶ速さを 1%、攻撃速度
  * （プレイヤー）を 0.6% 下げる。減速領域は中の威力 P に対してレベル P × 5 でかけるので、移動速度は P × 5%、攻撃速度は
  * P × 3% 下がる（{@code EntityDecelerationZone#amplifierFor}）。
  */

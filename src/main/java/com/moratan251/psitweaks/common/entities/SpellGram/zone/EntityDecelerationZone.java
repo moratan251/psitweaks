@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * 作動式: 減速領域（Deceleration Zone）の範囲。
  * <ul>
- *   <li>中の生き物（攻撃術式の共通ルールで選ぶ、{@link #followsAttackRules}）に鈍化（{@code EffectTorpor}）をかけ続ける。
+ *   <li>中の生き物（攻撃術式の共通ルールで選ぶ、{@link #followsAttackRules}）に効果「減速」（{@code EffectTorpor}）をかけ続ける。
  *   移動速度と飛ぶ速さは 中の威力 × 5%、プレイヤーの攻撃速度は 中の威力 × 3% 下がる。出ると {@link #EFFECT_TICKS} で切れる。</li>
  *   <li>プレイヤー以外の生き物は、毎 tick 速さも (1 − 中の威力 × 0.025) 倍にする（属性を見ずに動く mob のため）。飛ぶもの以外は
  *   横の速さだけ（跳ぶ・落ちるのは変えない）。</li>
@@ -50,9 +50,9 @@ public class EntityDecelerationZone extends SpellGramZone {
     private static final int LIGHT_DUST_EVERY = 3;
     /** 威力の既定値（置く前に設定しなかったとき、中の威力）。 */
     public static final float DEFAULT_POWER = 5.0F;
-    /** 鈍化をかけ直す間隔の目安（tick）: 残りがこれより短くなったらかけ直す。 */
+    /** 減速の効果をかけ直す間隔の目安（tick）: 残りがこれより短くなったらかけ直す。 */
     public static final int REFRESH_INTERVAL = 10;
-    /** 鈍化をかける長さ（tick）。範囲を出てから切れるまで。 */
+    /** 減速の効果をかける長さ（tick）。範囲を出てから切れるまで。 */
     public static final int EFFECT_TICKS = 15;
     /** 中の威力 1 あたりの、移動速度・飛ぶ速さの下げ幅。 */
     public static final double MOVEMENT_SLOW_PER_POWER = 0.05;
@@ -85,7 +85,7 @@ public class EntityDecelerationZone extends SpellGramZone {
         return power;
     }
 
-    /** 中の威力 {@code power} でかける鈍化の増幅値: レベル（増幅値 + 1）= 中の威力 × 5（移動速度はレベル 1 で 1% 下がる）。 */
+    /** 中の威力 {@code power} でかける減速の効果の増幅値: レベル（増幅値 + 1）= 中の威力 × 5（移動速度はレベル 1 で 1% 下がる）。 */
     public static int amplifierFor(float power) {
         return Math.max(0, Math.round(Math.max(0.0F, power) * 5.0F) - 1);
     }
@@ -100,7 +100,7 @@ public class EntityDecelerationZone extends SpellGramZone {
         return Math.max(0.0, 1.0 - Math.max(0.0F, power) * PROJECTILE_DRAG_PER_POWER);
     }
 
-    /** ボス（タグ {@code #c:bosses}）には、鈍化も速さの引き下げもかけない。 */
+    /** ボス（タグ {@code #c:bosses}）には、減速の効果も速さの引き下げもかけない。 */
     public static boolean isExempt(Entity entity) {
         return entity.getType().is(Tags.EntityTypes.BOSSES);
     }
@@ -116,7 +116,7 @@ public class EntityDecelerationZone extends SpellGramZone {
         return true;
     }
 
-    /** 毎 tick（鈍化はかけ直しの間隔ごと、速さの引き下げは毎 tick）。 */
+    /** 毎 tick（減速の効果はかけ直しの間隔ごと、速さの引き下げは毎 tick）。 */
     @Override
     protected int effectInterval() {
         return 1;

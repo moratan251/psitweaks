@@ -26,7 +26,7 @@
   + Trick: Recall SpellGram, Trick: Extend SpellGram, Trick: Circle Follow, Trick: Psi Bullet, Trick: Gram Demolition (unlocked by research)
   + SpellGram Integrity Debugger (creative only)
 - Added utility spell pieces
-  + Trick: Ender Chest (unlocked by research), Trick: Crafting Table, Trick: Harvest, Trick: Harvest Sequence, Trick: Mass Harvest, Trick: Shear, Trick: Breed, and Operator: Connected Blocks (harvested and sheared drops go straight into the caster's inventory)
+  + Trick: Ender Chest (unlocked by research), Trick: Crafting Table, Trick: Harvest, Trick: Harvest Sequence, Trick: Mass Harvest, Trick: Shear, Trick: Breed, and Operator: Connected Blocks
 - Added Constant: Signed Wrapper: computes spell stats from Constant while clamping Target to ±Constant at cast time without dropping its sign
 - Added list, matrix, and math operators
   + List filtering and ranking: Operator: List Keep Name Matches, List Remove Name Matches, List Keep By Distance, Distance-Ranked Element, List Keep In Value Range, List Keep By Value, and Value-Ranked Element
@@ -36,30 +36,30 @@
 - Added the Autonomous Caster (with Mekanism)
   + Converts Psionic Echo Gas into Psi to automatically cast spells from up to 12 Spell Bullets, with 36 item slots and a fixed internal CAD (Loopcast Spell Bullets are not supported)
   + Includes a pinnable settings window, a sight visualization tab, and an operation log for spell errors and warnings; retains internal Psi, settings, and CAD memory when picked up
-  + Added 10 dedicated upgrades (up to 3 per machine, 1 of each kind; Interference Range extends spell range)
+  + Added 10 dedicated upgrades
   + Restricted to the owner and their team; also added Selector: Autonomous Caster Position
 - Added advancements
-  + Added a dedicated Psi: Magian Panoply advancement tab with 23 advancements (excluding the root) covering materials, CAD assemblies, machines, Transcendent Spell Bullet, and hidden advancements
+  + Added a dedicated Psi: Magian Panoply advancement tab with 23 advancements covering materials, CAD assemblies, machines, Transcendent Spell Bullet, and hidden advancements
   + Added Japanese translations for Psi's own advancements
 
 ##### Changed
-- Renamed the mod's display name from "Psi: Tweaks and Additions" to "Psi: Magian Panoply" (shortened to "Magian Panoply" in the guide book, with `(MP)` on overridden pieces; mod ID and internal IDs are unchanged)
+- Renamed the mod's display name from "Psi: Tweaks and Additions" to "Psi: Magian Panoply" (mod ID and internal IDs are unchanged)
 - Unified attack spell hit rules
-  + Attack spells, beams, spell circles, and projectiles no longer hit the caster, pets, or same-team allies (regardless of friendly fire), nor players when PvP is disabled; Blaze Ball, Dry Meteor, and Aqua Cutter projectiles pass through allies
+  + Attack spells, beams, spell circles, and projectiles no longer hit the caster, pets, or same-team allies, nor players when PvP is disabled (spell projectiles pass through allies)
   + Attack spells (including Trick: Guillotine) now work on bosses such as the Wither and Ender Dragon, as well as riding or sleeping creatures
-  + Attack spells and spell circles can now destroy End Crystals (the resulting explosion spares the caster, pets, allies, and players when PvP is disabled)
+  + Attack spells and spell circles can now destroy End Crystals
 - Reorganized SpellGram objects
-  + Unified Resident SpellGrams (Fire Circle, Ice Circle, zones, Decontamination, and Parade's decoy image), the Meteor Line night, and Micro Black Hole as SpellGram objects
-  + Added integrity determined by Phenomenon Interference when placed (Resident SpellGrams also decay over time; aiming at the core shows integrity and the object disappears when depleted)
-  + Immune to ordinary attacks and Psi movement tricks (except your own circles), not saved with chunks, and removed when the caster logs out or changes dimension
+  + Expanded "SpellGram objects" beyond the two existing circles to include zone cores, Parade's image, and entities placed by certain attack spells. They have integrity and can be worn down and destroyed by Trick: Psi Bullet, Trick: Gram Demolition, and similar spells
+  + Long-lived SpellGram objects such as zones, circles, and Parade's image are classified as "Resident SpellGrams", remaining in the world while their integrity decays over time
+  + Immune to ordinary attacks and Psi movement tricks (except your own circles). Not saved with chunks, and removed on logout or dimension change
   + Limited Resident SpellGrams to 32 per player or Autonomous Caster, removing the oldest when exceeded (configurable)
 - Remade and adjusted existing spell pieces
-  + Trick: Barrier: remade as a 1-minute damage-absorbing shield scaled by Phenomenon Interference (a shield-breaking hit does not bleed through to health; removed the Time input, existing spells still load). Added a configurable HUD indicator and Selector: Barrier Amount
-  + Trick: Parade: remade into a Resident SpellGram decoy image that follows the caster (up to 240 s, with an optional Direction input to fix its offset). Hostile creatures including bosses target the image, and stray hits on the caster are evaded by chance. Other players cannot see the caster, and spells targeting the caster redirect to the image. Added a configurable HUD indicator and moved behind research
+  + Trick: Barrier: remade as a 1-minute damage-absorbing shield. Added Selector: Barrier Amount
+  + Trick: Parade: remade into a Resident SpellGram decoy image that follows the caster (up to 240 s, with an optional Direction input to fix its offset). Hostile creatures including bosses target the image, and stray hits on the caster are evaded by chance. Other players cannot see the caster, and spells targeting the caster's position redirect to the image. Moved behind research
   + Trick: Meteor Line: rebuilt to cover a 16–32 block radius in a sphere of night and rain streaks of light even under roofs (Potency 1428 → 1400, Cost 12000 → 12500)
   + Trick: Cocytus: removed the target input (existing spells still load) and rebuilt to blow a blizzard forward that permanently freezes caught mobs in ice without dealing damage (sparing players, pets, allies, and newly spawned Withers; Cost 5000 → 10000)
-  + Trick: Fire Circle / Ice Circle: added a Time input (1–120 s), scaled damage with Cost, applied armor reduction, prevented multi-hits from identical circles, and allowed opposing Interference Zones to suppress them. Switched to dedicated damage types (blocked by Barrier, credited to the caster); Ice Circle no longer builds up freezing indefinitely and now turns water into Frosted Ice
-  + Trick: Aqua Cutter: updated with crescent water blade visuals and hit splashes; wets targets for 4 s (preventing fire), or extinguishes burning targets for 1.25x damage instead
+  + Trick: Fire Circle / Ice Circle: added a Time input (1–120 s), scaled damage with Cost, applied armor reduction, prevented multi-hits from identical circles, and allowed opposing Interference Zones to suppress them. Ice Circle no longer builds up freezing indefinitely and now turns water into Frosted Ice
+  + Trick: Aqua Cutter: updated with crescent water blade visuals and hit splashes; wets targets for 4 s, or extinguishes burning targets for 1.25x damage instead
   + Trick: Blaze Ball / Aqua Cutter / Dry Meteor: added optional Position and Direction inputs
   + Trick: Active Air Mine: updated with spherical shockwave visuals and a dedicated damage type
   + Trick: Hardening / Radiation Filter / Flight / Block Freeze: Hardening now caps each hit at `12 - 2 × Power` (1 at Power 6+) and applies only to armor-reducible, fall, and wall-impact damage. Hardening, Radiation Filter, and Flight effects are no longer cleared by Milk Buckets. Block Freeze now freezes only water and lava source blocks
@@ -69,7 +69,7 @@
   + Renamed the attribute "Spell Damage Factor" to "Phenomenon Interference" (ID unchanged)
   + Sorcery Booster: limited to 1 equipped in the Magic Calculation Area slot
   + Phenomenon Interference Enhancement Unit: changed Phenomenon Interference bonus per unit from +15% to +7.5%
-  + Dimensional Crystal: now always glows, reduced drop chance on cast to 1/10, and plays a sound with an actionbar notice when obtained
+  + Dimensional Crystal: reduced drop chance on cast to 1/10, and plays a sound with an actionbar notice when obtained
   + Buffed Psi's CAD Assemblies: Ebony Psimetal CAD Assembly Potency 350 → 450, Ivory Psimetal CAD Assembly Potency 320 → 400
   + Unified spell error and warning formatting, and displayed warnings with their grid position under error suppression like Psi errors
 - Updated machines, recipes, visuals, and guide book
@@ -90,9 +90,9 @@
 - Fixed mouse-wheel scrolling failing when the piece list overlaps the cost display, and Enter placing a piece from page 1 while viewing a later page
 
 ##### Fixed
-- Fixed server crashes and freezes from constant-only spells (chained Format String replacements, wildcard matching, value overflows, and unbounded list growth) and added a per-cast pattern comparison limit
-- Fixed item duplication and loss issues (Portable CAD Assembler on disconnect/death, Gravstringer fan-shooting Tunnelers, Ideaspace Storage crafting grid leftovers on disconnect/death, and clicking on the Ideaspace Storage side button column or crafting panel)
-- Fixed missing range and protection checks on block/entity spells (Trick: Block Interact, Block Freeze, Block Melt, Material Mutation, Ideaspace Storage - Deposit / Withdraw in FE mode, and Selector: Stored Entity)
+- Fixed server crashes and freezes from constant-only spells (chained Format String replacements, wildcard matching, etc.) and added a per-cast pattern comparison limit
+- Fixed item duplication and loss issues (such as Portable CAD Assembler on disconnect/death)
+- Fixed missing range and protection checks on block/entity spells (such as Trick: Block Interact, Block Freeze, and Block Melt)
 - Fixed read-only entity spell pieces failing with an error when targets include bosses or riding creatures
 - Fixed projectile attack spells (Trick: Dry Meteor and Aqua Cutter) and bow spells failing to hit Ender Dragon parts
 - (1.21.1) Fixed Trick: Radiation Filter having no effect

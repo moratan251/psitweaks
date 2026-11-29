@@ -49,7 +49,7 @@ public final class DecelerationZoneGameTests {
     }
 
     /**
-     * 鈍化のレベルは 中の威力 × 5 で、移動速度・飛ぶ速さは 中の威力 × 5%、攻撃速度は 中の威力 × 3% 下がる。プレイヤー以外の
+     * 減速の効果のレベルは 中の威力 × 5 で、移動速度・飛ぶ速さは 中の威力 × 5%、攻撃速度は 中の威力 × 3% 下がる。プレイヤー以外の
      * 速さは毎 tick 1 − 中の威力 × 0.025 倍、飛び道具は 1 − 中の威力 × 0.04 倍。
      */
     @GameTest(template = TEMPLATE, batch = "psitweaks_zone_deceleration_numbers")
@@ -150,7 +150,7 @@ public final class DecelerationZoneGameTests {
 
     /**
      * プレイヤー以外の生き物は、毎 tick 速さも下がる（威力 10 で 0.65 倍）。重力のないハスク 2 体に同じ横の速さを与え、範囲の中の
-     * ものだけが外のものより遅くなる。範囲を出ると鈍化は 15 tick で切れ、移動速度が戻る。
+     * ものだけが外のものより遅くなる。範囲を出ると減速の効果は 15 tick で切れ、移動速度が戻る。
      */
     @GameTest(template = TEMPLATE, batch = "psitweaks_zone_deceleration_mobs", timeoutTicks = 100)
     public static void decelerationDragsMobsAndWearsOffOutside(GameTestHelper helper) {
