@@ -5,11 +5,11 @@ import com.moratan251.psitweaks.api.PsitweaksListAdapters;
 import com.moratan251.psitweaks.api.value.BlockValue;
 import com.moratan251.psitweaks.api.value.BlockValueHelper;
 import com.moratan251.psitweaks.api.value.ContextualValue;
+import com.moratan251.psitweaks.client.spells.DisplayNameClientTranslation;
 import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import com.moratan251.psitweaks.common.spells.translation.DisplayNameTranslationRepository;
 import com.moratan251.psitweaks.common.spells.util.ReadOnlyTargets;
 import com.moratan251.psitweaksqol.api.StringSpellHelper;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -143,44 +143,9 @@ public final class DisplayNameTargetHelper {
         if (FMLEnvironment.dist != Dist.CLIENT || key == null || key.isBlank()) {
             return null;
         }
-        String selectedLanguage = clientSelectedLanguage();
-        if (selectedLanguage == null || !selectedLanguage.equals(language)) {
-            return null;
-        }
-
         try {
-            Class<?> i18nClass = Class.forName("net.minecraft.client.resources.language.I18n");
-            Method exists = i18nClass.getMethod("exists", String.class);
-            if (!Boolean.TRUE.equals(exists.invoke(null, key))) {
-                return null;
-            }
-            Method get = i18nClass.getMethod("get", String.class, Object[].class);
-            Object translated = get.invoke(null, key, (Object) args);
-            return translated instanceof String text ? text : null;
-        } catch (ReflectiveOperationException | LinkageError ignored) {
-            return null;
-        }
-    }
-
-    private static String clientSelectedLanguage() {
-        try {
-            Class<?> minecraftClass = Class.forName("net.minecraft.client.Minecraft");
-            Method getInstance = minecraftClass.getMethod("getInstance");
-            Object minecraft = getInstance.invoke(null);
-            if (minecraft == null) {
-                return null;
-            }
-
-            Method getLanguageManager = minecraftClass.getMethod("getLanguageManager");
-            Object languageManager = getLanguageManager.invoke(minecraft);
-            if (languageManager == null) {
-                return null;
-            }
-
-            Method getSelected = languageManager.getClass().getMethod("getSelected");
-            Object selected = getSelected.invoke(languageManager);
-            return selected instanceof String language ? language.toLowerCase(Locale.ROOT) : null;
-        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return DisplayNameClientTranslation.translate(language, key, args);
+        } catch (RuntimeException | LinkageError ignored) {
             return null;
         }
     }

@@ -1858,6 +1858,33 @@ public final class CombatSpellGameTests {
         shootTheDragonsHead(helper, player, shot, "psitweaks_aqua_cutter_dragon");
     }
 
+    /**
+     * Aqua Cutter's water blade bursts where it hits and takes the place of the throwable's own hit, as on 1.21.1: a
+     * target block it hits gives no redstone signal.
+     */
+    @GameTest(template = TEMPLATE, batch = BATCH + "_aqua_cutter_target", timeoutTicks = 60)
+    public static void aquaCutterLeavesTheVanillaHitOfABlockOut(GameTestHelper helper) {
+        var player = caster(helper, new BlockPos(0, 0, 0), "aqua-cutter-target");
+        BlockPos target = new BlockPos(2, 1, 4);
+        helper.setBlock(target, Blocks.TARGET);
+        var shot = new EntityAquaCutterProjectile(helper.getLevel(), player);
+        shot.getPersistentData().putBoolean(AquaCutterProjectileHandler.TAG_AQUA_CUTTER, true);
+        shot.getPersistentData().putFloat(AquaCutterProjectileHandler.TAG_AQUA_CUTTER_DAMAGE, 1.0F);
+        Vec3 start = helper.absoluteVec(new Vec3(2.5, 1.5, 1.5));
+        shot.moveTo(start.x, start.y, start.z, 0.0F, 0.0F);
+        shot.setDeltaMovement(0.0, 0.0, 0.8);
+        helper.getLevel().addFreshEntity(shot);
+        int[] signal = {0};
+        helper.onEachTick(() -> signal[0] = Math.max(signal[0],
+                helper.getBlockState(target).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWER)));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(shot.isRemoved(), "The blade must burst on the target block"))
+                .thenIdle(5)
+                .thenExecute(() -> helper.assertTrue(signal[0] == 0,
+                        "The target block must give no signal for the blade, got " + signal[0]))
+                .thenSucceed();
+    }
+
     /** A spell on a bow arrow that hits a part of the Ender Dragon takes the dragon as its attack target. */
     @GameTest(template = TEMPLATE, batch = BATCH + "_dragon_bow")
     public static void bowSpellsTakeTheEnderDragonAsTheAttackTarget(GameTestHelper helper) {
@@ -2642,6 +2669,41 @@ public final class CombatSpellGameTests {
                         "The collapse hits once, health " + husk.getHealth()))
                 .thenExecute(() -> GameTestPlayers.remove(helper, player))
                 .thenSucceed();
+    }
+
+    /**
+     * マイクロブラックホールが打ち消すのは、生物にかかっている重力だけ。重力のない生物（NoGravity）は持ち上げない（1.21.1 の
+     * {@code getGravity} と同じ）。穴の中心の高さに浮かせた生物の体の中心が、中心より上へずれていかないことで確かめる。直す前は
+     * 平均 0.3 ブロック、最大 0.6 ブロック上へずれた（重力のある生物は平均 0.05 ブロック）。
+     */
+    @GameTest(template = TEMPLATE, batch = BLACK_HOLE_BATCH + "_no_gravity", timeoutTicks = 120)
+    public static void microBlackHoleDoesNotLiftCreaturesWithoutGravity(GameTestHelper helper) throws Exception {
+        wallIn(helper);
+        ServerPlayer player = GameTestPlayers.inLevel(helper, "black_hole_no_gravity_caster", new Vec3(0.5, 0.0, 4.5));
+        // 体の中心が穴の中心（高さ 1.5）にくる、重力のない、動き回らないハスク。
+        var husk = husk(helper, new Vec3(1.0, 1.5 - EntityType.HUSK.getHeight() * 0.5, 2.5), true);
+        husk.setNoGravity(true);
+        Vec3 center = helper.absoluteVec(new Vec3(2.5, 1.5, 2.5));
+        microBlackHole(Map.of(POSITION, vector(center), POWER, 1.0, RADIUS, 16.0)).execute(new SpellContext().setPlayer(player));
+        // 5〜80 tick 目に、体の中心が穴の中心より上にずれた最大と合計。
+        double[] rise = {Double.NEGATIVE_INFINITY, 0.0};
+        int[] ticks = {0};
+        helper.onEachTick(() -> {
+            ticks[0]++;
+            if (ticks[0] >= 5 && ticks[0] <= 80) {
+                double above = CombatSpellHelper.center(husk).y - center.y;
+                rise[0] = Math.max(rise[0], above);
+                rise[1] += above;
+            }
+        });
+        helper.runAfterDelay(85, () -> {
+            double average = rise[1] / 76.0;
+            GameTestPlayers.remove(helper, player);
+            helper.assertTrue(average < 0.15 && rise[0] < 0.3,
+                    "A creature without gravity must not be lifted: it rose " + average + " on average and "
+                            + rise[0] + " at most above the centre");
+            helper.succeed();
+        });
     }
 
     /**

@@ -120,7 +120,7 @@ public abstract class PiecePanelWidgetEnglishSearchMixin {
                 continue;
             }
 
-            // Piece id filter syntax: @<piece_path>.
+            // Mod filter syntax: @<mod namespace>.
             if (token.startsWith("@")) {
                 String pieceIdToken = token.substring(1);
                 if (pieceIdToken.isEmpty()) {
@@ -128,17 +128,17 @@ public abstract class PiecePanelWidgetEnglishSearchMixin {
                 }
 
                 ResourceLocation pieceKey = PsiAPI.getSpellPieceKey(piece.getClass());
-                String piecePath = pieceKey == null ? null : pieceKey.getPath();
-                if (piecePath == null) {
+                String pieceNamespace = pieceKey == null ? null : pieceKey.getNamespace();
+                if (pieceNamespace == null) {
                     return 0;
                 }
 
-                int pathMatch = psitweaks$invokeRankTextToken(piecePath, pieceIdToken);
-                if (pathMatch <= 0) {
+                int namespaceMatch = psitweaks$invokeRankTextToken(pieceNamespace, pieceIdToken);
+                if (namespaceMatch <= 0) {
                     return 0;
                 }
 
-                ranking += pathMatch;
+                ranking += namespaceMatch;
                 continue;
             }
 

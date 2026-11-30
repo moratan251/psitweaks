@@ -29,6 +29,7 @@ import mekanism.common.util.VoxelShapeUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import vazkii.psi.client.fx.SparkleParticleData;
 
@@ -153,7 +154,8 @@ public final class PsitweaksMekanismBlockTypes {
     public static final BlockTypeTile<TileEntityTranscendentEnergyCube> TRANSCENDENT_ENERGY_CUBE =
             BlockTileBuilder.createBlock(() -> PsitweaksMekanismTileEntityTypes.TRANSCENDENT_ENERGY_CUBE, MekanismLang.DESCRIPTION_ENERGY_CUBE)
                     .with(
-                            new AttributeStateFacing(),
+                            // Like Mekanism's energy cubes and 1.21.1, it also faces up and down.
+                            new AttributeStateFacing(BlockStateProperties.FACING),
                             Attributes.INVENTORY,
                             Attributes.SECURITY,
                             Attributes.REDSTONE,

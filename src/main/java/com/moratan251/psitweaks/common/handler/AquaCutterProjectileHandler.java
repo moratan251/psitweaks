@@ -55,7 +55,7 @@ public class AquaCutterProjectileHandler {
             Entity hit = entityHitResult.getEntity();
             if (hit instanceof Player && data.getBoolean(SpellSafetyUtils.NBT_SAFE_TO_PLAYERS)) {
                 projectile.discard();
-                event.setImpactResult(ProjectileImpactEvent.ImpactResult.DEFAULT);
+                event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
                 return;
             }
             strike(projectile, hit, Math.max(0.0F, data.getFloat(TAG_AQUA_CUTTER_DAMAGE)),
@@ -71,8 +71,10 @@ public class AquaCutterProjectileHandler {
             playSplashEffect(projectile, blockHitResult.getLocation(), face);
         }
 
+        // Any result but DEFAULT keeps the throwable from running its vanilla hit (a target block's signal, a bell, the
+        // vibration a sculk sensor hears), as cancelling the hit does on 1.21.1.
         projectile.discard();
-        event.setImpactResult(ProjectileImpactEvent.ImpactResult.DEFAULT);
+        event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
     }
 
     /**

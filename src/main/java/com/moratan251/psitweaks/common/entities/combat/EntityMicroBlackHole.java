@@ -369,7 +369,9 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         if (living instanceof FlyingMob || living.hasEffect(MobEffects.LEVITATION)) {
             return 0.0;
         }
-        double gravity = living.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get());
+        // 1.21.1 の Entity#getGravity と同じく、重力のない生物（Vex、Allay、NoGravity のモブ）には足さない。
+        double gravity = living.isNoGravity() ? 0.0
+                : living.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get());
         if (living.getDeltaMovement().y <= 0.0 && living.hasEffect(MobEffects.SLOW_FALLING)) {
             gravity = Math.min(gravity, 0.01);
         }

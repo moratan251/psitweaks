@@ -156,7 +156,11 @@ public class PsitweaksBlockStateProvider extends BlockStateProvider {
                 .partialState().with(facing, Direction.EAST)
                 .modelForState().modelFile(model).rotationY(90).addModel()
                 .partialState().with(facing, Direction.WEST)
-                .modelForState().modelFile(model).rotationY(270).addModel();
+                .modelForState().modelFile(model).rotationY(270).addModel()
+                .partialState().with(facing, Direction.UP)
+                .modelForState().modelFile(model).rotationX(270).addModel()
+                .partialState().with(facing, Direction.DOWN)
+                .modelForState().modelFile(model).rotationX(90).addModel();
         itemModels().getBuilder(name)
                 .parent(unchecked("builtin/entity"))
                 .transforms()

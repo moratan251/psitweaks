@@ -18,7 +18,7 @@ public class PieceTrickPhononMaser extends PieceTrick {
     public PieceTrickPhononMaser(Spell spell) {
         super(spell);
         this.setStatLabel(EnumSpellStat.POTENCY,
-                (new StatLabel("psi.spellparam.power", true)).mul(50.0).floor().add(500.0));
+                (new StatLabel("psi.spellparam.power", true)).mul(100.0).floor().add(650.0));
         this.setStatLabel(EnumSpellStat.COST,
                 (new StatLabel("psi.spellparam.power", true))
                         .mul(new StatLabel("psi.spellparam.time", true)).mul(700.0).floor());

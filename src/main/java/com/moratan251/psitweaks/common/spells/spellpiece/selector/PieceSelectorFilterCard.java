@@ -1,6 +1,7 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.selector;
 
 import com.moratan251.psitweaks.common.items.FilterCards;
+import com.moratan251.psitweaks.common.spells.SpellErrorWithArgs;
 import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -60,8 +61,8 @@ public class PieceSelectorFilterCard extends PieceSelector {
         int slot = slotNumber.intValue();
         ItemStack template = FilterCards.template(card, slot - 1);
         if (template.isEmpty()) {
-            // Psi 1.20.1 spell errors take no arguments, so the message cannot name the slot.
-            throw new SpellRuntimeException(ERROR_EMPTY_SLOT);
+            // Psi 1.20.1 spell errors take no arguments; SpellErrorWithArgs carries the slot into the message.
+            throw new SpellErrorWithArgs(ERROR_EMPTY_SLOT, slot);
         }
         return SpellItemValue.snapshot(template);
     }
