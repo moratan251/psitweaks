@@ -11,6 +11,7 @@ import com.moratan251.psitweaks.common.tier.TranscendentEnergyCubeTier;
 import java.util.EnumSet;
 import mekanism.api.Upgrade;
 import mekanism.api.energy.IEnergyConversionHelper;
+import mekanism.api.math.MathUtils;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.block.attribute.AttributeParticleFX;
 import mekanism.common.block.attribute.AttributeSideConfig;
@@ -18,6 +19,7 @@ import mekanism.common.block.attribute.AttributeStateFacing;
 import mekanism.common.block.attribute.AttributeTier;
 import mekanism.common.block.attribute.AttributeUpgradeSupport;
 import mekanism.common.block.attribute.Attributes;
+import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.blocktype.BlockTypeTile;
 import mekanism.common.content.blocktype.BlockTypeTile.BlockTileBuilder;
 import mekanism.common.lib.math.Pos3D;
@@ -38,6 +40,8 @@ public final class PsitweaksMekanismBlockTypes {
     /** プログラム研究台の容量（FE、2^31-1）。レシピの消費も FE/t で書く。時間加速で研究を縮めるとき、1 tick に使える電力はこの容量までになる。 */
     private static final long PROGRAM_RESEARCHER_STORAGE_FE = Integer.MAX_VALUE;
     private static final long MATERIAL_MUTATOR_STORAGE = 4_000_000L;
+    /** 物質変成機の消費電力は、Mekanism の化学注入室の消費電力の設定のこの倍数（既定で 400 J/t × 100 = 40,000 J/t）。 */
+    private static final long MATERIAL_MUTATOR_USAGE_MULTIPLIER = 100L;
     private static final long PSIONIC_GENERATOR_MAX_OUTPUT = 6_250L;
     private static final ILangEntry DESCRIPTION_SCULK_ERODER = () -> "description.psitweaks.sculk_eroder";
     private static final ILangEntry DESCRIPTION_PROGRAM_RESEARCHER = () -> "description.psitweaks.program_researcher";
@@ -113,7 +117,7 @@ public final class PsitweaksMekanismBlockTypes {
                             .addDense(new SparkleParticleData(0.7F, 0.35F, 0.75F, 1.0F, 8, 0.0D, -0.02D, 0.0D), 2, PsitweaksMekanismBlockTypes::machineFrontParticleOffset))
                     .withGui(() -> PsitweaksMekanismContainerTypes.MATERIAL_MUTATOR)
                     .withSound(MekanismSounds.CHEMICAL_INJECTION_CHAMBER)
-                    .withEnergyConfig(() -> 200L, () -> MATERIAL_MUTATOR_STORAGE)
+                    .withEnergyConfig(PsitweaksMekanismBlockTypes::materialMutatorUsage, () -> MATERIAL_MUTATOR_STORAGE)
                     .withComputerSupport("materialMutator")
                     .build();
 
@@ -180,6 +184,11 @@ public final class PsitweaksMekanismBlockTypes {
 
     private static long programResearcherStorage() {
         return IEnergyConversionHelper.INSTANCE.feConversion().convertFrom(PROGRAM_RESEARCHER_STORAGE_FE);
+    }
+
+    /** Mekanism の設定はブロックの登録の後に読み込むので、使うときに引く。 */
+    private static long materialMutatorUsage() {
+        return MathUtils.multiplyClamped(MekanismConfig.usage.chemicalInjectionChamber.get(), MATERIAL_MUTATOR_USAGE_MULTIPLIER);
     }
 
     private PsitweaksMekanismBlockTypes() {

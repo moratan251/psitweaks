@@ -7,7 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The items of psitweaks' Mekanism machines and the energy cube. */
+/** psitweaks' Mekanism machines, their items and the energy cube. */
 @GameTestHolder(Psitweaks.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class MachineItemGameTests {
@@ -30,6 +30,14 @@ public final class MachineItemGameTests {
     public static void brokenMachinesKeepTheirContents(GameTestHelper helper) {
         if (MekanismCompat.isMekanismLoaded()) {
             MachineItemSlotChecks.checkBrokenMachinesKeepTheirContents(helper);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void materialMutatorUsesHundredTimesInjectionChamberPower(GameTestHelper helper) {
+        if (MekanismCompat.isMekanismLoaded()) {
+            MachineEnergyChecks.checkMaterialMutatorUsage(helper);
         }
         helper.succeed();
     }
