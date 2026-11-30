@@ -946,7 +946,7 @@ public class PsiTweaksRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_wave_fragment", has(PsitweaksItems.WAVE_FRAGMENT.get()))
                 .save(consumer, ResourceLocation.fromNamespaceAndPath("psitweaks", "superstring"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.TUNNELER.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PsitweaksItems.TUNNELER.get(), 3)
                 .define('A', PsitweaksItems.QUANTIZE_ARROWHEAD.get())
                 .define('B', MekanismItems.HDPE_STICK)
                 .define('C', Items.FEATHER)

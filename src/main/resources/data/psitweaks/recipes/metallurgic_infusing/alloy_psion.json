@@ -16,7 +16,7 @@
         },
         "itemInput": {
           "ingredient": {
-            "item": "mekanism:alloy_atomic"
+            "item": "mekanism:alloy_reinforced"
           }
         },
         "output": {

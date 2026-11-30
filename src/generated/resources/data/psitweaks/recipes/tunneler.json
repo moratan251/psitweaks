@@ -28,6 +28,7 @@
           "C"
         ],
         "result": {
+          "count": 3,
           "item": "psitweaks:tunneler"
         },
         "show_notification": true

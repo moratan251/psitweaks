@@ -131,7 +131,7 @@ public final class PsiTweaksFallbackRecipeProvider implements DataProvider {
                         'B', ingredient("minecraft:blaze_rod"),
                         'C', ingredient("minecraft:feather")
                 ),
-                item("tunneler"), 1));
+                item("tunneler"), 3));
         add(recipes, "psionic_factor_ebony", surrounding(
                 item("psionic_factor"), item("enriched_ebony"), item("psionic_factor_ebony")));
         add(recipes, "psionic_factor_ivory", surrounding(
@@ -449,9 +449,8 @@ public final class PsiTweaksFallbackRecipeProvider implements DataProvider {
                 counted(item("heavy_psimetal"), 2),
                 counted(item("antinite_ingot"), 2)));
         addProgram(recipes, "program_micro_black_hole", List.of(
-                counted("minecraft:lodestone", 1),
                 counted(item("gravitized_plate"), 3),
-                counted("minecraft:nether_star", 2),
+                counted("minecraft:nether_star", 3),
                 counted(item("dimensional_crystal"), 2)));
         addProgram(recipes, "program_parade", List.of(
                 counted("minecraft:armor_stand", 2),

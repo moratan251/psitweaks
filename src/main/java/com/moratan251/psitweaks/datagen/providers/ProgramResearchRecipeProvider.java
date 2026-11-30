@@ -272,10 +272,9 @@ public final class ProgramResearchRecipeProvider {
 
         ProgramResearchRecipeBuilder.research(PsitweaksItems.PROGRAM_MICRO_BLACK_HOLE.get())
                 .requires(PsitweaksItems.PROGRAM_BLANK.get(), 1)
-                .requires(Items.LODESTONE, 1)
                 .requires(mekanism("pellet_antimatter"), 8)
                 .requires(PsitweaksItems.DIMENSIONAL_CRYSTAL.get(), 4)
-                .requires(Items.NETHER_STAR, 8)
+                .requires(Items.NETHER_STAR, 9)
                 .requires(PsitweaksItems.GRAVITIZED_PLATE.get(), 24)
                 .energyPerTick(40_000L)
                 .time(144_000)

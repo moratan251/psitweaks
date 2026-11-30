@@ -15,9 +15,6 @@
       "item": "psitweaks:program_blank"
     },
     {
-      "item": "minecraft:lodestone"
-    },
-    {
       "item": "psitweaks:gravitized_plate"
     },
     {
@@ -25,6 +22,9 @@
     },
     {
       "item": "psitweaks:gravitized_plate"
+    },
+    {
+      "item": "minecraft:nether_star"
     },
     {
       "item": "minecraft:nether_star"
