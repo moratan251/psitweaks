@@ -28,7 +28,8 @@ import java.util.function.BiPredicate;
 public class TileEntityMaterialMutator extends TileEntityAdvancedElectricMachine {
 
     private static final int BASE_TICKS_REQUIRED = 200;
-    private static final long GAS_TANK_CAPACITY = 1_010L;
+    /** 変成 1 回分（2000 mB）に少し余裕を足した量。 */
+    private static final long GAS_TANK_CAPACITY = 2_010L;
 
     public TileEntityMaterialMutator(BlockPos pos, BlockState state) {
         super(PsitweaksMekanismBlocks.MATERIAL_MUTATOR, pos, state, BASE_TICKS_REQUIRED);

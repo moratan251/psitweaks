@@ -42,7 +42,7 @@ public class ItemAutonomousCasterUpgrade extends Item {
         return switch (upgrade) {
             case PSI_CAPACITY -> Integer.toString(AutonomousCasterSettings.upgradePsiCapacity());
             case CONVERSION_SPEED -> Integer.toString(AutonomousCasterSettings.upgradeConversionSpeed());
-            case CONVERSION_EFFICIENCY -> decimal(AutonomousCasterSettings.upgradeConversionEfficiency());
+            case CONVERSION_EFFICIENCY -> decimal(AutonomousCasterSettings.upgradeConversionEfficiency() * 100.0D);
             case INTERFERENCE -> decimal(AutonomousCasterSettings.upgradeInterference() * 100.0D);
             case RANGE -> Integer.toString(AutonomousCasterSettings.upgradeRange());
             default -> Integer.toString(AutonomousCasterSettings.cadStatBonus(upgrade));

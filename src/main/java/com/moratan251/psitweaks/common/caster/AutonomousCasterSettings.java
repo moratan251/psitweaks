@@ -13,6 +13,8 @@ public final class AutonomousCasterSettings {
     /** 仕様上の連射上限。コンフィグでもこれより短くはできない。 */
     public static final int ABSOLUTE_MIN_CAST_INTERVAL = 4;
     public static final int MAX_CAST_INTERVAL = 72_000;
+    /** サイオン変換効率アップグレードで減らせる割合の上限。Psi 1 あたりのエコー消費はアップグレードなしの1割より下がらない。 */
+    public static final double MAX_UPGRADE_CONVERSION_EFFICIENCY = 0.9D;
 
     private AutonomousCasterSettings() {
     }
@@ -22,7 +24,7 @@ public final class AutonomousCasterSettings {
     }
 
     public static int echoPerOperation() {
-        return Math.max(1, safeInt(() -> PsitweaksConfig.COMMON.autonomousCasterEchoPerOperation.get(), 250));
+        return Math.max(1, safeInt(() -> PsitweaksConfig.COMMON.autonomousCasterEchoPerOperation.get(), 25));
     }
 
     public static int psiPerOperation() {
@@ -56,9 +58,10 @@ public final class AutonomousCasterSettings {
         return Math.max(0, safeInt(() -> PsitweaksConfig.COMMON.autonomousCasterUpgradeConversionSpeed.get(), 10));
     }
 
-    /** サイオン変換効率アップグレードで減る、Psi 1 あたりのエコー消費（mB）。 */
+    /** サイオン変換効率アップグレードで減る、Psi 1 あたりのエコー消費の割合（0.3 で -30%）。 */
     public static double upgradeConversionEfficiency() {
-        return Math.max(0.0D, safeDouble(() -> PsitweaksConfig.COMMON.autonomousCasterUpgradeConversionEfficiency.get(), 3.0D));
+        double ratio = safeDouble(() -> PsitweaksConfig.COMMON.autonomousCasterUpgradeConversionEfficiency.get(), 0.3D);
+        return Math.max(0.0D, Math.min(MAX_UPGRADE_CONVERSION_EFFICIENCY, ratio));
     }
 
     /** 事象干渉力アップグレードで詠唱主体の事象干渉力に足す値（0.3 で +30%）。 */

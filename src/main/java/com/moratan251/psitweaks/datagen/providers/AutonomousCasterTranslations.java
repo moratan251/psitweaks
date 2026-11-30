@@ -148,7 +148,7 @@ final class AutonomousCasterTranslations {
         put(tooltip + "memory", "Memory +%s", "メモリ +%s");
         put(tooltip + "psi_capacity", "Max Psi +%s", "最大Psi +%s");
         put(tooltip + "conversion_speed", "Psi conversion +%s/t", "Psi変換速度 +%s/t");
-        put(tooltip + "conversion_efficiency", "Echo per Psi -%s mB", "Psi 1あたりのエコー消費 -%s mB");
+        put(tooltip + "conversion_efficiency", "Echo per Psi -%s%%", "Psi 1あたりのエコー消費 -%s%%");
         put(tooltip + "interference", "Phenomenon Interference +%s%%", "事象干渉力 +%s%%");
         put(tooltip + "range", "Spell range +%s blocks", "術式の射程 +%sブロック");
         put(tooltip + "usage",
@@ -232,8 +232,8 @@ final class AutonomousCasterTranslations {
                 "Psi per tick the upgrade adds to the recovery.",
                 "アップグレードで増える, 1tickに回復するPsiです.");
         configValue("upgrade_conversion_efficiency", "Psyon Conversion Efficiency Upgrade", "サイオン変換効率アップグレード",
-                "Psionic Echo Gas (mB) per Psi the upgrade saves. The cost never drops below a tenth of the base.",
-                "アップグレードで減る, Psi 1あたりの気化サイオニックエコーの量(mB)です. 基本値の1割より少なくはなりません.");
+                "Share of the Psionic Echo Gas per Psi the upgrade saves (0.3 is -30%%). Up to 0.9.",
+                "アップグレードで減る, Psi 1あたりの気化サイオニックエコーの割合です(0.3で-30%%). 0.9まで設定できます.");
         configValue("upgrade_interference", "Phenomenon Interference Upgrade", "事象干渉力アップグレード",
                 "Phenomenon Interference the upgrade adds to the machine's caster (0.3 is +30%%).",
                 "アップグレードで詠唱主体の事象干渉力に足す値です(0.3で+30%%).");
@@ -273,10 +273,10 @@ final class AutonomousCasterTranslations {
                         + "右の$(item)アップグレード$(0)タブに専用アップグレードを3つまで搭載でき, 着色器はゲージ右下のスロットに入れます.$(p)"
                         + "下段36スロットは術者のインベントリで, 最下段がホットバーです. $(item)設定$(0)で選んだスロットを CAD の右隣として扱い, 入りきらないアイテムは機械の前に落ちます.");
         put(BOOK + ".3",
-                "By default, converts 10 mB of $(item)Psionic Echo Gas$(0) per Psi (up to 25 Psi/t, max 10,000 Psi). "
+                "By default, converts 1 mB of $(item)Psionic Echo Gas$(0) per Psi (up to 25 Psi/t, max 10,000 Psi). "
                         + "Feed gas from any side or the upper gauge slot, supply bullets via an input side, and read internal Psi with a Comparator.$(p)"
                         + "Debug output and errors go to the $(item)Activity Log$(0). Breaking the machine keeps everything except the log and loop counter.",
-                "初期設定では$(item)気化サイオニックエコー$(0) 10 mB で 1 Psi を回復します (最大 25 Psi/t, 上限 10,000 Psi). "
+                "初期設定では$(item)気化サイオニックエコー$(0) 1 mB で 1 Psi を回復します (最大 25 Psi/t, 上限 10,000 Psi). "
                         + "気体はどの面やゲージ右上のスロットからも搬入でき, 搬入設定面から術式弾を補充できます. 内部 Psi はコンパレーターで読めます.$(p)"
                         + "デバッグ出力やエラーは$(item)作動ログ$(0)に記録されます. 壊して回収してもログとループ回数以外はすべて保持されます.");
         put(BOOK + ".4",

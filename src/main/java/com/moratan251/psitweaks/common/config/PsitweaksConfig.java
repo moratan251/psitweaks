@@ -583,7 +583,7 @@ public class PsitweaksConfig {
                     .comment("1回のPsi回復で消費する気化サイオニックエコー量（mB）",
                             "Psionic Echo Gas consumed by one Psi recovery operation (mB)")
                     .translation("psitweaks.configuration.autonomous_caster.echo_per_operation")
-                    .defineInRange("echoPerOperation", 250, 1, 1_000_000);
+                    .defineInRange("echoPerOperation", 25, 1, 1_000_000);
 
             autonomousCasterPsiPerOperation = builder
                     .comment("1回のPsi回復で得られるPsi量（1tickに1回）",
@@ -670,10 +670,10 @@ public class PsitweaksConfig {
                     .defineInRange("upgradeConversionSpeed", 10, 0, 1_000_000);
 
             autonomousCasterUpgradeConversionEfficiency = builder
-                    .comment("サイオン変換効率アップグレードで減る、Psi 1あたりの気化サイオニックエコー消費量（mB）。基本値の1割より少なくはなりません",
-                            "Psionic Echo Gas (mB) per Psi saved by the Psyon Conversion Efficiency Upgrade. The cost never drops below a tenth of the base")
+                    .comment("サイオン変換効率アップグレードで減る、Psi 1あたりの気化サイオニックエコー消費量の割合（0.3で-30%）。0.9まで",
+                            "Share of the Psionic Echo Gas per Psi saved by the Psyon Conversion Efficiency Upgrade (0.3 is -30%). Up to 0.9")
                     .translation("psitweaks.configuration.autonomous_caster.upgrade_conversion_efficiency")
-                    .defineInRange("upgradeConversionEfficiency", 3.0D, 0.0D, 1_000_000.0D);
+                    .defineInRange("upgradeConversionEfficiency", 0.3D, 0.0D, 0.9D);
 
             autonomousCasterUpgradeInterference = builder
                     .comment("事象干渉力アップグレードで詠唱主体の事象干渉力に足す値（0.3で+30%）",

@@ -32,7 +32,8 @@ public final class MekanismMaterialMutationRecipeHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().create();
     private static final String MACHINE_RECIPE_DIRECTORY = "material_mutation/machine";
-    private static final long MACHINE_RECIPE_GAS_USAGE = 5L;
+    /** 1 tick あたりに使う気化サイオニックエコー（mB）。200 tick の変成 1 回で 2000 mB。 */
+    private static final long MACHINE_RECIPE_GAS_USAGE = 10L;
     private static final MachineRecipeReloadListener RELOAD_LISTENER = new MachineRecipeReloadListener();
 
     /** サーバーのデータパックから読む表（{@link MaterialMutationRecipeHandler} と同じく、クライアントの資源の再読み込みには登録しない）。 */

@@ -37,4 +37,13 @@ public final class MachineMaterialMutationGameTests {
         }
         helper.succeed();
     }
+
+    /** 変成 1 回（200 tick）で気化サイオニックエコーを 2000 mB 使い、内部タンクに 1 回分が入る。 */
+    @GameTest(template = TEMPLATE)
+    public static void oneMutationUsesTwoThousandMillibucketsOfEcho(GameTestHelper helper) {
+        if (MekanismCompat.isMekanismLoaded()) {
+            MachineMaterialMutationChecks.checkEchoPerMutation(helper);
+        }
+        helper.succeed();
+    }
 }
