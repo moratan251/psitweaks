@@ -118,7 +118,6 @@ final class Backport120Translations {
             {"screen.psitweaks.configuration.disable_regen_cooldown", "Disable Psi Regeneration Cooldown", "Psi回復クールダウンを無効化"},
             {"psitweaks.spellpiece.trick_flight.desc", "Enabling creative flight", "クリエイティブ飛行を可能にする"},
             {"psi.book.page.psitweaks_spellpiece.trick_flight", "Gives the target an effect that enables creative flight.", "対象にクリエイティブ飛行を可能にする効果を与えます. "},
-            {"psi.book.page.psitweaks_spellpiece.trick_explode_no_destroy", "Creates an explosion that deals damage without destroying blocks. Be careful: dropped items and similar entities can still be erased.", "ブロックを破壊しない爆発を起こしてダメージを与えます. ドロップアイテムなどは消滅するので注意してください."},
             {"psi.book.page.psitweaks_spellpiece.trick_store_entity", "Stores the target entity's UUID as a String value in CAD memory.", "対象エンティティのUUIDをString値としてCADメモリに保存します."},
             {"psitweaks.configuration.mekanism.psionic_generator_energy_capacity", "Psi-Link Generator Energy Capacity", "サイリンク発電機のエネルギー容量"},
             {"psitweaks.configuration.mekanism.psionic_generator_energy_capacity.tooltip", "The internal energy capacity of the Psi-Link Generator in Joules.", "サイリンク発電機がためられるエネルギー（J）。"},

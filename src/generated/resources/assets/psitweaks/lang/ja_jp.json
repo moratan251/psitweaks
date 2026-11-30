@@ -1072,7 +1072,7 @@
   "psi.book.page.psitweaks_spellpiece.trick_dispel_non_beneficial": "対象エンティティから有益でないエフェクトを除去します. 味方のバフを残したまま悪性効果を消したい時に使います.",
   "psi.book.page.psitweaks_spellpiece.trick_dry_meteor": "位置から方向へドライアイスの弾丸を放ち, 命中した相手に $(thing)14$(0) の凍結ダメージを与えます. さらに炭素中毒状態にして機動力を奪い, 継続ダメージを与えます.$(p)位置・方向は省略でき, 省くと術者から視線方向へ放ちます.",
   "psi.book.page.psitweaks_spellpiece.trick_ender_chest": "エンダーチェストがなくても, 術者のエンダーチェストを開きます.",
-  "psi.book.page.psitweaks_spellpiece.trick_explode_no_destroy": "ブロックを破壊しない爆発を起こしてダメージを与えます. ドロップアイテムなどは消滅するので注意してください.",
+  "psi.book.page.psitweaks_spellpiece.trick_explode_no_destroy": "ブロックを破壊しない爆発を起こしてダメージを与えます. ドロップアイテムや経験値オーブは爆発で消滅しません.",
   "psi.book.page.psitweaks_spellpiece.trick_extend_spellgram": "「対象」の自分の常駐魔法式の耐久値を, 距離に関係なく回復します. コストは $(thing)威力×100$(0) (最大100の定数) で, 設置時のコストと魔法式延長のコストに応じて耐久値を回復させ, 継続時間を延長します. 回復上限は各常駐魔法式ごとに決まっています.",
   "psi.book.page.psitweaks_spellpiece.trick_flare_circle.0": "「位置」に炎のサークルを張り, 中の生物へ0.5秒ごと炎ダメージと2秒の炎上を与えます (「時間」は省略時60秒, 最大120秒). 自分のサークルが重なると最も強いものだけ当たります.$(p)作動式: サークル追従や移動系作動式で動かせます. 勝てない他人の領域干渉内では停止します. 共通の決まりは$(l:psitweaks/spellgram_objects)魔法式オブジェクト$(/l)を参照してください.",
   "psi.book.page.psitweaks_spellpiece.trick_flight": "対象にクリエイティブ飛行を可能にする効果を与えます. ",
