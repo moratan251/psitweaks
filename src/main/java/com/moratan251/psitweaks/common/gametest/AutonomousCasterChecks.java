@@ -351,12 +351,13 @@ final class AutonomousCasterChecks {
         helper.assertTrue(!caster.supportsUpgrades(), "The machine accepts Mekanism's upgrades");
         var hydrogen = ConnectorMekanism.stack(ResourceLocation.fromNamespaceAndPath("mekanism", "hydrogen"), 100);
         helper.assertTrue(hydrogen.isEmpty() || !caster.getEchoTank().isValid(hydrogen), "The echo tank accepted another gas");
-        caster.getEchoTank().insert(PsitweaksChemicals.GAS_PSIONIC_ECHO.asStack(1000), mekanism.api.Action.EXECUTE,
+        // 既定の 1 mB で 1 Psi なら 100 Psi。1 tick に 25 Psi ずつなので 10 tick で回り切る。
+        caster.getEchoTank().insert(PsitweaksChemicals.GAS_PSIONIC_ECHO.asStack(100), mekanism.api.Action.EXECUTE,
                 AutomationType.INTERNAL);
         helper.runAfterDelay(10, () -> {
-            int expected = 1000 / AutonomousCasterSettings.echoPerOperation() * AutonomousCasterSettings.psiPerOperation();
-            helper.assertTrue(caster.getPsi() == expected, "1000 mB of echo restored " + caster.getPsi() + " Psi instead of " + expected);
-            helper.assertTrue(caster.getEchoTank().getStored() == 1000 % AutonomousCasterSettings.echoPerOperation(),
+            int expected = (int) Math.floor(100 / AutonomousCasterSettings.echoPerPsi() + 1.0E-9D);
+            helper.assertTrue(caster.getPsi() == expected, "100 mB of echo restored " + caster.getPsi() + " Psi instead of " + expected);
+            helper.assertTrue(caster.getEchoTank().getStored() < AutonomousCasterSettings.echoPerPsi(),
                     "Echo was not consumed at the configured rate");
             helper.assertTrue(caster.getRedstoneLevel() > 0, "The comparator output ignored internal Psi");
             caster.setPsi(0);
@@ -846,17 +847,19 @@ final class AutonomousCasterChecks {
         AutonomousCasterBlockEntity caster = place(helper);
         caster.getCasterUpgradeSlots().get(0).setStack(upgrade(AutonomousCasterUpgrade.CONVERSION_SPEED));
         caster.getCasterUpgradeSlots().get(1).setStack(upgrade(AutonomousCasterUpgrade.CONVERSION_EFFICIENCY));
-        caster.getEchoTank().insert(PsitweaksChemicals.GAS_PSIONIC_ECHO.asStack(1000), mekanism.api.Action.EXECUTE,
+        // 既定の -30% なら Psi 1 あたり 0.7 mB で、200 mB から 285 Psi。1 mB に満たない端数も次の回復に回るので、
+        // tick ごとに切り上げて取り出したときより Psi が少なくならない。
+        caster.getEchoTank().insert(PsitweaksChemicals.GAS_PSIONIC_ECHO.asStack(200), mekanism.api.Action.EXECUTE,
                 AutomationType.INTERNAL);
         int perTick = AutonomousCasterSettings.psiPerOperation() + AutonomousCasterSettings.upgradeConversionSpeed();
-        double echoPerPsi = AutonomousCasterSettings.echoPerPsi() - AutonomousCasterSettings.upgradeConversionEfficiency();
+        double echoPerPsi = AutonomousCasterSettings.echoPerPsi() * (1.0D - AutonomousCasterSettings.upgradeConversionEfficiency());
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(caster.getRecoveryPerTick() == perTick,
                     "The machine restored " + caster.getRecoveryPerTick() + " Psi per tick instead of " + perTick);
             helper.runAfterDelay(20, () -> {
-                int expected = (int) Math.floor(1000 / echoPerPsi + 1.0E-9D);
+                int expected = (int) Math.floor(200 / echoPerPsi + 1.0E-9D);
                 helper.assertTrue(caster.getPsi() == expected,
-                        "1000 mB of echo restored " + caster.getPsi() + " Psi instead of " + expected);
+                        "200 mB of echo restored " + caster.getPsi() + " Psi instead of " + expected);
                 helper.assertTrue(caster.getStatValue(AutonomousCasterUpgrade.CONVERSION_EFFICIENCY) == Math.round(echoPerPsi * 100.0D)
                                 && caster.getStatValue(AutonomousCasterUpgrade.CONVERSION_SPEED) == perTick,
                         "The upgrade window would show other recovery values");

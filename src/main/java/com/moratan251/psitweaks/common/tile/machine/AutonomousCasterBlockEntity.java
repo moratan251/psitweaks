@@ -149,8 +149,6 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
     private static final int ACTIVE_TICKS_AFTER_CAST = 10;
     /** Caster の目の位置。ブロック中心から前面方向へずらす距離（前面から 0.25 ブロック外）。 */
     private static final double EYE_FORWARD_OFFSET = 0.75D;
-    /** サイオン変換効率アップグレードを入れても、Psi 1 あたりのエコー消費はアップグレードなしの値のこの割合より下げない。 */
-    private static final double MIN_ECHO_PER_PSI_RATIO = 0.1D;
     /** 事象干渉力アップグレードで詠唱主体に付ける属性修飾の ID。 */
     private static final ResourceLocation INTERFERENCE_MODIFIER_ID = Psitweaks.location("autonomous_caster_interference_upgrade");
 
@@ -253,6 +251,11 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
     private boolean mirrorBusy;
     private int activeTicks;
     private int recoveryPerTick;
+    /**
+     * 回復で取り出したエコーのうち、まだ Psi にしていない端数（mB、0 以上 1 未満）。エコーは 1 mB 単位で取り出すので、
+     * Psi 1 あたりのエコーが整数でないとき（サイオン変換効率アップグレードなど）は端数を次の回復に回す。
+     */
+    private double echoCredit;
     /** 最後に Caster の Psi へ書いた値。休眠の後の返却など、詠唱の外で増減した分を機械に足すのに使う。 */
     private int casterPsiWritten = -1;
     private final Map<UUID, Long> viewerRevisions = new HashMap<>();
@@ -612,18 +615,22 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
         }
         long echo = echoTank.getStored();
         int missing = capacity - psi;
-        if (missing <= 0 || echo <= 0) {
+        if (missing <= 0 || (echo <= 0 && echoCredit <= 0.0D)) {
             return 0;
         }
         int perOperation = psiPerTick();
         double echoPerPsi = echoPerPsi();
-        long byEcho = (long) Math.floor(echo / echoPerPsi + 1.0E-9D);
+        long byEcho = (long) Math.floor((echo + echoCredit) / echoPerPsi + 1.0E-9D);
         int gain = (int) Math.max(0L, Math.min(Math.min(perOperation, missing), byEcho));
         if (gain <= 0) {
             return 0;
         }
-        long used = Math.min(echo, Math.max(1L, (long) Math.ceil(gain * echoPerPsi - 1.0E-9D)));
-        echoTank.extract(used, Action.EXECUTE, AutomationType.INTERNAL);
+        double needed = gain * echoPerPsi - echoCredit;
+        long used = Math.min(echo, Math.max(0L, (long) Math.ceil(needed - 1.0E-9D)));
+        if (used > 0L) {
+            echoTank.extract(used, Action.EXECUTE, AutomationType.INTERNAL);
+        }
+        echoCredit = Math.max(0.0D, used - needed);
         psi += gain;
         markDirtyComparator();
         markForSave();
@@ -713,13 +720,13 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
         return (int) Math.min(Integer.MAX_VALUE, perTick);
     }
 
-    /** Psi 1 を回復するのに使う気化サイオニックエコー（mB）。サイオン変換効率アップグレードの分を引く。 */
+    /** Psi 1 を回復するのに使う気化サイオニックエコー（mB）。サイオン変換効率アップグレードの割合だけ減らす。 */
     private double echoPerPsi() {
         double base = AutonomousCasterSettings.echoPerPsi();
         if (!hasCasterUpgrade(AutonomousCasterUpgrade.CONVERSION_EFFICIENCY)) {
             return base;
         }
-        return Math.max(base - AutonomousCasterSettings.upgradeConversionEfficiency(), base * MIN_ECHO_PER_PSI_RATIO);
+        return base * (1.0D - AutonomousCasterSettings.upgradeConversionEfficiency());
     }
 
     /** 事象干渉力アップグレードで詠唱主体の事象干渉力に足す値。入っていなければ 0。 */

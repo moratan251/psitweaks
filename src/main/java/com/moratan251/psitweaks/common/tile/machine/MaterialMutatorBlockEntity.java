@@ -28,8 +28,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MaterialMutatorBlockEntity extends TileEntityAdvancedElectricMachine {
     private static final int BASE_TICKS_REQUIRED = 200;
-    public static final long CHEMICAL_TANK_CAPACITY = 1_010L;
-    private static final long CHEMICAL_PER_CRAFT = 1_000L;
+    /** 変成 1 回分（2000 mB）に少し余裕を足した量。 */
+    public static final long CHEMICAL_TANK_CAPACITY = 2_010L;
+    /**
+     * 変成中に毎 tick 使う気化サイオニックエコー（mB）。200 tick で 2000 mB。
+     * 速度アップグレードで時間が縮むと 1 tick あたりの量が増え、1 回分の合計は変わらない。
+     */
+    private static final long ECHO_PER_TICK = 10L;
 
     public MaterialMutatorBlockEntity(BlockPos pos, BlockState state) {
         super(PsitweaksMekanismBlocks.MATERIAL_MUTATOR, pos, state, BASE_TICKS_REQUIRED);
@@ -128,12 +133,17 @@ public class MaterialMutatorBlockEntity extends TileEntityAdvancedElectricMachin
                 .toList();
     }
 
+    /** 変成機のレシピにかかる時間（tick、アップグレードなし）。 */
+    public static int recipeTicks(ItemStackChemicalToItemStackRecipe recipe) {
+        return recipe instanceof TimedInjectingRecipe timed ? timed.processingTime() : BASE_TICKS_REQUIRED;
+    }
+
     private static TimedInjectingRecipe asMekanismRecipe(MekanismMaterialMutationRecipeHandler.MachineRecipe recipe) {
         return new TimedInjectingRecipe(
                 IngredientCreatorAccess.item().from(recipe.input(), recipe.inputCount()),
-                IngredientCreatorAccess.chemicalStack().fromHolder(MekanismMaterialMutationRecipeHandler.getPsionicEchoChemicalHolder(), CHEMICAL_PER_CRAFT),
+                IngredientCreatorAccess.chemicalStack().fromHolder(MekanismMaterialMutationRecipeHandler.getPsionicEchoChemicalHolder(), ECHO_PER_TICK),
                 recipe.output(),
-                false,
+                true,
                 recipe.time()
         );
     }
