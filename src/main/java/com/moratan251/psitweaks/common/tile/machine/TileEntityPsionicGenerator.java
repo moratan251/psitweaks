@@ -132,9 +132,14 @@ public class TileEntityPsionicGenerator extends TileEntityConfigurableMachine {
         setActive(true);
     }
 
+    /*
+     * The link settings are saved with the block only, as in 1.21.1. Mekanism 10.4 also writes the general persistent
+     * data into a configuration card, so keeping them there let a card turn the link on (draining the owner's Psi) or
+     * off without the owner's consent. Cards copied before this change still hold these keys; they are ignored now.
+     */
     @Override
-    protected void addGeneralPersistentData(CompoundTag dataMap) {
-        super.addGeneralPersistentData(dataMap);
+    public void saveAdditional(CompoundTag dataMap) {
+        super.saveAdditional(dataMap);
         dataMap.putBoolean(NBT_LINK_ACTIVE, linkActive);
         dataMap.putInt(NBT_CONSUME_PSI, consumePsiPerTick);
         if (lastOwnerUUID != null) {
@@ -143,8 +148,8 @@ public class TileEntityPsionicGenerator extends TileEntityConfigurableMachine {
     }
 
     @Override
-    protected void loadGeneralPersistentData(CompoundTag dataMap) {
-        super.loadGeneralPersistentData(dataMap);
+    public void load(CompoundTag dataMap) {
+        super.load(dataMap);
         if (dataMap.contains(NBT_LINK_ACTIVE)) {
             linkActive = dataMap.getBoolean(NBT_LINK_ACTIVE);
         }

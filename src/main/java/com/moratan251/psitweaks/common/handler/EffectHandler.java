@@ -38,21 +38,26 @@ public final class EffectHandler {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
-        LivingEntity entity = event.getEntity();
         if (event.getSource().is(PsitweaksDamageTypes.CARBON_POISONING)) {
             // Carbon poisoning hurts without starting the hurt cooldown, so other damage still lands in full.
-            entity.invulnerableTime = 0;
-            return;
+            event.getEntity().invulnerableTime = 0;
         }
+    }
 
-        float damage = event.getAmount();
+    /**
+     * The damage left after Trick: Hardening's cap. {@code LivingEntityHardeningMixin} calls this after armor,
+     * enchantments and Resistance and before absorption hearts, where 1.21.1 caps it in {@code LivingDamageEvent.Pre}.
+     */
+    public static float capHardenedDamage(LivingEntity entity, DamageSource source, float damage) {
+        if (entity.level().isClientSide || source.is(PsitweaksDamageTypes.CARBON_POISONING)) {
+            return damage;
+        }
         // Trick: Barrier no longer uses its effect; its shield is handled by BarrierShieldHandler.
-        if (entity.hasEffect(PsitweaksEffects.HARDENING.get()) && isCappedByHardening(event.getSource())) {
+        if (entity.hasEffect(PsitweaksEffects.HARDENING.get()) && isCappedByHardening(source)) {
             MobEffectInstance effect = entity.getEffect(PsitweaksEffects.HARDENING.get());
             damage = Math.min(damage, hardeningCap(Objects.requireNonNull(effect).getAmplifier()));
         }
-
-        event.setAmount(Math.max(0.0F, damage));
+        return Math.max(0.0F, damage);
     }
 
     /**

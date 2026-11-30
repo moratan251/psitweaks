@@ -25,6 +25,8 @@ import java.util.function.Predicate;
 
 public class PieceTrickBreakBlockFortune extends PieceTrick {
 
+    private static final int MAX_FORTUNE_LEVEL = 100;
+
     SpellParam<Vector3> position;
     SpellParam<Number> fortuneLevel;
 
@@ -45,7 +47,7 @@ public class PieceTrickBreakBlockFortune extends PieceTrick {
         super.addToMetadata(meta);
 
         Double fortuneVal = this.<Double>getParamEvaluation(fortuneLevel);
-        if (fortuneVal == null || fortuneVal < 1) {
+        if (fortuneVal == null || !isValidFortuneLevel(fortuneVal)) {
             throw new SpellCompilationException(SpellCompilationException.NON_POSITIVE_VALUE, x, y);
         }
 
@@ -65,8 +67,11 @@ public class PieceTrickBreakBlockFortune extends PieceTrick {
         if (!context.isInRadius(positionVal)) {
             throw new SpellRuntimeException(SpellRuntimeException.OUTSIDE_RADIUS);
         }
+        if (fortuneVal == null || !isValidFortuneLevel(fortuneVal.doubleValue())) {
+            throw new SpellRuntimeException(SpellRuntimeException.NON_POSITIVE_VALUE);
+        }
 
-        int fortune = Math.max(1, fortuneVal.intValue());
+        int fortune = fortuneVal.intValue();
         BlockPos pos = positionVal.toBlockPos();
         Level world = context.focalPoint.getCommandSenderWorld();
 
@@ -84,5 +89,12 @@ public class PieceTrickBreakBlockFortune extends PieceTrick {
         ItemStack tool = context.getHarvestTool().copy();
         tool.enchant(Enchantments.BLOCK_FORTUNE, level);
         return tool;
+    }
+
+    private static boolean isValidFortuneLevel(double value) {
+        return Double.isFinite(value)
+                && value >= 1
+                && value == Math.rint(value)
+                && value <= MAX_FORTUNE_LEVEL;
     }
 }

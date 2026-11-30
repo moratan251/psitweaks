@@ -8,15 +8,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vazkii.psi.api.spell.SpellContext;
 import vazkii.psi.api.spell.SpellParam;
 import vazkii.psi.api.spell.SpellPiece;
+import vazkii.psi.api.spell.SpellRuntimeException;
 
-/** Lets a Vector List input read a wired Block List as its block positions. */
+/** Converts Block and Vector values between the inputs that take them ({@link SpellParamValueConversionHelper}). */
 @Mixin(value = SpellPiece.class, remap = false)
 public abstract class SpellPieceParamConversionMixin {
     @Inject(method = "getParamValue", at = @At("RETURN"), cancellable = true)
-    private void psitweaks$convertParamValues(SpellContext context, SpellParam<?> param,
-            CallbackInfoReturnable<Object> cir) {
+    private void psitweaks$convertBlockVectorParamValues(SpellContext context, SpellParam<?> param,
+            CallbackInfoReturnable<Object> cir) throws SpellRuntimeException {
         Object value = cir.getReturnValue();
-        Object converted = SpellParamValueConversionHelper.convert(param, value);
+        Object converted = SpellParamValueConversionHelper.convert(context, param, value);
         if (converted != value) {
             cir.setReturnValue(converted);
         }

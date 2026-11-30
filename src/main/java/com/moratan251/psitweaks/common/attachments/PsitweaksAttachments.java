@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.attachments;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.moratan251.psitweaks.Psitweaks;
@@ -9,12 +10,10 @@ import com.moratan251.psitweaks.common.network.compat.PacketDistributor;
 import com.moratan251.psitweaks.common.spells.combat.BarrierShield;
 import com.moratan251.psitweaks.common.spells.combat.CocytusFreeze;
 import io.netty.buffer.Unpooled;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -30,16 +29,19 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * Data Psitweaks keeps on entities: the 1.21 attachments, rebuilt for Forge 1.20.1.
  * <p>
- * Values live in a map keyed weakly by entity, on each side. A type with a codec is also written into the entity's
- * Forge persistent data, so it is saved with the entity and read back when the entity loads; it is not copied to a
- * respawned player. A type with a stream codec is sent to every player that sees the entity, whenever the server
- * changes it and when a player starts seeing the entity.
+ * Values live in a map keyed weakly by entity object, on each side. The map compares entities by identity: Forge
+ * 1.20.1 entities are equal when their ids are, and a respawned player, or the client copy of an entity in single
+ * player, has the same id as another entity object. A type with a codec is also written into the entity's Forge
+ * persistent data, so it is saved with the entity and read back when the entity loads. Like the 1.21 attachments, it
+ * is copied to the new player object when a player comes back from the End, but not to a player that respawns after
+ * dying. A type with a stream codec is sent to every player that sees the entity, whenever the server changes it and
+ * when a player starts seeing the entity.
  */
 public final class PsitweaksAttachments {
     private static final String TAG_PREFIX = Psitweaks.MOD_ID + ":";
     private static final Map<ResourceLocation, AttachmentType<?>> TYPES = new LinkedHashMap<>();
-    private static final Map<Entity, Map<AttachmentType<?>, Object>> VALUES =
-            Collections.synchronizedMap(new WeakHashMap<>());
+    /** Weak keys compared by identity ({@link MapMaker#weakKeys()}); lock on it to change an entity's inner map. */
+    private static final Map<Entity, Map<AttachmentType<?>, Object>> VALUES = new MapMaker().weakKeys().makeMap();
 
     /**
      * Shield of Trick: Barrier. Saved with the entity, synced to everyone who sees it (the owner reads it for the HUD)
@@ -87,6 +89,7 @@ public final class PsitweaksAttachments {
         MinecraftForge.EVENT_BUS.addListener(PsitweaksAttachments::onPlayerLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(PsitweaksAttachments::onPlayerChangedDimension);
         MinecraftForge.EVENT_BUS.addListener(PsitweaksAttachments::onPlayerRespawn);
+        MinecraftForge.EVENT_BUS.addListener(PsitweaksAttachments::onPlayerClone);
     }
 
     @Nullable
@@ -241,5 +244,37 @@ public final class PsitweaksAttachments {
         if (event.getEntity() instanceof ServerPlayer player) {
             sendAll(player, player);
         }
+    }
+
+    private static void onPlayerClone(PlayerEvent.Clone event) {
+        copyToClone(event.getOriginal(), event.getEntity(), event.isWasDeath());
+    }
+
+    /**
+     * Copies the saved values (types with a codec) to the entity object that replaces {@code original}, as NeoForge
+     * does for serializable attachments: always when the player comes back from the End, and never after a death.
+     * Nothing is sent here; {@link PlayerEvent.PlayerRespawnEvent} sends the values once the client has its new player.
+     */
+    public static void copyToClone(Entity original, Entity clone, boolean wasDeath) {
+        if (wasDeath || original == clone) {
+            return;
+        }
+        for (AttachmentType<?> type : List.copyOf(TYPES.values())) {
+            copyOne(original, clone, type);
+        }
+    }
+
+    private static <T> void copyOne(Entity original, Entity clone, AttachmentType<T> type) {
+        if (type.codec() == null) {
+            return;
+        }
+        T value = getExistingDataOrNull(original, type);
+        if (value == null || !type.shouldSave(value)) {
+            return;
+        }
+        synchronized (VALUES) {
+            VALUES.computeIfAbsent(clone, key -> new HashMap<>()).put(type, value);
+        }
+        writeSaved(clone, type, value);
     }
 }

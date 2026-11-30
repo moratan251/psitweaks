@@ -64,4 +64,42 @@ public final class HardeningGameTests {
             husk.discard();
         }
     }
+
+    /**
+     * The cap comes before absorption hearts, as in 1.21.1 ({@code LivingDamageEvent.Pre}): a capped hit takes only the
+     * capped amount from absorption and leaves health alone. Forge 1.20.1's {@code LivingDamageEvent} comes after
+     * absorption, so capping there let absorption take the whole hit.
+     */
+    @GameTest(template = "psi110_empty")
+    public static void hardeningCapsTheHitBeforeAbsorption(GameTestHelper helper) {
+        Husk husk = GameTestPlayers.tough(helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(1.5, 1.0, 1.5)), HEALTH);
+        try {
+            husk.setNoAi(true);
+            husk.addEffect(new MobEffectInstance(PsitweaksEffects.HARDENING.get(), 20 * 60, 0));
+            float cap = EffectHandler.hardeningCap(0);
+            float absorption = 2.0F * cap;
+            husk.setHealth(HEALTH);
+            husk.setAbsorptionAmount(absorption);
+            husk.invulnerableTime = 0;
+            husk.hurt(helper.getLevel().damageSources().cactus(), HIT);
+            float absorbed = absorption - husk.getAbsorptionAmount();
+            float lost = HEALTH - husk.getHealth();
+            helper.assertTrue(Math.abs(absorbed - cap) < 0.001F && lost == 0.0F,
+                    "A capped hit must take only " + cap + " from absorption and none from health; absorption took "
+                            + absorbed + " and health " + lost);
+
+            // Without Hardening the same hit empties the absorption hearts and the rest reaches health.
+            husk.removeEffect(PsitweaksEffects.HARDENING.get());
+            husk.setHealth(HEALTH);
+            husk.setAbsorptionAmount(absorption);
+            husk.invulnerableTime = 0;
+            husk.hurt(helper.getLevel().damageSources().cactus(), HIT);
+            helper.assertTrue(husk.getAbsorptionAmount() == 0.0F && husk.getHealth() < HEALTH,
+                    "Without Hardening the hit must use up the absorption and reach health; absorption left "
+                            + husk.getAbsorptionAmount() + ", health lost " + (HEALTH - husk.getHealth()));
+            helper.succeed();
+        } finally {
+            husk.discard();
+        }
+    }
 }

@@ -21,6 +21,15 @@ public final class PsionicGeneratorGameTests {
     }
 
     @GameTest(template = "psi110_empty")
+    public static void configurationCardDoesNotCopyTheLinkSettings(GameTestHelper helper) {
+        if (MekanismCompat.isMekanismLoaded()) {
+            PsionicGeneratorChecks.checkConfigurationCardKeepsTheLinkSettings(helper);
+        } else {
+            helper.succeed();
+        }
+    }
+
+    @GameTest(template = "psi110_empty")
     public static void generatorPlacedWithoutItemEjectsOutOfItsBack(GameTestHelper helper) {
         if (MekanismCompat.isMekanismLoaded()) {
             PsionicGeneratorChecks.checkEjectsOutOfItsBack(helper, false);

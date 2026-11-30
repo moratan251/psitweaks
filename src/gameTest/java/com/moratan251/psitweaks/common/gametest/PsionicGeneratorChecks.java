@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.gametest;
 
+import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
 import com.moratan251.psitweaks.common.tile.machine.TileEntityPsionicGenerator;
 import mekanism.api.math.FloatingLong;
@@ -8,8 +9,12 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.util.FakePlayer;
+import java.util.List;
+import java.util.UUID;
 
 /** Mekanism-only checks; call only when Mekanism is loaded. */
 final class PsionicGeneratorChecks {
@@ -46,6 +51,44 @@ final class PsionicGeneratorChecks {
                     "ejected into the side (" + side.getEnergy() + " J) or the top (" + top.getEnergy() + " J)");
             helper.succeed();
         });
+    }
+
+    /**
+     * The link settings (link on or off, Psi per tick, last owner) stay with the block, as in 1.21.1: a Mekanism
+     * configuration card neither takes them nor, from a card copied before the fix, pastes them.
+     */
+    static void checkConfigurationCardKeepsTheLinkSettings(GameTestHelper helper) {
+        Block block = PsitweaksMekanismBlocks.PSIONIC_GENERATOR.getBlock();
+        BlockPos targetPos = GENERATOR.east(2);
+        helper.setBlock(GENERATOR, Facing.of(block, Direction.NORTH));
+        helper.setBlock(targetPos, Facing.of(block, Direction.NORTH));
+        TileEntityPsionicGenerator source = (TileEntityPsionicGenerator) helper.getBlockEntity(GENERATOR);
+        TileEntityPsionicGenerator target = (TileEntityPsionicGenerator) helper.getBlockEntity(targetPos);
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "generator-card"));
+        source.applySettings(60, true);
+        List<String> linkKeys = List.of("linkActive", "consumePsiPerTick");
+
+        CompoundTag saved = source.saveWithoutMetadata();
+        helper.assertTrue(saved.getBoolean("linkActive") && saved.getInt("consumePsiPerTick") == 60,
+                "The generator must still save its link settings: " + saved.getAllKeys());
+
+        CompoundTag card = source.getConfigurationData(player);
+        helper.assertTrue(linkKeys.stream().noneMatch(card::contains) && !card.contains("lastOwnerUUID"),
+                "The configuration card took the link settings: " + card.getAllKeys());
+        target.setConfigurationData(player, card);
+        helper.assertTrue(!target.isLinkActive() && target.getConsumePsiPerTick() == 25,
+                "The configuration card changed the link: on " + target.isLinkActive() + ", " + target.getConsumePsiPerTick() + " Psi/t");
+
+        CompoundTag oldCard = card.copy();
+        oldCard.putBoolean("linkActive", true);
+        oldCard.putInt("consumePsiPerTick", 60);
+        oldCard.putUUID("lastOwnerUUID", player.getUUID());
+        target.setConfigurationData(player, oldCard);
+        helper.assertTrue(!target.isLinkActive() && target.getConsumePsiPerTick() == 25,
+                "A card copied before the fix turned the link on: on " + target.isLinkActive() + ", "
+                        + target.getConsumePsiPerTick() + " Psi/t");
+        helper.assertTrue(source.isLinkActive() && source.getConsumePsiPerTick() == 60, "Copying changed the source generator");
+        helper.succeed();
     }
 
     /** An energy cube with its default config: input on every side but its front, which faces away. */
