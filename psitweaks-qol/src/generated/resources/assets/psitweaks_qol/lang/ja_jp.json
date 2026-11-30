@@ -28,7 +28,7 @@
   "gui.psitweaks_qol.spell_programmer.tab.show_all": "すべてのピースを表示",
   "gui.psitweaks_qol.spell_programmer.tab.trick": "作動式のみ表示",
   "gui.psitweaks_qol.spell_programmer.tab.trick.label": "作",
-  "psitweaks_qol.gui.spell_name_from_trick": "作動式の名前を術式名にする",
+  "psitweaks_qol.gui.spell_name_from_trick": "術式名を変更",
   "psitweaks_qol.gui.spell_name_from_trick.multiple": "押したあと、名前にする作動式をクリックで選びます",
   "psitweaks_qol.gui.spell_name_from_trick.none": "この術式には作動式がありません",
   "psitweaks_qol.gui.spell_name_from_trick.pick": "術式名にする作動式をクリック (Esc: 中止)",

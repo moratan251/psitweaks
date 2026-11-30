@@ -180,7 +180,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Paste";
         });
         root.addProperty("psitweaks_qol.gui.spell_name_from_trick", switch (locale) {
-            case "ja_jp" -> "作動式の名前を術式名にする";
+            case "ja_jp" -> "術式名を変更";
             default -> "Name Spell After Trick";
         });
         root.addProperty("psitweaks_qol.gui.spell_name_from_trick.single", switch (locale) {
