@@ -125,7 +125,7 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                 ingredientItem(Items.ECHO_SHARD),
                 PsitweaksItems.PSIONIC_ECHO,
                 "psitweaks:trick_supreme_infusion",
-                ModItems.cadAssemblyPsimetal.get()));
+                PsitweaksItems.CAD_ASSEMBLY_FLASHMETAL));
         recipe(recipes, "incomplete_heavy_psimetal_assembly", shaped(
                 List.of("III", "  I"),
                 Map.of('I', ingredientItem(PsitweaksItems.HEAVY_PSIMETAL)),
