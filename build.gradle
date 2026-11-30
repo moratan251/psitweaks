@@ -145,7 +145,10 @@ dependencies {
     compileOnly fg.deobf("curse.maven:mekanism-generators-268566:6552914")
     if (providers.gradleProperty("psitweaks.includeMekanismInRuns").orElse("true").get().toBoolean()) {
         runtimeOnly fg.deobf("curse.maven:mekanism-268560:6552911")
-        runtimeOnly fg.deobf("curse.maven:mekanism-generators-268566:6552914")
+        // Mekanism Generators is optional: -Ppsitweaks.includeMekanismGeneratorsInRuns=false runs Mekanism without it.
+        if (providers.gradleProperty("psitweaks.includeMekanismGeneratorsInRuns").orElse("true").get().toBoolean()) {
+            runtimeOnly fg.deobf("curse.maven:mekanism-generators-268566:6552914")
+        }
     }
     implementation fg.deobf("curse.maven:moffs-addonapi-dynload-1242459:8143523")
     compileOnly fg.deobf("curse.maven:psiex-1408745:9488806")
@@ -288,6 +291,23 @@ tasks.named('jarJar').configure {
         }
     }
     finalizedBy 'reobfJarJar'
+}
+
+// The mixin annotation processor writes the SRG names of @Shadow members to compileJava-mappings.tsrg, and
+// MixinGradle's configureReobfTaskFor* tasks hand that file to the reobf tasks, but only if it already exists.
+// Nothing ordered them after compileJava, so a clean build skipped the file and the jar kept the dev names of the
+// @Shadow members, which crash on the production (SRG) Forge.
+tasks.matching { it.name.startsWith('configureReobfTaskFor') }.configureEach {
+    dependsOn 'compileJava'
+}
+// reobfJarJar is only created after the project is evaluated.
+tasks.matching { it.name == 'reobfJarJar' }.configureEach {
+    def mixinMappings = new File(tasks.named('compileJava').get().temporaryDir, 'compileJava-mappings.tsrg')
+    doFirst {
+        if (mixinMappings.length() > 0 && !extraMappings.files.contains(mixinMappings)) {
+            throw new GradleException("reobfJarJar did not get the mixin mappings ${mixinMappings}; @Shadow names would stay unmapped")
+        }
+    }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

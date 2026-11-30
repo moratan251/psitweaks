@@ -1399,6 +1399,32 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
                 TAG_STORED_MEMORY, TAG_STORED_MEMORY);
     }
 
+    /**
+     * Mekanism の設定カードは、写すときにも {@link #writeSustainedData} と {@link #readSustainedData} を呼ぶ。内部 Psi・設定・
+     * 内蔵 CAD のメモリは回収したアイテムにだけ残すもので、カードでは写さない（1.21.1 と同じ）。写すと空の機械が満タンになり、
+     * 所有者でない人が設定を書き換えられる。
+     */
+    @Override
+    public CompoundTag getConfigurationData(Player player) {
+        CompoundTag data = super.getConfigurationData(player);
+        removeStoredData(data);
+        return data;
+    }
+
+    /** 直す前に写したカードにも内部 Psi・設定・メモリが入っているので、貼るときにも外す。 */
+    @Override
+    public void setConfigurationData(Player player, CompoundTag data) {
+        CompoundTag copy = data.copy();
+        removeStoredData(copy);
+        super.setConfigurationData(player, copy);
+    }
+
+    private static void removeStoredData(CompoundTag data) {
+        data.remove(TAG_STORED_PSI);
+        data.remove(TAG_STORED_SETTINGS);
+        data.remove(TAG_STORED_MEMORY);
+    }
+
     /** ブロックアイテムに残す設定。新しく置いた機械と同じなら null。 */
     @Nullable
     private AutonomousCasterStoredSettings storedSettings() {

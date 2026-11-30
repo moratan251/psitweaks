@@ -541,6 +541,68 @@ final class AutonomousCasterChecks {
     }
 
     /**
+     * Mekanism の設定カードは側面の設定を写すが、内部 Psi・設定・内蔵 CAD のメモリは写さない（回収したアイテムにだけ残す）。
+     * 直す前に写したカードを貼っても、それらは変わらない。
+     */
+    static void configurationCardCopiesOnlyTheSideConfig(GameTestHelper helper) {
+        BlockPos targetPos = new BlockPos(0, 1, 2);
+        AutonomousCasterBlockEntity source = place(helper);
+        helper.setBlock(targetPos, PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.getBlock().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(targetPos)) instanceof AutonomousCasterBlockEntity target)) {
+            throw new GameTestAssertException("The second autonomous caster has no block entity");
+        }
+        FakePlayer player = player(helper);
+        source.setPsi(AutonomousCasterSettings.psiCapacity());
+        source.applySetting(Action.SELECT_BULLET, 1, player);
+        source.applySetting(Action.SET_TRIGGER_MODE, AutonomousCasterBlockEntity.TriggerMode.LEVEL.ordinal(), player);
+        source.applySetting(Action.SET_INTERVAL, 37, player);
+        source.applySetting(Action.SET_YAW, -45, player);
+        ConfigInfo sourceItems = source.getConfig().getConfig(TransmissionType.ITEM);
+        helper.assertTrue(sourceItems != null, "The machine has no item side config");
+        sourceItems.setDataType(DataType.INPUT_2, RelativeSide.TOP);
+        helper.runAfterDelay(1, () -> {
+            ItemStack cad = source.getVirtualCad();
+            helper.assertTrue(cad.getItem() instanceof ICAD, "The internal CAD was not built");
+            try {
+                ((ICAD) cad.getItem()).setStoredVector(cad, 2, new Vector3(1, 2, 3));
+            } catch (SpellRuntimeException e) {
+                throw new GameTestAssertException("Saving a vector to the internal CAD failed: " + e.getMessage());
+            }
+        });
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(source.getMemoryUsed() == 1, "The source machine has no memory to copy");
+            CompoundTag card = source.getConfigurationData(player);
+            helper.assertTrue(!card.contains(AutonomousCasterBlockEntity.TAG_STORED_PSI)
+                            && !card.contains(AutonomousCasterBlockEntity.TAG_STORED_SETTINGS)
+                            && !card.contains(AutonomousCasterBlockEntity.TAG_STORED_MEMORY),
+                    "The configuration card took the internal Psi, settings or memory: " + card.getAllKeys());
+            target.setConfigurationData(player, card);
+            ConfigInfo targetItems = target.getConfig().getConfig(TransmissionType.ITEM);
+            helper.assertTrue(targetItems != null && targetItems.getDataType(RelativeSide.TOP) == DataType.INPUT_2,
+                    "The configuration card did not copy the side config");
+
+            // 直す前のカードには、回収したアイテムと同じ内部 Psi・設定・メモリが入っている。
+            CompoundTag oldCard = card.copy();
+            source.writeSustainedData(oldCard);
+            helper.assertTrue(oldCard.contains(AutonomousCasterBlockEntity.TAG_STORED_PSI)
+                            && oldCard.contains(AutonomousCasterBlockEntity.TAG_STORED_SETTINGS)
+                            && oldCard.contains(AutonomousCasterBlockEntity.TAG_STORED_MEMORY),
+                    "The old-style card is missing the stored data: " + oldCard.getAllKeys());
+            target.setConfigurationData(player, oldCard);
+            helper.assertTrue(target.getPsi() == 0, "The configuration card filled the empty machine with " + target.getPsi() + " Psi");
+            helper.assertTrue(target.getSelectedBullet() == 0
+                            && target.getTriggerMode() == AutonomousCasterBlockEntity.TriggerMode.PULSE
+                            && target.getCastInterval() == AutonomousCasterSettings.defaultCastInterval()
+                            && target.getYawOffset() == 0,
+                    "The configuration card changed the settings: bullet " + target.getSelectedBullet() + ", "
+                            + target.getTriggerMode() + ", interval " + target.getCastInterval() + ", yaw " + target.getYawOffset());
+            helper.assertTrue(target.getMemoryUsed() == 0, "The configuration card copied " + target.getMemoryUsed() + " memory values");
+            helper.assertTrue(source.getPsi() == AutonomousCasterSettings.psiCapacity(), "Copying changed the source machine's Psi");
+            helper.succeed();
+        });
+    }
+
+    /**
      * 術式（Trick: Break Block）で機械自身を壊しても、機械は置き直されず、内蔵 CAD は落ちない。選択中のホットバーの物は
      * 機械のアイテムに入って落ち、詠唱で払った Psi も回収したアイテムに残らない。詠唱の後に稼働表示へ切り替わる、
      * 休止中の機械で確かめる。

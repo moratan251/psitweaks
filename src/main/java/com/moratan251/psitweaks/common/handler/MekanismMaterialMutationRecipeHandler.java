@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.common.chemicals.PsitweaksGases;
 import com.moratan251.psitweaks.common.recipe.MaterialMutationInjectingRecipe;
@@ -14,6 +15,7 @@ import mekanism.api.chemical.gas.Gas;
 import mekanism.api.chemical.gas.GasStack;
 import mekanism.api.recipes.ItemStackGasToItemStackRecipe;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -22,7 +24,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -111,9 +112,14 @@ public final class MekanismMaterialMutationRecipeHandler {
                     LOGGER.warn("Skipping machine material mutation recipe file {} because it is not a JSON object", fileId);
                     continue;
                 }
-                @Nullable MaterialMutationInjectingRecipe recipe = parseMachineRecipe(fileId, value.getAsJsonObject());
-                if (recipe != null) {
-                    loadedRecipes.add(recipe);
+                // 書き損じた項目で例外が出ても、データパックの読み込みごと止めずにその項目だけ飛ばす。
+                try {
+                    @Nullable MaterialMutationInjectingRecipe recipe = parseMachineRecipe(fileId, value.getAsJsonObject());
+                    if (recipe != null) {
+                        loadedRecipes.add(recipe);
+                    }
+                } catch (JsonParseException e) {
+                    LOGGER.warn("Skipping machine material mutation recipe {}: {}", fileId, e.getMessage());
                 }
             }
             machineRecipes = List.copyOf(loadedRecipes);
@@ -135,6 +141,9 @@ public final class MekanismMaterialMutationRecipeHandler {
             JsonElement ingredientElement = GsonHelper.isValidNode(inputObject, "ingredient")
                     ? inputObject.get("ingredient")
                     : inputObject;
+            if (!hasKnownInputItem(recipeId, ingredientElement)) {
+                return null;
+            }
             Ingredient ingredient = Ingredient.fromJson(ingredientElement);
             if (ingredient.isEmpty()) {
                 LOGGER.warn("Skipping machine material mutation recipe {} because input ingredient is empty", recipeId);
@@ -142,9 +151,10 @@ public final class MekanismMaterialMutationRecipeHandler {
             }
 
             int inputCount = Math.max(1, GsonHelper.getAsInt(inputObject, "count", 1));
-            ItemStack output = CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(root, "output"), true);
-            if (output.isEmpty()) {
-                LOGGER.warn("Skipping machine material mutation recipe {} because output is empty", recipeId);
+            // 出力は Mekanism Generators の発電機など、入っていないことのある mod のアイテムもある。見つからない項目は飛ばす
+            // （ログは作動式: 物質変成と同じ）。
+            @Nullable ItemStack output = MaterialMutationRecipeHandler.parseOutputStack(root, recipeId);
+            if (output == null || output.isEmpty()) {
                 return null;
             }
 
@@ -156,6 +166,28 @@ public final class MekanismMaterialMutationRecipeHandler {
                     output.copy(),
                     processingTime
             );
+        }
+
+        /**
+         * 入力がアイテム1つのときに、そのアイテムがあるかを見る。{@link Ingredient#fromJson} は見つからないアイテムで例外を
+         * 投げるので、先に見て、入っていない mod のアイテムなら DEBUG のログだけで飛ばす。タグや配列はそのまま読む。
+         */
+        private static boolean hasKnownInputItem(ResourceLocation recipeId, JsonElement ingredientElement) {
+            if (!ingredientElement.isJsonObject() || !GsonHelper.isValidNode(ingredientElement.getAsJsonObject(), "item")) {
+                return true;
+            }
+            String itemId = GsonHelper.getAsString(ingredientElement.getAsJsonObject(), "item", "");
+            ResourceLocation inputItemId = ResourceLocation.tryParse(itemId);
+            if (inputItemId == null) {
+                LOGGER.warn("Skipping machine material mutation recipe {} because input item id is invalid: {}", recipeId, itemId);
+                return false;
+            }
+            if (!BuiltInRegistries.ITEM.containsKey(inputItemId)) {
+                MaterialMutationRecipeHandler.logMissing(inputItemId,
+                        "Skipping machine material mutation recipe {} because input item '{}' was not found", recipeId, inputItemId);
+                return false;
+            }
+            return true;
         }
     }
 }
