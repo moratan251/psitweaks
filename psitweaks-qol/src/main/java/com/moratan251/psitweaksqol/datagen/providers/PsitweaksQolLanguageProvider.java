@@ -52,7 +52,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Show only tricks";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.tab.other", switch (locale) {
-            case "ja_jp" -> "その他のピース (定数子、コネクタ、エラー抑止など) のみ表示";
+            case "ja_jp" -> "その他のピース (定数子・コネクタ・エラー抑止など) のみ表示";
             default -> "Show only other spell pieces (constants, connectors, error suppressors, etc.)";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.tab.show_all", switch (locale) {
@@ -112,7 +112,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Keep search text";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.keep_search.tooltip", switch (locale) {
-            case "ja_jp" -> "ピース一覧を閉じても、検索欄に入力した文字を残します";
+            case "ja_jp" -> "ピース一覧を閉じても検索欄の文字を残します";
             default -> "Keeps the text in the search field after the piece list closes";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.right_click_clear", switch (locale) {
@@ -120,7 +120,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Right-click clears search";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.right_click_clear.tooltip", switch (locale) {
-            case "ja_jp" -> "検索欄を右クリックすると、入力した文字を消します";
+            case "ja_jp" -> "検索欄を右クリックすると入力した文字を消します";
             default -> "Right-clicking the search field clears its text";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.right_click_close", switch (locale) {
@@ -128,7 +128,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Right-click closes list";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.right_click_close.tooltip", switch (locale) {
-            case "ja_jp" -> "ピース一覧の検索欄以外を右クリックすると、一覧を閉じます";
+            case "ja_jp" -> "検索欄以外の場所を右クリックするとピース一覧を閉じます";
             default -> "Right-clicking the piece list outside its search field closes it";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.english_sort", switch (locale) {
@@ -136,7 +136,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Sort by English name";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.english_sort.tooltip", switch (locale) {
-            case "ja_jp" -> "言語設定に関係なく、ピースを英語名の順に並べます";
+            case "ja_jp" -> "言語設定に関係なくピースを英語名の順に並べます";
             default -> "Sorts spell pieces by their English names regardless of the game language";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.english_names", switch (locale) {
@@ -144,7 +144,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Show English names";
         });
         root.addProperty("gui.psitweaks_qol.spell_programmer.settings.english_names.tooltip", switch (locale) {
-            case "ja_jp" -> "ピース一覧のツールチップに、英語名も表示します (英語名でも検索できます)";
+            case "ja_jp" -> "ピース一覧のツールチップに英語名も表示します (英語名でも検索できます)";
             default -> "Also shows the English name in piece list tooltips (pieces can be searched by it)";
         });
         root.addProperty("psitweaks_qol.gui.spell_piece_mode", switch (locale) {
@@ -188,7 +188,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Renames the spell to \"%s\"";
         });
         root.addProperty("psitweaks_qol.gui.spell_name_from_trick.multiple", switch (locale) {
-            case "ja_jp" -> "押したあと、名前にする作動式をクリックで選びます";
+            case "ja_jp" -> "押してから、術式名にする作動式をクリックします";
             default -> "Then click the trick to take the name from";
         });
         root.addProperty("psitweaks_qol.gui.spell_name_from_trick.none", switch (locale) {
@@ -318,7 +318,7 @@ public class PsitweaksQolLanguageProvider implements DataProvider {
             default -> "Pasted, skipping %s unusable pieces";
         });
         root.addProperty("psitweaks_qol.paste.nothing", switch (locale) {
-            case "ja_jp" -> "使えないピースだけなので、%s 個とも貼り付けませんでした";
+            case "ja_jp" -> "使えないピース %s 個だけなので、何も貼り付けませんでした";
             default -> "Nothing pasted: all %s pieces are unusable";
         });
         root.addProperty("psitweaks_qol.paste.reason.unknown", switch (locale) {

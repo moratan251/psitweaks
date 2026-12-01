@@ -213,8 +213,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addChemical(root, "dirty_antinite", "Dirty Antinite Slurry", "汚れたアンティナイトの懸濁液");
         addChemical(root, "clean_antinite", "Clean Antinite Slurry", "純粋なアンティナイトの懸濁液");
         addAttribute(root, "spell_damage_factor", "Phenomenon Interference", "事象干渉力");
-        addModule(root, "psyon_supplying_unit", "Psyon Supplying Unit", "Increases Psi regeneration.", "サイオン供給ユニット", "ユーザーのPsi回復速度を増加させます.");
-        addModule(root, "psyon_capacity_unit", "Psyon Capacity Unit", "Increases maximum Psi.", "サイオン容量ユニット", "ユーザーの最大Psi量を増加させます.");
+        addModule(root, "psyon_supplying_unit", "Psyon Supplying Unit", "Increases Psi regeneration.", "サイオン供給ユニット", "ユーザーのPsi再生速度を増加させます.");
+        addModule(root, "psyon_capacity_unit", "Psyon Capacity Unit", "Increases maximum Psi.", "サイオン容量ユニット", "ユーザーの最大Psiを増加させます.");
         addModule(root, "phenomenon_interference_enhancement_unit", "Phenomenon Interference Enhancement Unit", "Increases the user's Phenomenon Interference.", "事象干渉力増大ユニット", "ユーザーの事象干渉力を高めます.");
         root.addProperty("curios.identifier.magic_calculation_area", switch (locale) {
             case "ja_jp" -> "魔法演算領域";
@@ -226,11 +226,11 @@ public class PsitweaksLanguageProvider implements DataProvider {
         });
         root.addProperty("tooltip.psitweaks.cad_battery_reactive.bonus", switch (locale) {
             case "ja_jp" -> "CAD所持時: Psi再生速度 +10";
-            default -> "While your CAD: +10 Psi Regen";
+            default -> "While in your CAD: +10 Psi Regen";
         });
         root.addProperty("tooltip.psitweaks.cad_battery_quantum.bonus", switch (locale) {
             case "ja_jp" -> "CAD所持時: 最大Psi +1500";
-            default -> "While your CAD: +1500 Max Psi";
+            default -> "While in your CAD: +1500 Max Psi";
         });
         root.addProperty("tooltip.psitweaks.auto_caster_custom_tick.interval", switch (locale) {
             case "ja_jp" -> "詠唱間隔: %s tick";
@@ -241,7 +241,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Apply";
         });
         root.addProperty("screen.psitweaks.auto_caster_custom_tick", switch (locale) {
-            case "ja_jp" -> "オートキャスター設定";
+            case "ja_jp" -> "術式自動詠唱デバイスの設定";
             default -> "Auto Caster Settings";
         });
         root.addProperty("screen.psitweaks.auto_caster_custom_tick.interval", switch (locale) {
@@ -409,7 +409,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Indices";
         });
         root.addProperty("psitweaks.spellparam.item", switch (locale) {
-            case "ja_jp" -> "Item";
+            case "ja_jp" -> "アイテム";
             default -> "Item";
         });
         root.addProperty("psitweaks.spellparam.tag", switch (locale) {
@@ -667,7 +667,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "ERROR: The region contains too many blocks.";
         });
         root.addProperty("psitweaks.spellerror.mass_break_too_many_pending", switch (locale) {
-            case "ja_jp" -> "エラー: 保留中の一括破壊ブロック数が上限を超えています.";
+            case "ja_jp" -> "エラー: 大規模ブロック破壊の処理待ちのブロックが上限を超えています.";
             default -> "ERROR: Too many pending mass-break blocks.";
         });
         root.addProperty("psitweaks.spellwarning.cad_memory_string_truncated", switch (locale) {
@@ -768,19 +768,19 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addConfigValue(root, "psitweaks.configuration.effects.spellgram_integrity_hud",
                 "SpellGram Integrity", "魔法式オブジェクトの耐久値",
                 "Show the name and remaining integrity of the SpellGram object whose core you aim at within 5 blocks, below the crosshair.",
-                "5ブロック以内で照準を合わせた魔法式オブジェクトの核の, 名前と残りの耐久値をクロスヘアの下に表示します.");
+                "魔法式オブジェクトの核に照準を合わせると, 名前と残りの耐久値をクロスヘアの下に表示します. 5ブロック以内の核が対象です.");
         addConfigValue(root, "psitweaks.configuration.effects.meteor_line_night",
                 "Meteor Line Night", "流星群の夜",
                 "Darken the view while you stand in the night of Trick: Meteor Line.",
-                "作動式: 流星群の夜の中にいる間, 画面を暗くします.");
+                "作動式: 流星群 が広げた夜の中にいる間, 画面を暗くします.");
         addConfigValue(root, "psitweaks.configuration.effects.zone_circle_quality",
                 "Magic Circle Quality", "魔法陣の画質",
                 "Image quality of the magic circle on the floor of zone spellgrams."
                         + " Lower uses less video memory, and the lines look a little blurry up close."
                         + " Smaller images are still used when the circle looks small.",
                 "領域の床に出る魔法陣の画質です. "
-                        + "低くするとビデオメモリの使用量が減り, 近くで見たときの線が少しぼやけます. "
-                        + "遠くで小さく見えるときは, どの画質でも小さい画像を使います.");
+                        + "低くすると VRAM の使用量が減り, 近くで見たときの線が少しぼやけます. "
+                        + "遠くで小さく見えるときは画質に関係なく小さい画像を使います.");
         addConfigLabel(root, "psitweaks.configuration.effects.zone_circle_quality.high", "High (1024 px)", "高(1024 px)");
         addConfigLabel(root, "psitweaks.configuration.effects.zone_circle_quality.medium", "Medium (512 px)", "中(512 px)");
         addConfigLabel(root, "psitweaks.configuration.effects.zone_circle_quality.low", "Low (256 px)", "低(256 px)");
@@ -790,9 +790,9 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + " such as the storms of Heat Storm and Blizzard."
                         + " When more are wanted, every zone spawns fewer at the same rate."
                         + " Zones far from the camera always spawn fewer. 0 turns them off.",
-                "すべての領域魔法を合わせて, 1 tickに出すパーティクルの数の上限です(熱乱流や吹雪の渦など). "
-                        + "超えるときは, すべての領域で同じ割合で減らします. "
-                        + "カメラから遠い領域は, いつも少なめに出します. 0にすると出しません.");
+                "すべての領域魔法で1 tickに出すパーティクルの合計の上限です (熱乱流や吹雪の渦など). "
+                        + "上限を超えるとどの領域も同じ割合で減らします. "
+                        + "カメラから遠い領域はいつも少なめに出します. 0にすると出しません.");
         addConfigLabel(root, "psitweaks.configuration.windows", "Window Positions", "ウィンドウの位置");
         addConfigLabel(root, "psitweaks.configuration.windows.autonomous_caster_settings",
                 "Autonomous Caster Settings Window", "自律詠唱機の設定ウィンドウ");
@@ -807,7 +807,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addConfigValue(root, "psitweaks.configuration.windows.pinned",
                 "Pinned", "ピン留め",
                 "Open the window together with the machine screen.",
-                "機械の画面を開いたときに, このウィンドウも開きます.");
+                "機械の画面と一緒にこのウィンドウを開きます.");
 
         addConfigLabel(root, "psitweaks.configuration.spells", "Spell Settings", "スペル設定");
         addConfigValue(root, "psitweaks.configuration.spells.global_spell_power_multiplier",
@@ -819,7 +819,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addConfigValue(root, "psitweaks.configuration.spells.unlocks.require_spell_unlocks",
                 "Require Spell Unlocks", "スペル解禁を要求",
                 "Require configured spells to be unlocked before they can be used in the Spell Programmer.",
-                "対象スペルをスペルプログラマーで使用する前に, 解禁を必要とするか設定します.");
+                "対象スペルを魔法構築機で使用する前に, 解禁を必要とするか設定します.");
 
         addDamageMultiplierConfig(root, "molecular_divider", "Molecular Divider", "分子ディバイダー");
         addDamageMultiplierConfig(root, "phonon_maser", "Phonon Maser", "フォノンメーザー");
@@ -916,25 +916,25 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addConfigValue(root, "psitweaks.configuration.idea_storage.item_stacks_per_type",
                 "Item Stacks per Type", "1種類あたりのスタック数係数",
                 "Per-type item limit as a multiplier of the item's max stack size.",
-                "アイテム1種類あたりの上限を, 最大スタック数に掛ける係数として設定します.");
+                "アイテム1種類あたりに格納できる上限です. そのアイテムの最大スタック数にこの値を掛けた個数になります.");
         addConfigValue(root, "psitweaks.configuration.idea_storage.max_fluid_types",
                 "Max Fluid Types", "液体最大種類数",
                 "Maximum number of distinct fluid types per player in the Ideaspace Storage.",
                 "イデアストレージに格納できる液体の最大種類数です.");
         addConfigValue(root, "psitweaks.configuration.idea_storage.max_fluid_per_type",
                 "Max Fluid per Type", "液体1種類あたりの上限",
-                "Maximum amount stored per fluid type. The config value uses internal mB units; the default is 1,048,576 B.",
-                "液体1種類あたりに格納できる上限です. コンフィグ値は内部mB単位で, 既定値は1,048,576 Bです.");
+                "Maximum amount stored per fluid type. The config value is in mB; the default is 1,048,576 B.",
+                "液体1種類あたりに格納できる上限です. コンフィグ値はmB単位で, 既定値は1,048,576 Bです.");
         addConfigValue(root, "psitweaks.configuration.idea_storage.max_chemical_types",
-                "Max Chemical Types", "Chemical最大種類数",
+                "Max Chemical Types", "化学物質最大種類数",
                 "Maximum number of distinct chemical types per player in the Ideaspace Storage.",
-                "イデアストレージに格納できるChemicalの最大種類数です.");
+                "イデアストレージに格納できる化学物質の最大種類数です.");
         addConfigValue(root, "psitweaks.configuration.idea_storage.max_energy",
                 "Max FE", "FE上限", "Maximum FE stored per player.", "プレイヤーごとに保存できるFEの上限です.");
         addConfigValue(root, "psitweaks.configuration.idea_storage.max_chemical_per_type",
-                "Max Chemical per Type", "Chemical 1種類あたりの上限",
-                "Maximum amount stored per chemical type. The config value uses internal mB units; the default is 33,554,432 B.",
-                "Chemical 1種類あたりに格納できる上限です. コンフィグ値は内部mB単位で, 既定値は33,554,432 Bです.");
+                "Max Chemical per Type", "化学物質1種類あたりの上限",
+                "Maximum amount stored per chemical type. The config value is in mB; the default is 33,554,432 B.",
+                "化学物質1種類あたりに格納できる上限です. コンフィグ値はmB単位で, 既定値は33,554,432 Bです.");
     }
 
     private void addDamageMultiplierConfig(JsonObject root, String id, String enUsName, String jaJpName) {
@@ -986,16 +986,16 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "%1$s succumbed to carbon poisoning";
         });
         root.addProperty("death.attack.psitweaks.tunneler", switch (locale) {
-            case "ja_jp" -> "%1$sはトンネル効果を体感した";
-            default -> "%1$s experienced the tunneling effect";
+            case "ja_jp" -> "%1$sは%2$sにトンネル効果を体感させられた";
+            default -> "%1$s was made to experience the tunneling effect by %2$s";
         });
         root.addProperty("death.attack.psitweaks.tunneler.player", switch (locale) {
             case "ja_jp" -> "%1$sは%2$sにトンネル効果を体感させられた";
             default -> "%1$s was made to experience the tunneling effect by %2$s";
         });
         root.addProperty("death.attack.psitweaks.tunneler.item", switch (locale) {
-            case "ja_jp" -> "%1$sはトンネル効果を体感した";
-            default -> "%1$s experienced the tunneling effect";
+            case "ja_jp" -> "%1$sは%3$sを使った%2$sにトンネル効果を体感させられた";
+            default -> "%1$s was made to experience the tunneling effect by %2$s using %3$s";
         });
         // Combat tricks: the source always has the caster (or the spell entity) as attacker, so %2$s is filled.
         root.addProperty("death.attack.psitweaks.chain_lightning", switch (locale) {
@@ -1243,13 +1243,13 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_material.chaotic_psimetal", "Made by infusing ordinary $(item)Psimetal$(0) with $(l:components/psitweaks_chaotic_factor)Chaotic Factor$(/l).$(p)Used in recipes for Chaotic Psimetal CAD assemblies and $(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)Unrefined Flashmetal$(0)$(/l)."},
             {"psi.book.page.psitweaks_material.dimensional_crystal", "Occasionally, casting a spell yields a $(item)Dimensional Crystal$(0). The chance increases in proportion to the amount of Psi the cast consumes.$(p)It cannot be crafted. If you want to gather them steadily, you need to make spellcasting part of your daily life."},
             {"psi.book.page.psitweaks_material.echo_control_circuit", "Crafted from $(l:components/psitweaks_psionic_control_circuit)$(o)$(item)Psionic Control Circuit$(0)$(/l), $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)Echo Alloy$(0)$(/l), and $(l:components/psitweaks_echo_sheet)HDΨE Sheets$(/l).$(p)Used in recipes for advanced spell bullets and machinery."},
-            {"psi.book.page.psitweaks_material.echo_pellet", "A compact HDΨE material made from $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l) processing.$(p)Used where recipes need condensed echo material rather than raw $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l). The ΨE-O Fuel produced as a byproduct can be used as fuel for the Gas Generator."},
+            {"psi.book.page.psitweaks_material.echo_pellet", "A compact HDΨE material made from $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l) processing.$(p)Used where recipes need condensed echo material rather than raw $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l). The ΨE-O Fuel produced as a byproduct can be used as fuel for the Gas-Burning Generator."},
             {"psi.book.page.psitweaks_material.echo_sheet", "Made by enriching HDΨE material into a sheet form.$(p)Used heavily in Echo and Hypostasis Control Circuit recipes."},
             {"psi.book.page.psitweaks_material.flashmetal", "Made by enriching $(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)Unrefined Flashmetal$(0)$(/l).$(p)Used for Flashmetal blocks, Flashmetal CAD assemblies, $(l:components/psitweaks_heavy_psimetal)Heavy Psimetal$(/l), and sublimated-tier spell bullets."},
             {"psi.book.page.psitweaks_material.graviton_factor", "$(item)Graviton Factor$(0) cannot be made by crafting or infusing. Drop a $(item)Quantum Factor$(0) as an item and let it fall 380 blocks; the strain of the fall rewrites it into a $(item)Graviton Factor$(0) in mid-air. The stack count is carried over as-is.$(p)Use Add Motion, a Gravity Zone or another mod's jetpack, or prepare a drop shaft from near the build limit, and collect it at the bottom."},
             {"psi.book.page.psitweaks_material.heavy_psimetal", "Crafted from $(l:components/psitweaks_heavy_psimetal_scrap)$(o)$(item)Heavy Psimetal Scrap$(0)$(/l) and $(l:components/psitweaks_flashmetal)$(o)$(item)Flashmetal$(0)$(/l).$(p)Used for stronger CAD assemblies, gear, and the $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal chain$(/l)."},
             {"psi.book.page.psitweaks_material.heavy_psimetal_scrap", "Made by infusing Netherite Scrap with $(l:components/psitweaks_psionic_echo)Psionic Echo$(/l).$(p)Used with $(l:components/psitweaks_flashmetal)$(o)$(item)Flashmetal$(0)$(/l) to craft $(l:components/psitweaks_heavy_psimetal)$(o)$(item)Heavy Psimetal$(0)$(/l)."},
-            {"psi.book.page.psitweaks_material.hypostasis_control_circuit", "Crafted from $(l:components/psitweaks_echo_control_circuit)$(o)$(item)Echo Control Circuit$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)$(o)$(item)Hypostasis Alloy$(0)$(/l), and $(l:components/psitweaks_echo_sheet)HDΨE Sheets$(/l).$(p)Used for the highest machinery."},
+            {"psi.book.page.psitweaks_material.hypostasis_control_circuit", "Crafted from $(l:components/psitweaks_echo_control_circuit)$(o)$(item)Echo Control Circuit$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)$(o)$(item)Hypostasis Alloy$(0)$(/l), and $(l:components/psitweaks_echo_sheet)HDΨE Sheets$(/l).$(p)Used in top-tier machinery."},
             {"psi.book.page.psitweaks_material.hypostasis_gem", "Made by applying material mutation to an $(item)Antinite Block$(0), either with the spell trick or the $(l:psitweaks_machines/material_mutator)Material Mutator$(/l).$(p)It can be enriched and converted into Hypostasis infusion, and is also used for $(l:components/psitweaks_magatama)$(o)$(item)Magatama$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)Hypostasis Alloy$(/l), and the $(l:components/psitweaks_psycheonic_metal_ingot)Psycheonic Metal chain$(/l)."},
             {"psi.book.page.psitweaks_material.jade", "Made by applying material mutation to an $(item)Emerald Block$(0), either with the spell trick or the $(l:psitweaks_machines/material_mutator)Material Mutator$(/l).$(p)Used as the main material for crafting $(l:components/psitweaks_magatama)$(o)$(item)Magatama$(0)$(/l)."},
             {"psi.book.page.psitweaks_material.magatama", "Crafted from $(l:components/psitweaks_jade)$(o)$(item)Jade$(0)$(/l) surrounding a $(l:components/psitweaks_hypostasis_gem)$(o)$(item)Hypostasis Gem$(0)$(/l).$(p)Used in $(l:psitweaks_machines/spellmachinery_casing)Spellmachinery Casings$(/l), making it a bridge between material mutation and advanced psionic machinery."},
@@ -1260,7 +1260,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_material.psycheonic_metal_ingot", "Infuse $(l:components/psitweaks_heavy_psimetal)$(o)$(item)Heavy Psimetal$(0)$(/l) with Hypostasis to make $(item)Psycheonic Metal Nuggets$(0), then craft nine nuggets into an ingot.$(p)Used for $(l:items/psitweaks_spell_bullets)transcendent spell bullets$(/l), Psycheonic Metal CAD assemblies, and the highest psionic material tier."},
             {"psi.book.page.psitweaks_material.unrefined_flashmetal", "Crafted from $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l) and Refined Glowstone.$(p)Enrich it to obtain usable $(l:components/psitweaks_flashmetal)$(o)$(item)Flashmetal$(0)$(/l)."},
             {"psi.book.page.psitweaks_mekanism_integration.1", "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with Magian Panoply infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l)."},
-            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference."},
+            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit Bodyarmor and improve Psi regeneration and maximum Psi.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference."},
             {"psi.book.page.psitweaks_research.0", "Some spell pieces added by $(thing)Magian Panoply$(0) must be unlocked through research before they can be used in spell programs.$(p)Research creates program items that correspond to those spell pieces. Right-clicking with a program unlocks its spell piece, and the program is not consumed."},
             {"psi.book.page.psitweaks_research.1", "Place the required ingredients in the $(l:psitweaks_machines/program_researcher)$(o)$(item)Program Research Table$(0)$(/l) and supply FE to craft a program.$(p)JEI lists each research recipe's required materials, energy usage per tick, and processing time."},
             {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)Magian Panoply$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available."},
@@ -1271,7 +1271,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_spellpiece.trick_break_fortune", "Breaks the target block with Fortune."},
             {"psi.book.page.psitweaks_spellpiece.trick_break_silk", "Breaks the target block with Silk Touch."},
             {"psi.book.page.psitweaks_spellpiece.trick_cure_radiation", "Removes the target's radiation exposure."},
-            {"psi.book.page.psitweaks_spellpiece.trick_die_flex", "Behaves similarly to Psi's Trick: Die and refunds the Psi cost of spell pieces that were not executed. With high-frequency casting, the client-side Psi display may temporarily desync."},
+            {"psi.book.page.psitweaks_spellpiece.trick_die_flex", "Behaves similarly to Psi's Trick: Die and refunds the Psi cost of spell pieces that were not executed. With high-frequency casting, the Psi bar may briefly show the wrong amount."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel", "Removes effects from the target entity. This is the general-purpose dispel that does not distinguish between beneficial and harmful effects."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel_beneficial", "Removes only beneficial effects from the target entity. It is suited for stripping enhancements from hostile targets."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel_non_beneficial", "Removes non-beneficial effects from the target entity. Use it when you want to cleanse harmful effects while leaving allied buffs intact."},
@@ -1295,7 +1295,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.category.basics", "基礎"},
             {"psi.book.category.basics.desc", "$(thing)Psi$(0)を初めてご利用になる方は, こちらのすべての項目を必ずお読みになることをお勧めします. いずれも重要な情報が含まれています."},
             {"psi.book.category.psitweaks", "Magian Panoply"},
-            {"psi.book.category.psitweaks.desc", "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します."},
+            {"psi.book.category.psitweaks.desc", "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して$(thing)Psi$(0) の進行を拡張します."},
             {"psi.book.category.psitweaks_machines", "機械"},
             {"psi.book.category.psitweaks_machines.desc", "Magian Panoply が追加する機械ブロックと基盤設備です."},
             {"psi.book.category.psitweaks_spell_pieces", "追加術式"},
@@ -1322,8 +1322,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.cadAssembler.3", "A $(thing)CAD$(0) is built from up to five components; the simplest $(thing)CAD$(0) only uses one component, an $(l:components/assembly)$(o)$(item)Assembly$(0)$(/l), though this is only useful for crafting $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l).$(p)A $(thing)CAD$(0) capable of casting $(thing)Spells$(0) requires a $(l:components/core)$(o)$(item)Core$(0)$(/l) and a $(l:components/socket)$(o)$(item)Socket$(0)$(/l) as well.$(p)Adding a $(l:components/battery)$(o)$(item)Battery$(0)$(/l) slightly increases a user's maximum $(thing)Psi energy$(0), and adding a $(l:components/colorizer)$(o)$(item)Colorizer$(0)$(/l) changes the color of cast $(thing)Spells$(0), which is purely cosmetic."},
             {"psi.book.page.cadAssembler.4", "Once a $(thing)CAD$(0) is created, it can be placed in the leftmost panel of the $(item)CAD Assembler$(0).$(p)When placed there, the slots below open; $(item)Spell Bullets$(0) can be placed in these slots to be loaded into the $(thing)CAD$(0).$(p)Once the $(l:items/spell_bullet)$(o)$(thing)Bullets$(0)$(/l) are loaded, the $(thing)CAD$(0) is removed and held, and the $(thing)Psi master keybind$(0) ($(k:psimisc.keybind)) is held, the $(l:items/spell_bullet)$(o)$(thing)Bullets$(0)$(/l)' $(thing)Spells$(0) will be displayed on a radial menu, ready to be selected and cast."},
             {"psi.book.page.cadAssembler.5", "A CAD with one bullet loaded"},
-            {"psi.book.page.introduction.0", "$(thing)Psi$(0)へようこそ！ 宇宙で最も偉大なスペルプログラムベースの魔法技術MODです！$(p)$(thing)Psi$(0)は(魔法科高校の劣等生シリーズにインスパイアされた)MODで, あなたの命令を実行する$(thing)魔法$(0)$(o)を創造・発動して意のままに操るmodです.$(p)魔法を操る魔法師への道へ踏み出すには, まず$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)という素材が必要です――ただし, これを単純にクラフトできるものではありません."},
-            {"psi.book.page.introduction.1", "代わりに, まず$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)と$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を作成してください.$(p)$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)を配置し, 開いて$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を挿入し, 非常に簡素な$(thing)術式補助演算機$(0)(略して$(thing)CAD$(0))を構築します.$(p)そこから地面に$(item)レッドストーンダスト$(0)を数個落とし, 新しく作成した$(thing)CAD$(0)をダストに向けて, $(k:use)を発動して$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)を生成します."},
+            {"psi.book.page.introduction.0", "$(thing)Psi$(0)へようこそ！ 宇宙で最も偉大なスペルプログラムベースの魔法技術MODです！$(p)$(thing)Psi$(0)は(魔法科高校の劣等生シリーズにインスパイアされた)MODです. あなたの命令を実行する$(thing)魔法$(0)を創造・発動して, 意のままに操ります.$(p)魔法を操る魔法師への道へ踏み出すには, まず$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)という素材が必要です――ただし, これを単純にクラフトできるものではありません."},
+            {"psi.book.page.introduction.1", "代わりに, まず$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)と$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を作成してください.$(p)$(l:basics/cad_assembler)$(o)$(item)CAD組立機$(0)$(/l)を配置し, 開いて$(l:components/assembly#iron)$(o)$(item)鉄のCAD素体$(0)$(/l)を挿入し, 非常に簡素な$(thing)術式補助演算機$(0)(略して$(thing)CAD$(0))を構築します.$(p)そこから地面に$(item)レッドストーンダスト$(0)を数個落とし, 新しく作成した$(thing)CAD$(0)をダストに向けて, $(k:use)で詠唱して$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)を生成します."},
             {"psi.book.page.psitweaks_cad_and_gear.0", "Magian Panoply には, 術式の携行, 自動化, 専門化を助けるアイテムが複数あります. CADに直接関わる道具もあれば, 術式弾の管理や魔法師の戦闘能力を支える装備もあります."},
             {"psi.book.page.psitweaks_cad_and_gear.2", "Magian Panoply は, 高コストなインゴットを素材とした強力なCAD素体を追加します. 通常のPsi装備では物足りなくなったら, 高位術式弾などと組み合わせて使ってください."},
             {"psi.book.page.psitweaks_cad_and_gear.3", "$(thing)Magian Panoply$(0) はCAD素材として, $(l:components/psitweaks_alloy_psion)サイオニック合金$(/l), $(l:components/psitweaks_chaotic_psimetal)カオティックサイメタル$(/l), $(l:components/psitweaks_flashmetal)フラッシュメタル$(/l), $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル$(/l) の5系統を追加します.$(p)サイオニック合金CADは効率が非常に優れる一方で, 規模は非常に小さいCADです. 他のCAD素体は, 後半の素材ほど効率と規模が相応に強化されています."},
@@ -1335,24 +1335,24 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_item.portable_cad_assembler", "手持ちで使えるCAD組立機です. ブロックを設置せずに組立機画面を開けるため, 拠点外でも簡単にCAD部品や装填済み術式弾を調整できます."},
             {"psi.book.page.psitweaks_item.third_eye_device", "魔法演算領域スロットに装備し, 術者に対する通常の術式射程チェックを無効化します.$(p)通常のCAD射程を大きく超える位置を対象にできるため, 扱いには注意してください."},
             {"psi.book.page.psitweaks_machine.material_mutator", "$(item)気化サイオニックエコー$(0) と電力を使い, 物質変成を実行するMekanism注入形式の機械です.$(p)$(l:psitweaks_spell_pieces/trick_material_mutation)$(o)作動式: 物質変成$(0)$(/l)でも得られる$(l:components/psitweaks_jade)翡翠$(/l)や$(l:components/psitweaks_hypostasis_gem)ヒュポスタシスジェム$(/l)などの変成を自動化できます."},
-            {"psi.book.page.psitweaks_machine.program_researcher", "Magian Panoplyのプログラムアイテムを作成するための電力式研究台です. 必要素材を入力スロットに入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究のtickあたりの消費電力と時間はJEIで確認できます."},
+            {"psi.book.page.psitweaks_machine.program_researcher", "Magian Panoplyのプログラムアイテムを作る電力式の研究台です. 必要素材を入力スロットに入れてFEを供給すると, 研究完了時にプログラムを出力します.$(p)各研究のtickあたりの消費電力と時間はJEIで確認できます."},
             {"psi.book.page.psitweaks_machine.psionic_generator", "所有者にリンクし, 所有者がオンラインの間, そのプレイヤーのPsiをエネルギーへ変換する発電機です.$(p)GUIからリンクの有効化とtickあたりのPsi消費量を設定します. 消費量を増やすほど出力も増えますが, 所有者のPsiも速く減ります.$(p)発電したFEは, 初期設定では背面から最大25600 FE/tickで自動出力します."},
-            {"psi.book.page.psitweaks_machine.spellmachinery_casing", "高度な魔法を機械により実行するための筐体ブロックです."},
-            {"psi.book.page.psitweaks_material.alloy_hypostasis", "$(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l) にヒュポスタシスを注入して作ります.$(p)$(l:components/psitweaks_hypostasis_control_circuit)$(o)$(item)位格制御回路$(0)$(/l) や高 tier のサイオニック機械に使います."},
-            {"psi.book.page.psitweaks_material.alloy_psion", "Mekanism の強化合金にサイジェムを注入して作ります.$(p)$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), サイオニック合金 CAD 素体, 次 tier の合金素材に使います."},
+            {"psi.book.page.psitweaks_machine.spellmachinery_casing", "機械で高度な魔法を実行する筐体ブロックです."},
+            {"psi.book.page.psitweaks_material.alloy_hypostasis", "$(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l) にヒュポスタシスを注入して作ります.$(p)$(l:components/psitweaks_hypostasis_control_circuit)$(o)$(item)位格制御回路$(0)$(/l) や高ティアのサイオニック機械に使います."},
+            {"psi.book.page.psitweaks_material.alloy_psion", "Mekanism の強化合金にサイジェムを注入して作ります.$(p)$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), サイオニック合金 CAD 素体, 次ティアの合金素材に使います."},
             {"psi.book.page.psitweaks_material.alloy_psionic_echo", "$(l:components/psitweaks_alloy_psion)$(o)$(item)サイオニック合金$(0)$(/l) に$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)を注入して作ります.$(p)$(l:components/psitweaks_echo_control_circuit)$(o)$(item)感応制御回路$(0)$(/l) や$(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)の素材に使います."},
             {"psi.book.page.psitweaks_material.antinite_ingot", "アンティナイトの鉱石を精錬するか, アンティナイトブロックから戻して入手します. 粉, 欠片, 凝塊, 結晶, 汚れた粉は Mekanism 式鉱石処理の中間素材です.$(p)$(l:components/psitweaks_hypostasis_gem)ヒュポスタシスジェム$(/l)や$(l:items/psitweaks_philosophers_stone)賢者の石$(/l)の素材になります."},
             {"psi.book.page.psitweaks_material.chaotic_factor", "$(item)カオティック因子$(0) は, $(item)エンダーパール$(0) にサイジェムを注入して $(item)サイオニック因子$(0) を作るところから始まります. そこへアイボリーまたはエボニーを注入して偏向因子を作り, 反対属性を重ねると $(item)カオティック因子$(0) になります.$(p)通常のサイメタルを上回る最初の Magian Panoply 金属, $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l) の注入源です."},
             {"psi.book.page.psitweaks_material.chaotic_psimetal", "通常の $(item)サイメタル$(0) に$(l:components/psitweaks_chaotic_factor)カオティック因子$(/l)を注入して作ります.$(p)カオティックサイメタル CAD 素体や $(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)未精製フラッシュメタル$(0)$(/l) のレシピに使います."},
             {"psi.book.page.psitweaks_material.dimensional_crystal", "術式の詠唱時に, まれに $(item)次元の結晶$(0) が手に入ります. 確率は詠唱が消費した Psi の量に比例して上がります.$(p)クラフトでは作れません. 安定して集めたいなら, 日常的に魔法を使って生活する必要があります."},
-            {"psi.book.page.psitweaks_material.echo_control_circuit", "$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l), $(l:components/psitweaks_echo_sheet)HDΨE シート$(/l)からクラフトします.$(p) 上位の術式弾や機械のレシピに使います."},
-            {"psi.book.page.psitweaks_material.echo_pellet", "$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)加工から得られる圧縮 HDΨE 素材です.$(p)生の$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)ではなく, 凝縮した感応素材を要求するレシピに使います. 副産物として得られるΨE-O燃料はガス発電機の燃料として使えます."},
+            {"psi.book.page.psitweaks_material.echo_control_circuit", "$(l:components/psitweaks_psionic_control_circuit)$(o)$(item)サイオニック制御回路$(0)$(/l), $(l:components/psitweaks_alloy_psionic_echo)$(o)$(item)感応合金$(0)$(/l), $(l:components/psitweaks_echo_sheet)HDΨEシート$(/l)からクラフトします.$(p)上位の術式弾や機械のレシピに使います."},
+            {"psi.book.page.psitweaks_material.echo_pellet", "$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)加工から得られる圧縮 HDΨE 素材です.$(p)生の$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)ではなく, 凝縮した感応素材を要求するレシピに使います. 副産物として得られるΨE-O 燃料はガス燃焼発電機の燃料として使えます."},
             {"psi.book.page.psitweaks_material.echo_sheet", "HDΨE 素材をシート状に濃縮して作ります.$(p)感応制御回路と位格制御回路のレシピで多く使います."},
-            {"psi.book.page.psitweaks_material.flashmetal", "$(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)未精製フラッシュメタル$(0)$(/l) を濃縮して作ります.$(p)フラッシュメタルブロック, フラッシュメタル CAD 素体, $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), 昇華 tier の術式弾に使います."},
+            {"psi.book.page.psitweaks_material.flashmetal", "$(l:components/psitweaks_unrefined_flashmetal)$(o)$(item)未精製フラッシュメタル$(0)$(/l) を濃縮して作ります.$(p)フラッシュメタルブロック, フラッシュメタル CAD 素体, $(l:components/psitweaks_heavy_psimetal)ヘビーサイメタル$(/l), 昇華ティアの術式弾に使います."},
             {"psi.book.page.psitweaks_material.graviton_factor", "$(item)グラヴィトン因子$(0) はクラフトや注入では作れません. $(item)クァンタム因子$(0) をアイテムとして落とし, 380ブロック落下させると, 落下の負荷によって空中で $(item)グラヴィトン因子$(0) へ書き換わります. スタック数はそのまま引き継がれます.$(p)運動追加や加重領域, 他modのジェットパックなどを使うか, 建築限界の高さ付近から落下用の縦穴を用意し, 底で回収しましょう."},
             {"psi.book.page.psitweaks_material.heavy_psimetal", "$(l:components/psitweaks_heavy_psimetal_scrap)$(o)$(item)ヘビーサイメタルの欠片$(0)$(/l) と $(l:components/psitweaks_flashmetal)$(o)$(item)フラッシュメタル$(0)$(/l) からクラフトします.$(p)より強い CAD 素体, 装備, $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル系列$(/l)に使います."},
             {"psi.book.page.psitweaks_material.heavy_psimetal_scrap", "ネザライトの欠片に$(l:components/psitweaks_psionic_echo)サイオニックエコー$(/l)を注入して作ります.$(p)$(l:components/psitweaks_flashmetal)$(o)$(item)フラッシュメタル$(0)$(/l) と組み合わせて $(l:components/psitweaks_heavy_psimetal)$(o)$(item)ヘビーサイメタル$(0)$(/l) を作ります."},
-            {"psi.book.page.psitweaks_material.hypostasis_control_circuit", "$(l:components/psitweaks_echo_control_circuit)$(o)$(item)感応制御回路$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)$(o)$(item)位格合金$(0)$(/l), $(l:components/psitweaks_echo_sheet)HDΨE シート$(/l)からクラフトします.$(p)最上位の機械に使います."},
+            {"psi.book.page.psitweaks_material.hypostasis_control_circuit", "$(l:components/psitweaks_echo_control_circuit)$(o)$(item)感応制御回路$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)$(o)$(item)位格合金$(0)$(/l), $(l:components/psitweaks_echo_sheet)HDΨEシート$(/l)からクラフトします.$(p)最上位の機械に使います."},
             {"psi.book.page.psitweaks_material.hypostasis_gem", "$(item)アンティナイトブロック$(0) に物質変成を作用させて作ります. 術式でも$(l:psitweaks_machines/material_mutator)物質変成機$(/l)でも入手できます.$(p)濃縮してヒュポスタシス注入へ変換できるほか, $(l:components/psitweaks_magatama)$(o)$(item)勾玉$(0)$(/l), $(l:components/psitweaks_alloy_hypostasis)位格合金$(/l), $(l:components/psitweaks_psycheonic_metal_ingot)プシオニックメタル系列$(/l)に使います."},
             {"psi.book.page.psitweaks_material.jade", "$(item)エメラルドブロック$(0) に物質変成を作用させて作ります. 術式でも$(l:psitweaks_machines/material_mutator)物質変成機$(/l)でも入手できます.$(p)$(l:components/psitweaks_magatama)$(o)$(item)勾玉$(0)$(/l) を作るための主素材です."},
             {"psi.book.page.psitweaks_material.magatama", "$(l:components/psitweaks_jade)$(o)$(item)翡翠$(0)$(/l) で $(l:components/psitweaks_hypostasis_gem)$(o)$(item)ヒュポスタシスジェム$(0)$(/l) を囲んでクラフトします.$(p)$(l:psitweaks_machines/spellmachinery_casing)魔導機構ケーシング$(/l)に使うため, 物質変成素材と上位サイオニック機械をつなぐ素材です."},
@@ -1360,31 +1360,31 @@ public class PsitweaksLanguageProvider implements DataProvider {
             {"psi.book.page.psitweaks_material.pellet_neptunium", "$(item)ポロニウムブロック$(0) を $(l:psitweaks_spell_pieces/trick_material_mutation)$(o)作動式: 物質変成$(0)$(/l) で変成するか, $(l:psitweaks_machines/material_mutator)$(o)物質変成機$(0)$(/l) で加工して作ります.$(p)$(l:psitweaks_machines/transcendent_universal_cable)$(o)$(item)超越ユニバーサルケーブル$(0)$(/l) や MekaSuit の $(item)事象干渉力増大ユニット$(0) に使います."},
             {"psi.book.page.psitweaks_material.psionic_control_circuit", "$(l:components/psitweaks_alloy_psion)$(o)$(item)サイオニック合金$(0)$(/l) と Mekanism の精鋭制御回路からクラフトします.$(p)Magian Panoply の機械, 強化術式弾などのレシピに使います."},
             {"psi.book.page.psitweaks_material.psionic_echo", "$(item)残響の欠片$(0) にサイオニックエコーを注入するか, $(l:psitweaks_spell_pieces/trick_supreme_infusion)$(o)作動式: 超位注入$(0)$(/l)で作成します.$(p)$(l:components/psitweaks_alloy_psionic_echo)感応系合金$(/l), HDΨE 素材, 気体加工, 上位のサイオニック機械の基礎触媒です."},
-            {"psi.book.page.psitweaks_material.psycheonic_metal_ingot", "$(l:components/psitweaks_heavy_psimetal)$(o)$(item)ヘビーサイメタル$(0)$(/l) にヒュポスタシスを注入して $(item)プシオニックメタルナゲット$(0) を作り, 9個クラフトするとインゴットになります.$(p)$(l:items/psitweaks_spell_bullets)超越 tier の術式弾$(/l), プシオニックメタル CAD 素体, 最上位のサイオニック素材に使います."},
+            {"psi.book.page.psitweaks_material.psycheonic_metal_ingot", "$(l:components/psitweaks_heavy_psimetal)$(o)$(item)ヘビーサイメタル$(0)$(/l) にヒュポスタシスを注入して $(item)プシオニックメタルナゲット$(0) を作り, 9個クラフトするとインゴットになります.$(p)$(l:items/psitweaks_spell_bullets)超越ティアの術式弾$(/l), プシオニックメタル CAD 素体, 最上位のサイオニック素材に使います."},
             {"psi.book.page.psitweaks_material.unrefined_flashmetal", "$(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l) と精製グロウストーンからクラフトします.$(p)濃縮すると使用可能な $(l:components/psitweaks_flashmetal)$(o)$(item)フラッシュメタル$(0)$(/l) になります."},
-            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます."},
+            {"psi.book.page.psitweaks_mekanism_integration.2", "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuitボディアーマーに装着し, Psi再生速度と最大Psiを強化します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます."},
             {"psi.book.page.psitweaks_research.0", "$(thing)Magian Panoply$(0) が追加する一部のスペルピースは, 術式プログラムで使う前に研究によるアンロックが必要です.$(p)研究では, それらのスペルピースに対応するプログラムアイテムを作成します. プログラムを右クリックで使用することでスペルピースをアンロックできます(プログラムは消費しません)."},
             {"psi.book.page.psitweaks_research.1", "$(l:psitweaks_machines/program_researcher)$(o)$(item)プログラム研究台$(0)$(/l) に必要素材を入れて FE を供給すると, プログラムをクラフトできます.$(p)各研究に必要な素材, tickあたりの消費電力, 処理時間は JEI で確認できます."},
-            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています."},
+            {"psi.book.page.psitweaks_spell_bullets.0", "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位ティアが用意されています."},
             {"psi.book.page.psitweaks_spell_bullets.1", "術式弾の強化は前段階の術式弾を4つ必要とするため, 非常に高コストです."},
-            {"psi.book.page.psitweaks_spell_bullets.2", "上位のTierになるほどコスト効率が著しく改善し, 強力な魔法を簡単に発動できるようになります."},
+            {"psi.book.page.psitweaks_spell_bullets.2", "上位のティアになるほどコスト効率が著しく改善し, 強力な魔法を簡単に発動できるようになります."},
             {"psi.book.page.psitweaks_spellpiece.selector_nearby_spellgram", "指定座標の周囲にある魔法式オブジェクト(常駐魔法式, 流星群, マイクロブラックホール)を取得します. 設置済みの魔法式オブジェクトを制御する術式で主に使います."},
             {"psi.book.page.psitweaks_spellpiece.selector_stored_entity", "CADメモリに保存されたUUIDからエンティティを取得します. 術式の射程の中にいるエンティティだけを取得できます."},
             {"psi.book.page.psitweaks_spellpiece.trick_break_fortune", "対象ブロックを幸運付きで破壊します."},
             {"psi.book.page.psitweaks_spellpiece.trick_break_silk", "対象ブロックをシルクタッチ付きで破壊します."},
             {"psi.book.page.psitweaks_spellpiece.trick_cure_radiation", "対象の被ばく量を除去します."},
-            {"psi.book.page.psitweaks_spellpiece.trick_die_flex", "Psi本体の停止と同様の動作を行い, 未実行分のスペルピースのPsiコストを返還します. 高頻度詠唱ではクライアント側のPsi表示が一時的にずれることがあります."},
+            {"psi.book.page.psitweaks_spellpiece.trick_die_flex", "作動式: 終了と同じ条件で術式を止め, 未実行分のスペルピースのPsiコストを返却します. 高頻度で詠唱すると, Psiゲージの表示が一時的にずれることがあります."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel", "対象エンティティからエフェクトを除去します. 良性・悪性を区別しない汎用版の解呪です."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel_beneficial", "対象エンティティから有益なエフェクトだけを除去します. 敵対対象の強化を剥がす用途に向いています."},
             {"psi.book.page.psitweaks_spellpiece.trick_dispel_non_beneficial", "対象エンティティから有益でないエフェクトを除去します. 味方のバフを残したまま悪性効果を消したい時に使います."},
             {"psi.book.page.psitweaks_spellpiece.trick_explode_no_destroy", "ブロックを破壊しない爆発を起こしてダメージを与えます. ドロップアイテムや経験値オーブは爆発で消滅しません."},
-            {"psi.book.page.psitweaks_spellpiece.trick_flight", "対象に飛行エフェクトを付与します. 飛行エフェクトはクリエイティブ飛行を可能にしますが, 0.5秒ごとにPsiを消費します. 消費量は飛行エフェクトのレベル, 付与したCADの効率, 術式弾のコスト倍率によって変動し, エフェクトレベルが 1/2/3/4/5以上の際の基本消費量は 0.5秒ごとに 1000 / 750 / 500 / 250 / 5 です."},
+            {"psi.book.page.psitweaks_spellpiece.trick_flight", "対象に飛行エフェクトを付与します. 飛行エフェクトがある間はクリエイティブ飛行ができますが, 0.5秒ごとにPsiを消費します. 消費量は飛行エフェクトのレベル, 付与したCADの効率, 術式弾のコスト倍率によって変動し, エフェクトレベルが 1/2/3/4/5以上の際の基本消費量は 0.5秒ごとに 1000 / 750 / 500 / 250 / 5 です."},
             {"psi.book.page.psitweaks_spellpiece.trick_interact_block", "対象ブロックに対して, 術者のオフハンドのアイテムで右クリックしたように作用します."},
             {"psi.book.page.psitweaks_spellpiece.trick_material_mutation", "特定のブロックを破壊して別のアイテムへ変成させます. 物質変成機はこの処理を電力と気化サイオニックエコーで実行できます."},
             {"psi.book.page.psitweaks_spellpiece.trick_melt_block", "対象ブロックを1段階溶解させます. 氷, 氷塊, 青氷は水に, 黒曜石, 石系, 丸石系はマグマブロックに, マグマブロックは溶岩になります."},
             {"psi.book.page.psitweaks_spellpiece.trick_radiation_injection", "対象へMekanismの放射線被ばくを付与します. "},
             {"psi.book.page.psitweaks_spellpiece.trick_store_entity", "対象エンティティのUUIDをCADメモリに保存します."},
-            {"psi.book.page.psitweaks_spellpiece.trick_supply_fe", "対象ブロックへFEを供給します. 供給量はCADの効率が100のとき, 1psiあたり80FEです."},
+            {"psi.book.page.psitweaks_spellpiece.trick_supply_fe", "対象ブロックへFEを供給します. 供給量はCADの効率が100のとき, 1Psiあたり80FEです."},
             {"psi.book.page.psitweaks_spellpiece.trick_supreme_infusion", "残響の欠片をサイオニックエコーへ注入変換します."},
             {"psi.book.page.psitweaks_spellpiece.trick_time_accelerate", "対象ブロックのtick進行を (2 ^ 威力) 倍にします. 上限は512倍速まで. 同じブロックにかけ直すと, 倍率も残り時間も新しい詠唱のものになります."},
             {"psi.book.page.spellProgrammer.0", "If the $(l:basics/cad_assembler)$(o)$(item)CAD Assembler$(0)$(/l) is the heart of $(thing)Psi$(0), then the $(item)Spell Programmer$(0) is the brains of the mod. It's where $(thing)Spells$(0) are written and compiled, and eventually copied into $(item)Spell Bullets$(0) to be cast.$(p)When placed and opened ($(k:use)), it displays a large 9x9 grid; see $(l:basics/tutorial_1)the tutorial entries$(/l) for more in-depth knowledge on using this grid."},
@@ -1456,7 +1456,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Magian Panoply";
         });
         root.addProperty("psi.book.category.psitweaks.desc", switch (locale) {
-            case "ja_jp" -> "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して, $(thing)Psi$(0) の進行を拡張します.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は, 高位術式弾, CAD部品, 機械, Mekanism連携, そして終盤向けのサイオニック素材を追加して$(thing)Psi$(0) の進行を拡張します.";
             default -> "$(thing)Magian Panoply$(0) expands Psi with stronger spell bullets, CAD parts, machinery, Mekanism integration, and late-game psionic materials.";
         });
         root.addProperty("psi.book.entry.psitweaks_overview", switch (locale) {
@@ -1472,11 +1472,11 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Changes by Magian Panoply";
         });
         root.addProperty("psi.book.page.psitweaks_changes.0", switch (locale) {
-            case "ja_jp" -> "$(thing)Psi: Magian Panoply$(0) を導入することによって QOL を改善するためのいくつかの調整が加えられます.$(p)ダメージを受けた際に Psi量 が減少しなくなり, 詠唱時の Psi回復クールタイムも撤廃されます.$(p)スペルプログラム画面では, 現在の設定言語に関わらず英語でスペルピースを検索することができます.";
+            case "ja_jp" -> "$(thing)Psi: Magian Panoply$(0) を入れると, Psi を遊びやすくする調整がいくつか加わります.$(p)ダメージを受けた際に Psi量 が減少しなくなり, 詠唱時の Psi回復クールタイムも撤廃されます.$(p)魔法構築機の画面では, 設定言語に関係なく英語名でスペルピースを検索できます.";
             default -> "Installing $(thing)Psi: Magian Panoply$(0) applies several adjustments to improve QOL.$(p)Psi is no longer reduced when you take damage, and the Psi regeneration cooldown after casting is removed.$(p)In the Spell Programmer screen, spell pieces can be searched in English regardless of the current language setting.";
         });
         root.addProperty("psi.book.page.psitweaks_changes.1", switch (locale) {
-            case "ja_jp" -> "$(p)スペルプログラム画面では, Shiftを押しながらグリッドを左ドラッグすると, 複数のスペルピースを範囲選択できます. 選択されたスペルピースは青くハイライトされ, コピーされる範囲は青い枠で示されます.$(p)Ctrlを押しながらスペルピースを左クリックすると, そのピースを選択に追加したり, 選択から外したりできます. 複数選択中は Ctrl+C でコピー, Ctrl+X で切り取り, Ctrl+V で貼り付けを行えます. 貼り付けは, Psiで現在選択されているセルをコピー範囲の左上として行われます.";
+            case "ja_jp" -> "魔法構築機の画面でShiftを押しながらグリッドを左ドラッグすると, 複数のスペルピースを範囲選択できます. 選択されたスペルピースは青くハイライトされ, コピーされる範囲は青い枠で示されます.$(p)Ctrlを押しながらスペルピースを左クリックすると, そのピースを選択に追加したり, 選択から外したりできます. 複数選択中は Ctrl+C でコピー, Ctrl+X で切り取り, Ctrl+V で貼り付けができます. 貼り付けは, Psiで現在選択されているセルをコピー範囲の左上として行われます.";
             default -> "In the Spell Programmer screen, hold Shift and left-drag across the grid to select multiple spell pieces. Selected spell pieces are highlighted in blue, and the copied range is shown with a blue outline.$(p)Hold Ctrl and left-click a spell piece to add it to or remove it from the selection. While multiple pieces are selected, use Ctrl+C to copy, Ctrl+X to cut, and Ctrl+V to paste. Pasting uses the cell currently selected in Psi as the upper-left corner of the copied range.";
         });
         root.addProperty("psi.book.entry.psitweaks_research", switch (locale) {
@@ -1542,13 +1542,13 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "$(thing)Magian Panoply$(0) は Psi のスペルプログラミングに String・Block・Item・Matrix 型を追加します.$(p)値はワールドに依存せず CAD メモリへ保存できる Plain Value (Number・Vector・String・Matrix 等) と, ワールドに依存する Contextual Value (Entity・Block・Item 等) に分かれます.");
         addLocalized(root, "psi.book.page.psitweaks_programming_types.1",
                 "String holds text such as IDs, names, NBT paths, and filter patterns.$(p)Runtime Strings cap at 8,192 characters, and Constant: String pieces cap at 1,024. Pattern matching (* ? [abc]) enforces a per-cast comparison limit.",
-                "String 型は ID・名前・NBT パス・検索条件などの文字列を扱います.$(p)実行時の上限は8,192文字, 定数子: 文字列は1ピース最大1,024文字です. パターン照合 (* ? [abc]) には1詠唱あたりの比較回数上限があります.");
+                "String 型は ID・名前・NBT パス・検索条件などの文字列を扱います.$(p)実行時の上限は8,192文字, $(l:psitweaks_spell_pieces/constant_string)$(o)定数子: 文字列$(0)$(/l)は1ピース最大1,024文字です. パターン照合 (* ? [abc]) には1詠唱あたりの比較回数上限があります.");
         addLocalized(root, "psi.book.page.psitweaks_programming_types.2",
-                "Block represents a world block with its position, state, ID, tags, and name, and auto-converts with Vector and Vector List on most inputs.$(p)Item represents an ItemStack obtained from hands, inventories, or dropped items.",
-                "Block 型はワールド上のブロックを扱い, 座標や状態・ID・タグ・表示名などを参照できます. 多くの入力で Vector や Vector List と相互に自動変換されます.$(p)Item 型は ItemStack を扱い, 手持ち・インベントリ・ドロップなどから取得できます.");
+                "Block represents a world block with its position, state, ID, tags, and name, and auto-converts with Vector and Vector List on most inputs.$(p)Item represents an item stack obtained from hands, inventories, or dropped items.",
+                "Block 型はワールド上のブロックを扱い, 座標や状態・ID・タグ・表示名などを参照できます. 多くの入力で Vector や Vector List と相互に自動変換されます.$(p)Item 型はアイテムを扱い, 手持ち・インベントリ・ドロップなどから取得できます.");
         addLocalized(root, "psi.book.page.psitweaks_programming_types.3",
-                "Matrix is a Plain Value representing a 1×1 to 4×4 numeric matrix. Like Number and Vector, it can be stored in CAD memory and converted to text.$(p)Dedicated operators build, add, multiply, slice, transpose, and invert matrices, transform vectors, and define 3D regions.",
-                "Matrix 型は 1×1〜4×4 の数値行列を表す Plain Value 型です. Number や Vector と同様に CAD メモリへの保存や文字列変換ができ, 専用演算子で行列の作成・加減乗算・行/列抽出・転置・行列式・逆行列・ベクトル変換や3D領域の定義を行えます.");
+                "Matrix is a Plain Value representing a 1×1 to 4×4 numeric matrix. Like Number and Vector, it can be stored in CAD memory and converted to text.$(p)Dedicated operators build, add, subtract, multiply, slice, transpose, and invert matrices, take determinants, transform vectors, and define 3D regions.",
+                "Matrix 型は 1×1〜4×4 の数値行列を表す Plain Value 型です. Number や Vector と同様に CAD メモリへの保存や文字列変換ができます.$(p)専用演算子で行列の作成・加減乗算・行/列抽出・転置・行列式・逆行列・ベクトル変換や3D領域の定義ができます.");
 
         addLocalized(root, "psi.book.entry.psitweaks_lists",
                 "About Lists",
@@ -1558,20 +1558,20 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "List は同じ種類の値を複数まとめて扱う型です.$(p)Psi では Entity List がよく使われますが, Magian Panoply では String List, Number List, Vector List, Item List, Block List も扱えるようになります.");
         addLocalized(root, "psi.book.page.psitweaks_lists.2",
                 "Magian Panoply adds operators for working with Lists.$(p)They can retrieve elements or list size, add, remove, insert, slice, search, exclude, intersect, and concatenate values.",
-                "Magian Panoply には List を操作するための演算子が追加されています.$(p)要素の取得, 要素数の取得, 追加, 削除, 挿入, 切り取り, 検索, 除外, 交差, 結合などを行えます.");
+                "Magian Panoply は List を操作する演算子を追加します.$(p)要素の取得・要素数の取得・追加・削除・挿入・切り取り・検索・除外・交差・結合などができます.");
 
         addLocalized(root, "psi.book.entry.psitweaks_mode_selection",
                 "Mode-Selectable Spell Pieces",
                 "モード選択スペルピース");
         addLocalized(root, "psi.book.page.psitweaks_mode_selection.0",
                 "Some Magian Panoply spell pieces support mode selection.$(p)A mode-selectable spell piece can switch the type it handles without changing to a different piece.",
-                "一部の Magian Panoply のスペルピースには, モード選択機能があります.$(p)モード選択に対応したスペルピースは, 同じピースでも扱う型を切り替えることができます.");
+                "一部の Magian Panoply のスペルピースには, モード選択機能があります.$(p)モード選択に対応したスペルピースは, 扱う型などを切り替えられます.");
         addLocalized(root, "psi.book.page.psitweaks_mode_selection.1",
                 "For example, List operators can switch between String List, Number List, Vector List, Item List, and Block List.$(p)The selected mode changes the input and output types of operations such as Add to List and List Concatenation.",
                 "例えば List 操作系のスペルピースでは, String List, Number List, Vector List, Item List, Block List などをモードで切り替えて使用します.$(p)同じ「リストへ追加」や「リスト結合」でも, 選択しているモードによって入力と出力の型が変わります.");
         addLocalized(root, "psi.book.page.psitweaks_mode_selection.2",
                 "To choose a mode, left-click the spell piece in the Spell Programmer.$(p)The current mode appears on the piece and in its tooltip. If a connection fails, check that the piece mode matches the type of the connected value.",
-                "モードは Spell Programmer 上で対象のピースを左クリックして選択します.$(p)現在のモードはピース上の表示やツールチップで確認できます. 接続できない場合は, ピースのモードと接続先の型が一致しているか確認してください.");
+                "モードは魔法構築機で対象のピースを左クリックして選びます.$(p)現在のモードはピース上の表示やツールチップで確認できます. 接続できない場合は, ピースのモードと接続先の型が一致しているか確認してください.");
     }
 
     private void addLocalized(JsonObject root, String key, String enUs, String jaJp) {
@@ -1716,7 +1716,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         });
         root.addProperty("description.psitweaks.material_mutator", switch (locale) {
             case "ja_jp" -> "電力と気化サイオニックエコーで物質変成を行います";
-            default -> "Performs material mutation using FE and vaporized Psionic Echo";
+            default -> "Performs material mutation using FE and Psionic Echo Gas";
         });
         root.addProperty("description.psitweaks.psionic_generator", switch (locale) {
             case "ja_jp" -> "所有者の Psi を消費し, リンク中のみ FE に変換します";
@@ -1724,11 +1724,11 @@ public class PsitweaksLanguageProvider implements DataProvider {
         });
         root.addProperty("description.psitweaks.transcendent_universal_cable", switch (locale) {
             case "ja_jp" -> "究極ユニバーサルケーブルの128倍の容量を持つエネルギーケーブルです";
-            default -> "An energy cable with 128 times the capacity of Ultimate Universal Cable";
+            default -> "An energy cable with 128 times the capacity of the Ultimate Universal Cable";
         });
         root.addProperty("description.psitweaks.transcendent_energy_cube", switch (locale) {
             case "ja_jp" -> "究極エネルギーキューブの128倍の容量と出力を持つ蓄電ブロックです";
-            default -> "An energy cube with 128 times the storage and output of Ultimate Energy Cube";
+            default -> "An energy cube with 128 times the storage and output of the Ultimate Energy Cube";
         });
         root.addProperty("jei.psitweaks.program_research", switch (locale) {
             case "ja_jp" -> "プログラム研究";
@@ -1931,233 +1931,233 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "氷渡りのように範囲内の水源を薄氷に変えて維持します (加熱領域内は対象外).$(p)作動式: サークル追従中は移動時のみ足元1段下を凍らせます. 氷上・陸上のボートは先の水面を凍らせますが, 水上ボートでは凍らせません.");
         addBookPage(root, "trick_circle_follow.0",
                 "Makes your circles (newest one if omitted) follow Follow Target every tick. Follow Target must be you or a non-living entity in range (such as a boat or item); omit it to detach.$(p)Zones cannot be moved. Moving consumes extra integrity, and detaches if the target vanishes or leaves your spell range.",
-                "自分のサークル (省略時は最新の1つ) を「追従先」へ毎 tick 追従させます. 「追従先」は術者か射程内の非生物エンティティ (ボート・アイテム等) で, 省くと追従を解除します.$(p)領域は動かせません. 移動距離に応じて耐久値を追加消費し, 追従先が消えたり術者の射程の外へ出ると解除されます.");
+                "自分のサークル (省略時は最新の1つ) を「追従先」へ追従させます. 「追従先」は術者か射程内の非生物エンティティ (ボート・アイテム等) で, 省くと追従を解除します.$(p)領域は動かせません. 移動距離に応じて耐久値を追加消費し, 追従先が消えたり術者の射程の外へ出ると解除されます.");
     }
 
     private void addSpellPieces(JsonObject root) {
-        addSpellPiece(root, "trick_explode_no_destroy", "Trick: Antipersonnel Explode", "Cause an explosion that does not destroy blocks", "作動式: 対人爆発", "ブロックを破壊しない爆発を起こす");
-        addSpellPiece(root, "trick_barrier", "Trick: Barrier", "Raises a shield that takes damage in the target's place for one minute", "作動式: 障壁", "受けるダメージを1分間肩代わりするシールドを対象に張る");
-        addSpellPiece(root, "selector_barrier_amount", "Selector: Barrier Amount", "Gets the shield the target's Barrier has left. 0 when it has none.", "取得子: 障壁量", "対象の障壁のシールド残量を取得します. 障壁がなければ0を返します.");
-        addSpellPiece(root, "trick_hardening", "Trick: Hardening", "When taking heavy damage, reduce it to a certain value", "作動式: 硬化", "大ダメージを受けた時, 一定値まで減少させる");
-        addSpellPiece(root, "trick_parade", "Trick: Parade", "Projects a decoy image of the caster nearby that draws enemies' attacks and spells", "作動式: 仮装行列", "術者の周囲にそっくりの虚像を映し, 敵の攻撃と魔法を引きつける");
-        addSpellPiece(root, "trick_flight", "Trick: Flight", "Applies the Flight effect to the target. Creative flight is enabled by continuously consuming Psi.", "作動式: 飛行", "対象に飛行エフェクトを付与します. Psiを消費し続けることでクリエイティブ飛行を可能にします.");
-        addSpellPiece(root, "trick_interact_block", "Trick: Block Interact", "Right-click with the off-hand item on the target block", "作動式: ブロック作用", "座標のブロックに, オフハンドのアイテムで右クリックの動作を行う");
-        addSpellPiece(root, "trick_freeze_block", "Trick: Block Freeze", "Freeze the block at the target position into its next colder form", "作動式: ブロック凍結", "指定座標のブロックを次の凍結段階に変化させる");
-        addSpellPiece(root, "trick_melt_block", "Trick: Block Melt", "Melt the block at the target position into its hotter form", "作動式: ブロック溶解", "指定座標のブロックを溶解して高温の状態に変化させる");
-        addSpellPiece(root, "trick_pulsar", "Trick: Conjure Pulsar", "Conjures a redstone emitting block in the given position", "作動式: 魔法パルサーブロック生成", "指定位置にレッドストーン信号を発するブロックを生成します.");
-        addSpellPiece(root, "trick_pulsar_sequence", "Trick: Conjure Pulsar Sequence", "Conjures a sequence of redstone emitting blocks", "作動式: 魔法パルサーブロック生成(列)", "レッドストーン信号を発するブロックを連続して生成します.");
-        addSpellPiece(root, "trick_pulsar_light", "Trick: Conjure Pulsar Light", "Conjures a redstone emitting light in the given position", "作動式: 魔法パルサー光源生成", "指定位置にレッドストーン信号を発する光を生成します.");
-        addSpellPiece(root, "trick_break_fortune", "Trick: Break Block (Fortune)", "Break a block with Fortune applied", "作動式: ブロック破壊(幸運)", "幸運付きでブロックを破壊する");
-        addSpellPiece(root, "trick_break_silk", "Trick: Break Block (Silk Touch)", "Break a block with Silk Touch applied", "作動式: ブロック破壊(シルクタッチ)", "シルクタッチ付きでブロックを破壊する");
-        addSpellPiece(root, "trick_store_entity", "Trick: Store Entity", "Store the entity's UUID string in the CAD memory", "作動式: エンティティ保存", "エンティティのUUIDをStringとしてCADメモリに保存する");
-        addSpellPiece(root, "selector_stored_entity", "Selector: Stored Entity", "Retrieve entities from the UUID stored in the CAD memory", "取得子: 保存されたエンティティ", "CADのメモリに保存されたUUIDからエンティティを取得する");
-        addSpellPiece(root, "trick_store_value", "Trick: Store Value", "Store a Plain Value (Number, Vector, String ... ) in CAD memory. Strings are stored up to 128 characters.", "作動式: 値を保存", "Plain Value (Number, Vector, String ... )をCADメモリに保存する. Stringは最大128文字まで保存します.");
-        addSpellPiece(root, "selector_stored_value", "Selector: Stored Value", "Retrieve a Plain Value from CAD memory", "取得子: 保存された値", "CADメモリに保存されたPlain Valueを取得する");
-        addSpellPiece(root, "selector_nearby_spellgram", "Selector: Nearby SpellGram Object", "Retrieve SpellGram objects around the specified position", "取得子: 近くの魔法式オブジェクト", "指定座標の周囲にある魔法式オブジェクトを取得する");
-        addSpellPiece(root, "selector_autonomous_caster_position", "Selector: Autonomous Caster Position", "Gets the center of the Autonomous Caster casting the spell", "取得子: 詠唱機位置", "詠唱している自律詠唱機のブロックの中心を取得します.");
+        addSpellPiece(root, "trick_explode_no_destroy", "Trick: Antipersonnel Explode", "Cause an explosion that does not destroy blocks", "作動式: 対人爆発", "ブロックを破壊しない爆発を起こします。");
+        addSpellPiece(root, "trick_barrier", "Trick: Barrier", "Raises a shield that takes damage in the target's place for one minute", "作動式: 障壁", "受けるダメージを1分間肩代わりするシールドを対象に張ります。");
+        addSpellPiece(root, "selector_barrier_amount", "Selector: Barrier Amount", "Gets the shield the target's Barrier has left. 0 when it has none", "取得子: 障壁量", "対象の障壁のシールド残量を取得します。障壁がなければ0を返します。");
+        addSpellPiece(root, "trick_hardening", "Trick: Hardening", "When taking heavy damage, reduce it to a certain value", "作動式: 硬化", "大ダメージを受けた時、一定値まで減少させます。");
+        addSpellPiece(root, "trick_parade", "Trick: Parade", "Projects a decoy image of the caster nearby that draws enemies' attacks and spells", "作動式: 仮装行列", "術者の周囲にそっくりの虚像を映し、敵の攻撃と魔法を引きつけます。");
+        addSpellPiece(root, "trick_flight", "Trick: Flight", "Applies the Flight effect to the target. Creative flight is enabled by continuously consuming Psi", "作動式: 飛行", "対象に飛行エフェクトを付与します。Psiを消費し続ける間、クリエイティブ飛行ができます。");
+        addSpellPiece(root, "trick_interact_block", "Trick: Block Interact", "Right-click with the off-hand item on the target block", "作動式: ブロック作用", "座標のブロックに、オフハンドのアイテムで右クリックの動作を行います。");
+        addSpellPiece(root, "trick_freeze_block", "Trick: Block Freeze", "Freeze the block at the target position into its next colder form", "作動式: ブロック凍結", "指定座標のブロックを次の凍結段階に変化させます。");
+        addSpellPiece(root, "trick_melt_block", "Trick: Block Melt", "Melt the block at the target position into its hotter form", "作動式: ブロック溶解", "指定座標のブロックを溶解して高温の状態に変化させます。");
+        addSpellPiece(root, "trick_pulsar", "Trick: Conjure Pulsar", "Conjures a redstone emitting block in the given position", "作動式: 魔法パルサーブロック生成", "指定位置にレッドストーン信号を発するブロックを生成します。");
+        addSpellPiece(root, "trick_pulsar_sequence", "Trick: Conjure Pulsar Sequence", "Conjures a sequence of redstone emitting blocks", "作動式: 魔法パルサーブロック生成(列)", "レッドストーン信号を発するブロックを連続して生成します。");
+        addSpellPiece(root, "trick_pulsar_light", "Trick: Conjure Pulsar Light", "Conjures a redstone emitting light in the given position", "作動式: 魔法パルサー光源生成", "指定位置にレッドストーン信号を発する光を生成します。");
+        addSpellPiece(root, "trick_break_fortune", "Trick: Break Block (Fortune)", "Break a block with Fortune applied", "作動式: ブロック破壊(幸運)", "幸運付きでブロックを破壊します。");
+        addSpellPiece(root, "trick_break_silk", "Trick: Break Block (Silk Touch)", "Break a block with Silk Touch applied", "作動式: ブロック破壊(シルクタッチ)", "シルクタッチ付きでブロックを破壊します。");
+        addSpellPiece(root, "trick_store_entity", "Trick: Store Entity", "Store the entity's UUID string in the CAD memory", "作動式: エンティティ保存", "エンティティのUUIDをStringとしてCADメモリに保存します。");
+        addSpellPiece(root, "selector_stored_entity", "Selector: Stored Entity", "Gets the entity whose UUID is stored in the CAD memory", "取得子: 保存されたエンティティ", "CADのメモリに保存されたUUIDからエンティティを取得します。");
+        addSpellPiece(root, "trick_store_value", "Trick: Store Value", "Store a Plain Value (Number, Vector, String ... ) in CAD memory. Strings are stored up to 128 characters", "作動式: 値を保存", "Plain Value (Number・Vector・String など) をCADメモリに保存します。Stringは128文字まで保存します。");
+        addSpellPiece(root, "selector_stored_value", "Selector: Stored Value", "Retrieve a Plain Value from CAD memory", "取得子: 保存された値", "CADメモリに保存されたPlain Valueを取得します。");
+        addSpellPiece(root, "selector_nearby_spellgram", "Selector: Nearby SpellGram Object", "Retrieve SpellGram objects around the specified position", "取得子: 近くの魔法式オブジェクト", "指定座標の周囲にある魔法式オブジェクトを取得します。");
+        addSpellPiece(root, "selector_autonomous_caster_position", "Selector: Autonomous Caster Position", "Gets the center of the Autonomous Caster casting the spell", "取得子: 詠唱機位置", "詠唱している自律詠唱機のブロックの中心を取得します。");
         // 解説書の項目名だけ短くする（英語の名前は見出しがページの枠からはみ出すため）。ピース名はそのまま。
         root.addProperty("psitweaks.spellpiece.selector_autonomous_caster_position.book_title",
                 locale.equals("ja_jp") ? "取得子: 詠唱機位置" : "Selector: Auto. Caster Position");
-        addSpellPiece(root, "trick_dispel", "Trick: Dispel", "Remove effects from target entity", "作動式: 解呪", "対象からエフェクトを除去する");
-        addSpellPiece(root, "trick_dispel_beneficial", "Trick: Dispel Beneficial", "Remove beneficial effects from target entity", "作動式: 良性解呪", "対象から有益なエフェクトを除去する");
-        addSpellPiece(root, "trick_dispel_non_beneficial", "Trick: Dispel Non Beneficial", "Remove non beneficial effects from target entity", "作動式: 悪性解呪", "対象から有益でないエフェクトを除去する");
+        addSpellPiece(root, "trick_dispel", "Trick: Dispel", "Remove effects from target entity", "作動式: 解呪", "対象からエフェクトを除去します。");
+        addSpellPiece(root, "trick_dispel_beneficial", "Trick: Dispel Beneficial", "Remove beneficial effects from target entity", "作動式: 良性解呪", "対象から有益なエフェクトを除去します。");
+        addSpellPiece(root, "trick_dispel_non_beneficial", "Trick: Dispel Non-Beneficial", "Remove non-beneficial effects from the target entity", "作動式: 悪性解呪", "対象から有益でないエフェクトを除去します。");
         addSpellPiece(root, "trick_cocytus", "Trick: Cocytus",
                 "Blows a blizzard forward that freezes the minds of the mobs it catches forever",
-                "作動式: コキュートス", "前方に吹雪を放ち, 巻き込んだモブの精神を永久に凍結させる");
-        addSpellPiece(root, "trick_supply_fe", "Trick: FE Charge", "Supplies FE to blocks. Direction can be specified.", "作動式: FE供給", "ブロックにFEを供給します. 方向の指定が可能です.");
-        addSpellPiece(root, "trick_time_accelerate", "Trick: Time Accelerate", "Accelerates the time of the target block", "作動式: 時間加速", "対象のブロックの時を加速させます.");
-        addSpellPiece(root, "trick_phonon_maser", "Trick: Phonon Maser", "Vibrates ultrasonic waves to emit heat rays", "作動式: フォノンメーザー", "超音波を振動させ熱線を放出する");
-        addSpellPiece(root, "trick_meteor_line", "Trick: Meteor Line", "Covers the position in a night and rains streaks of light from its stars on the creatures inside", "作動式: 流星群", "指定位置を夜で覆い, 星から光条を降らせて中の生物を穿つ");
-        addSpellPiece(root, "trick_supreme_infusion", "Trick: Supreme Infusion", "Infuse Echo Shards into Psionic Echoes", "作動式: 超位注入", "残響の欠片に注入してサイオニックエコーにします");
-        addSpellPiece(root, "trick_molecular_divider", "Trick: Molecular Divider", "divide the living creatures within the area", "作動式: 分子ディバイダー", "三点で作られた平面で生物を切断する");
-        addSpellPiece(root, "trick_aqua_cutter", "Trick: Aqua Cutter", "Launches a water blade projectile from the position in the direction that damages on hit; without them, from the caster where they look", "作動式: アクアカッター", "水刃の発射体を位置から方向へ放ち, 命中した対象にダメージを与える (省略時は術者から視線の方向へ)");
-        addSpellPiece(root, "trick_dry_meteor", "Trick: Dry Meteor", "Launches dry ice from the position in the direction and deals freezing damage on hit; without them, from the caster where they look", "作動式: ドライミーティア", "ドライアイスを位置から方向へ射出し, 命中した対象に凍結属性ダメージを与える (省略時は術者から視線の方向へ)");
-        addSpellPiece(root, "trick_blaze_ball", "Trick: Blaze Ball", "Launches a fireball from the position in the direction that deals fire damage on hit; without them, from the caster where they look", "作動式: ブレイズボール", "位置から方向へ火の玉を発射し, 命中した対象へ炎属性ダメージを与える (省略時は術者から視線の方向へ)");
+                "作動式: コキュートス", "前方に吹雪を放ち、巻き込んだモブの精神を永久に凍結させます。");
+        addSpellPiece(root, "trick_supply_fe", "Trick: FE Charge", "Supplies FE to blocks. Direction can be specified", "作動式: FE供給", "ブロックにFEを供給します。方向も指定できます。");
+        addSpellPiece(root, "trick_time_accelerate", "Trick: Time Accelerate", "Accelerates the time of the target block", "作動式: 時間加速", "対象のブロックの時を加速させます。");
+        addSpellPiece(root, "trick_phonon_maser", "Trick: Phonon Maser", "Vibrates ultrasonic waves to emit heat rays", "作動式: フォノンメーザー", "超音波を振動させ熱線を放出します。");
+        addSpellPiece(root, "trick_meteor_line", "Trick: Meteor Line", "Covers the position in a night and rains streaks of light from its stars on the creatures inside", "作動式: 流星群", "指定位置を夜で覆い、星から光条を降らせて中の生物を穿ちます。");
+        addSpellPiece(root, "trick_supreme_infusion", "Trick: Supreme Infusion", "Infuse Echo Shards into Psionic Echoes", "作動式: 超位注入", "残響の欠片に注入してサイオニックエコーにします。");
+        addSpellPiece(root, "trick_molecular_divider", "Trick: Molecular Divider", "Cuts living beings along the plane made by three points", "作動式: 分子ディバイダー", "三点で作られた平面で生物を切断します。");
+        addSpellPiece(root, "trick_aqua_cutter", "Trick: Aqua Cutter", "Launches a water blade projectile from the position in the direction that damages on hit; without them, from the caster where they look", "作動式: アクアカッター", "水刃の発射体を位置から方向へ放ち、命中した対象にダメージを与えます (省略時は術者から視線の方向へ)。");
+        addSpellPiece(root, "trick_dry_meteor", "Trick: Dry Meteor", "Launches dry ice from the position in the direction and deals freezing damage on hit; without them, from the caster where they look", "作動式: ドライミーティア", "ドライアイスを位置から方向へ射出し、命中した対象に凍結属性ダメージを与えます (省略時は術者から視線の方向へ)。");
+        addSpellPiece(root, "trick_blaze_ball", "Trick: Blaze Ball", "Launches a fireball from the position in the direction that deals fire damage on hit; without them, from the caster where they look", "作動式: ブレイズボール", "位置から方向へ火の玉を発射し、命中した対象へ炎属性ダメージを与えます (省略時は術者から視線の方向へ)。");
         addSpellPiece(root, "trick_radiation_injection", "Trick: Radiation Injection", "Applies radiation exposure to the target", "作動式: 放射線注入", "対象を被ばくさせる");
-        addSpellPiece(root, "trick_radiation_filter", "Trick: Radiation Filter", "Applies a radiation filter effect to the target", "作動式: 放射線フィルタ", "対象に放射線防護効果を付与する");
-        addSpellPiece(root, "trick_cure_radiation", "Trick: Cure Radiation", "Removes radiation exposure from the target", "作動式: 放射線除去", "対象の被ばく量を除去する");
-        addSpellPiece(root, "trick_guillotine", "Trick: Guillotine", "Deals a heavy slash to the target and drops a head on kill", "作動式: ギロチン", "対象に強力な斬撃ダメージを与え, 討伐時に頭をドロップさせる");
-        addSpellPiece(root, "trick_chain_lightning", "Trick: Chain Lightning", "Discharges lightning from the position in the direction; it strikes the nearest hostile creature and branches to nearby ones", "作動式: 連鎖電光", "位置から方向へ雷撃を放ち, 最も近い敵対的な生物に当てて近くの敵対的な生物へ枝分かれさせる");
-        addSpellPiece(root, "trick_mine_genesis", "Trick: Mine Genesis", "Shakes the ground so a shockwave spreads out and throws up whatever stands on it", "作動式: 地雷原", "地面を振動させて衝撃波を広げ, 地上の生物を打ち上げる");
-        addSpellPiece(root, "trick_burst", "Trick: Burst", "Vaporizes the liquid inside the target so it bursts from within", "作動式: 爆裂", "対象の体内の液体を気化させ, 内側から破裂させる");
+        addSpellPiece(root, "trick_radiation_filter", "Trick: Radiation Filter", "Applies the Radiation Filter effect to the target", "作動式: 放射線フィルタ", "対象に放射線フィルタの効果を付与します。");
+        addSpellPiece(root, "trick_cure_radiation", "Trick: Cure Radiation", "Removes radiation exposure from the target", "作動式: 放射線除去", "対象の被ばく量を除去します。");
+        addSpellPiece(root, "trick_guillotine", "Trick: Guillotine", "Deals a heavy slash to the target and drops a head on kill", "作動式: ギロチン", "対象に強力な斬撃ダメージを与え、討伐時に頭をドロップさせます。");
+        addSpellPiece(root, "trick_chain_lightning", "Trick: Chain Lightning", "Discharges lightning from the position in the direction; it strikes the nearest hostile creature and branches to nearby ones", "作動式: 連鎖電光", "位置から方向へ雷撃を放ち、最も近い敵対的な生物に当てて近くの敵対的な生物へ枝分かれさせます。");
+        addSpellPiece(root, "trick_mine_genesis", "Trick: Mine Genesis", "Shakes the ground so a shockwave spreads out and throws up whatever stands on it", "作動式: 地雷原", "地面を振動させて衝撃波を広げ、地上の生物を打ち上げます。");
+        addSpellPiece(root, "trick_burst", "Trick: Burst", "Vaporizes the liquid inside the target so it bursts from within", "作動式: 爆裂", "対象の体内の液体を気化させ、内側から破裂させます。");
         addSpellPiece(root, "trick_psi_bullet", "Trick: Psi Bullet",
                 "Fires a bullet of psions that strikes the first creature or SpellGram object it hits",
-                "作動式: サイ・ブリット", "想子の弾を撃ち出し, 最初に当たった生物か魔法式オブジェクトに当てる");
+                "作動式: サイ・ブリット", "想子の弾を撃ち出し、最初に当たった生物か魔法式オブジェクトに当てます。");
         addSpellPiece(root, "trick_gram_demolition", "Trick: Gram Demolition",
                 "Blasts the SpellGram objects in front of you with psions, wearing their integrity away all at once",
-                "作動式: 術式解体", "前方の魔法式オブジェクトに想子をぶつけ, 耐久値をまとめて削る");
-        addSpellPiece(root, "trick_air_bullet", "Trick: Air Bullet", "Fires a bullet of compressed air that strikes the first creature it hits", "作動式: エア・ブリット", "圧縮した空気の弾を撃ち出し, 最初に直撃した生物に当てる");
-        addSpellPiece(root, "trick_dancing_blades", "Trick: Dancing Blades", "Deploys the swords in your Blade Pouch as blades that strike nearby hostile creatures", "作動式: ダンシングブレイズ", "ブレードポーチの剣を刃として展開し, 近くの敵対的な生物を斬りつける");
-        addSpellPiece(root, "trick_pseudo_meteor", "Trick: Pseudo Meteor", "Calls pseudo meteors down on the position and the hostile creatures around it", "作動式: 疑似隕石", "指定位置とその周りの敵対的な生物に疑似隕石を降らせる");
-        addSpellPiece(root, "trick_micro_black_hole", "Trick: Micro Black Hole", "Creates a tiny black hole that pulls creatures in and swings them around, then collapses", "作動式: マイクロブラックホール", "生物を引き寄せて振り回す極小のブラックホールを生み出し, 最後に崩壊させる");
-        addSpellPiece(root, "trick_active_air_mine", "Trick: Active Air Mine", "Deals magic damage to entities inside a spherical area around the target position", "作動式: 能動空中機雷", "指定座標を中心とした範囲内の生物にダメージを与える");
-        addSpellPiece(root, "trick_flare_circle", "Trick: Fire Circle", "Places a fire Resident SpellGram circle that repeatedly deals fire damage around it", "作動式: ファイアサークル", "炎の常駐魔法式を設置して内部の生物に継続的な炎ダメージを与える");
-        addSpellPiece(root, "trick_ice_circle", "Trick: Ice Circle", "Places an ice Resident SpellGram circle that repeatedly deals freeze damage around it and freezes the water in it", "作動式: アイスサークル", "氷の常駐魔法式を設置して内部の生物に継続的な凍結ダメージを与え, 水面を薄氷にする");
-        addSpellPiece(root, "trick_die_flex", "Trick: Flexible Die", "Stops the spell when given a number whose absolute value is below 1, and refunds the Psi of the pieces not yet run. In spells cast every tick, the Psi display may briefly desync.", "作動式: 柔軟停止", "絶対値が1未満の数値を受け取ると停止し, 未実行分のPsiを返却します. 毎tick詠唱では, Psi表示が一時的にずれることがあります.");
-        addSpellPiece(root, "trick_jump", "Trick: Jump", "If the target number is unset or its absolute value is less than 1, jumps forward to the next Jump Anchor with the same constant label.", "作動式: ジャンプ", "対象数値が未入力, または絶対値が1未満なら, 同じ定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします.");
-        addSpellPiece(root, "trick_jump_flex", "Trick: Flexible Jump", "Behaves like Trick: Jump and refunds the Psi of the pieces it skips.", "作動式: 柔軟ジャンプ", "作動式: ジャンプと同じ動作をし, 飛ばしたピースのPsiを返却します.");
-        addSpellPiece(root, "trick_switch", "Trick: Switch", "Jumps forward to the next Jump Anchor with the same constant label as the input String. If no matching anchor exists, execution continues.", "作動式: スイッチ", "入力Stringと同じ定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします. 一致するアンカーがない場合はそのまま次へ進みます.");
-        addSpellPiece(root, "trick_switch_flex", "Trick: Flexible Switch", "Behaves like Trick: Switch and refunds the Psi of the pieces it skips.", "作動式: 柔軟スイッチ", "作動式: スイッチと同じ動作をし, 飛ばしたピースのPsiを返却します.");
-        addSpellPiece(root, "jump_anchor", "Jump Anchor", "A no-op marker used as the destination for Trick: Jump and Trick: Switch. It can take an optional constant label.", "ジャンプアンカー", "作動式: ジャンプと作動式: スイッチの到達点になる, 何もしない目印です. 任意の定数ラベルを指定できます.");
-        addSpellPiece(root, "safety", "Safety", "If the caster's Psi plus the CAD's stored Psi can't cover the cost, the spell fails without using any Psi.", "安全装置", "術者とCADのPsiを合わせても消費量に足りないとき, Psiを使わずに不発にします.");
-        addSpellPiece(root, "trick_material_mutation", "Trick: Material Mutation", "Acts on a specific block, alters its material structure, and transmutes it into a different substance.", "作動式: 物質変成", "特定のブロックに作用して物質構造を改変し異なる物質に変成させる");
-        addSpellPiece(root, "trick_physical_propulsion", "Trick: Physical Propulsion", "Raycasts from the specified position in the Ray direction; if it hits a Simulated Contraption, applies propulsion to it.", "作動式: 物理推進", "指定位置からRay方向へレイキャストし, Simulated Contraption に命中したならば推進力を与える");
-        addSpellPiece(root, "trick_pull_item", "Trick: Pull Item", "Moves items from the specified face of the block at Position into the caster's inventory, up to one stack or the count given by Max.", "作動式: アイテム引き出し", "位置のブロックの指定面から, 術者のインベントリへアイテムを移します. 上限は1スタック, または「最大」で指定した個数です.");
-        addSpellPiece(root, "trick_send_item", "Trick: Send Item", "Moves items from the caster's inventory into the specified face of the block at Position, up to one stack or the count given by Max. CADs are skipped.", "作動式: アイテム転送", "術者のインベントリから, 位置のブロックの指定面へアイテムを移します. 上限は1スタック, または「最大」で指定した個数です. CADは移しません.");
+                "作動式: 術式解体", "前方の魔法式オブジェクトに想子をぶつけ、耐久値をまとめて削ります。");
+        addSpellPiece(root, "trick_air_bullet", "Trick: Air Bullet", "Fires a bullet of compressed air that strikes the first creature it hits", "作動式: エア・ブリット", "圧縮した空気の弾を撃ち出し、最初に直撃した生物に当てます。");
+        addSpellPiece(root, "trick_dancing_blades", "Trick: Dancing Blades", "Deploys the swords in your Blade Pouch as blades that strike nearby hostile creatures", "作動式: ダンシングブレイズ", "ブレードポーチの剣を刃として展開し、近くの敵対的な生物を斬りつけます。");
+        addSpellPiece(root, "trick_pseudo_meteor", "Trick: Pseudo Meteor", "Calls pseudo meteors down on the position and the hostile creatures around it", "作動式: 疑似隕石", "指定位置とその周りの敵対的な生物に疑似隕石を降らせます。");
+        addSpellPiece(root, "trick_micro_black_hole", "Trick: Micro Black Hole", "Creates a tiny black hole that pulls creatures in and swings them around, then collapses", "作動式: マイクロブラックホール", "生物を引き寄せて振り回す極小のブラックホールを生み出し、最後に崩壊させます。");
+        addSpellPiece(root, "trick_active_air_mine", "Trick: Active Air Mine", "Deals damage to living beings in a sphere around the target position", "作動式: 能動空中機雷", "指定座標を中心とした範囲内の生物にダメージを与えます。");
+        addSpellPiece(root, "trick_flare_circle", "Trick: Fire Circle", "Places a fire Resident SpellGram circle that repeatedly deals fire damage around it", "作動式: ファイアサークル", "炎の常駐魔法式を設置して内部の生物に継続的な炎ダメージを与えます。");
+        addSpellPiece(root, "trick_ice_circle", "Trick: Ice Circle", "Places an ice Resident SpellGram circle that repeatedly deals freeze damage around it and freezes the water in it", "作動式: アイスサークル", "氷の常駐魔法式を設置して内部の生物に継続的な凍結ダメージを与え、水面を薄氷にします。");
+        addSpellPiece(root, "trick_die_flex", "Trick: Flexible Die", "Stops the spell when given a number whose absolute value is below 1, and refunds the Psi of the pieces not yet run. In spells cast every tick, the Psi display may briefly desync", "作動式: 柔軟終了", "絶対値が1未満の数値を受け取ると停止し、未実行分のPsiを返却します。毎tick詠唱では、Psi表示が一時的にずれることがあります。");
+        addSpellPiece(root, "trick_jump", "Trick: Jump", "If the target number is unset or its absolute value is less than 1, jumps forward to the next Jump Anchor with the same constant label", "作動式: ジャンプ", "対象数値が未入力、または絶対値が1未満なら、同じ定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします。");
+        addSpellPiece(root, "trick_jump_flex", "Trick: Flexible Jump", "Behaves like Trick: Jump and refunds the Psi of the pieces it skips", "作動式: 柔軟ジャンプ", "作動式: ジャンプと同じ動作をし、飛ばしたピースのPsiを返却します。");
+        addSpellPiece(root, "trick_switch", "Trick: Switch", "Jumps forward to the next Jump Anchor with the same constant label as the input String. If no matching anchor exists, execution continues", "作動式: スイッチ", "入力Stringと同じ定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします。一致するアンカーがない場合はそのまま次へ進みます。");
+        addSpellPiece(root, "trick_switch_flex", "Trick: Flexible Switch", "Behaves like Trick: Switch and refunds the Psi of the pieces it skips", "作動式: 柔軟スイッチ", "作動式: スイッチと同じ動作をし、飛ばしたピースのPsiを返却します。");
+        addSpellPiece(root, "jump_anchor", "Jump Anchor", "A no-op marker used as the destination for Trick: Jump and Trick: Switch. It can take an optional constant label", "ジャンプアンカー", "作動式: ジャンプと作動式: スイッチの到達点になる、何もしない目印です。任意の定数ラベルを指定できます。");
+        addSpellPiece(root, "safety", "Safety", "If the caster's Psi plus the CAD's stored Psi can't cover the cost, the spell fails without using any Psi", "安全装置", "術者とCADのPsiを合わせても消費量に足りないとき、Psiを使わずに不発にします。");
+        addSpellPiece(root, "trick_material_mutation", "Trick: Material Mutation", "Acts on a specific block, alters its material structure, and transmutes it into a different substance", "作動式: 物質変成", "特定のブロックに作用して物質構造を改変し異なる物質に変成させます。");
+        addSpellPiece(root, "trick_physical_propulsion", "Trick: Physical Propulsion", "Raycasts from the specified position in the Ray direction; if it hits a Simulated Contraption, applies propulsion to it", "作動式: 物理推進", "指定位置からRay方向へレイキャストし、Simulated Contraption に命中したならば推進力を与えます。");
+        addSpellPiece(root, "trick_pull_item", "Trick: Pull Item", "Moves items from the specified face of the block at Position into the caster's inventory, up to one stack or the count given by Max", "作動式: アイテム引き出し", "位置のブロックの指定面から、術者のインベントリへアイテムを移します。上限は1スタック、または「最大」で指定した個数です。");
+        addSpellPiece(root, "trick_send_item", "Trick: Send Item", "Moves items from the caster's inventory into the specified face of the block at Position, up to one stack or the count given by Max. CADs are skipped", "作動式: アイテム転送", "術者のインベントリから、位置のブロックの指定面へアイテムを移します。上限は1スタック、または「最大」で指定した個数です。CADは移しません。");
         addSpellPiece(root, "operator_tan", "Operator: Tangent", "tan(A)", "演算子: タンジェント", "tan(A)");
         addSpellPiece(root, "operator_atan", "Operator: Arc Tangent", "atan(A)", "演算子: アークタンジェント", "atan(A)");
         addSpellPiece(root, "operator_atan2", "Operator: Arc Tangent 2", "atan2(Y, X)", "演算子: アークタンジェント2", "atan2(Y, X)");
         addSpellPiece(root, "operator_sinh", "Operator: Hyperbolic Sine", "sinh(A)", "演算子: ハイパボリックサイン", "sinh(A)");
         addSpellPiece(root, "operator_cosh", "Operator: Hyperbolic Cosine", "cosh(A)", "演算子: ハイパボリックコサイン", "cosh(A)");
         addSpellPiece(root, "operator_tanh", "Operator: Hyperbolic Tangent", "tanh(A)", "演算子: ハイパボリックタンジェント", "tanh(A)");
-        addSpellPiece(root, "operator_greater_than", "Operator: Greater Than", "Outputs 1 if Value 1 is greater than Value 2, otherwise 0.", "演算子: ～より大きい", "値1が値2より大きいなら1, そうでなければ0を出力します.");
-        addSpellPiece(root, "operator_greater_than_or_equal", "Operator: Greater Than or Equal", "Outputs 1 if Value 1 is greater than or equal to Value 2, otherwise 0.", "演算子: ～以上", "値1が値2以上なら1, そうでなければ0を出力します.");
-        addSpellPiece(root, "operator_equal", "Operator: Equal", "Outputs 1 if Value 1 equals Value 2, otherwise 0.", "演算子: 等しい", "値1と値2が等しいなら1, そうでなければ0を出力します.");
-        addSpellPiece(root, "operator_conditional_select", "Operator: Conditional Select", "Outputs If True when the absolute value of Condition is 1 or more, otherwise If False.", "演算子: 条件選択", "条件の絶対値が1以上なら真を, そうでなければ偽を出力します.");
-        addSpellPiece(root, "operator_list_conditional_select", "Operator: List Conditional Select", "Outputs the If True List when the absolute value of Condition is 1 or more, otherwise the If False List.", "演算子: リスト条件選択", "条件の絶対値が1以上なら真の List を, そうでなければ偽の List を出力します.");
-        addSpellPiece(root, "constant_string", "Constant: String", "Outputs the entered string. Limited to 1024 characters.", "定数子: 文字列", "入力した文字列をそのまま出力します. 最大1024文字です.");
-        addSpellPiece(root, "constant_signed_wrapper", "Constant: Signed Wrapper", "Wraps a variable as a constant while keeping its sign. Only works on constant inputs with identical stats for both signs.", "定数子: 符号ラッパー", "変数の値を符号ごと定数としてラップします. 正負で性能値が変わらない定数入力にだけ使えます.");
-        addSpellPiece(root, "operator_format_string", "Operator: Format String", "Returns the entered text with Values 1 to 3 filled into {1}, {2}, and {3}.", "演算子: フォーマット文字列", "入力した文字列の {1}〜{3} に値1〜3を埋め込んで返します.");
-        addSpellPiece(root, "operator_from_string", "Operator: From String", "Returns the input String as-is, or converts it into a Number or Vector for the selected mode.", "演算子: 文字列から変換", "選択中のモードに応じて String をそのまま返すか, Number または Vector に変換します.");
-        addSpellPiece(root, "operator_list_from_string_list", "Operator: From String List", "Returns the input String List as-is, or converts it into a Number List or Vector List for the selected mode.", "演算子: 文字列リストから変換", "選択中のモードに応じて String List をそのまま返すか, Number List または Vector List に変換します.");
-        addSpellPiece(root, "operator_number_list_to_vector", "Operator: Number List to Vector", "Converts a Number List with exactly three elements into a Vector.", "演算子: 数値リスト→ベクトル", "要素数3の Number List を Vector に変換します.");
-        addSpellPiece(root, "operator_vector_to_number_list", "Operator: Vector to Number List", "Converts a Vector into a three-element Number List.", "演算子: ベクトル→数値リスト", "Vector を要素数3の Number List に変換します.");
-        addSpellPiece(root, "operator_to_string", "Operator: To String", "Converts an Any input into a debug-display String.", "演算子: 文字列へ変換", "Any 入力をデバッグ表示相当の String に変換します.");
-        addSpellPiece(root, "operator_list_to_string_list", "Operator: To String List", "Converts an Any input into a debug-display String List.", "演算子: 文字列リストへ変換", "Any 入力をデバッグ表示相当の String List に変換します.");
-        addSpellPiece(root, "operator_get_id", "Operator: Registry ID", "Outputs the registry ID of a Contextual Value.", "演算子: レジストリID", "Contextual Value のレジストリIDを String として出力します.");
-        addSpellPiece(root, "operator_get_id_list", "Operator: Registry ID List", "Outputs registry IDs from a Contextual Value List as a String List.", "演算子: レジストリIDリスト", "Contextual Value List の各要素のレジストリIDを String List として出力します.");
-        addSpellPiece(root, "selector_display_name", "Selector: Display Name", "Outputs the localized display name of a Contextual Value.", "取得子: 表示名", "Contextual Value の表示名を術者の言語に応じた String として出力します.");
-        addSpellPiece(root, "selector_display_name_list", "Selector: Display Name List", "Outputs localized display names from a Contextual Value List as a String List.", "取得子: 表示名リスト", "Contextual Value List の各要素の表示名を術者の言語に応じた String List として出力します.");
-        addSpellPiece(root, "selector_effect_list", "Selector: Effect List", "Outputs the target Entity's active Mob Effect registry IDs as a String List.", "取得子: エフェクトリスト", "対象 Entity に付与されているエフェクトのレジストリ ID を String List として出力します.");
-        addSpellPiece(root, "selector_block", "Selector: Block", "Returns the block at the given position as a Block value.", "取得子: ブロック", "指定座標にあるブロックを Block 型として返します.");
-        addSpellPiece(root, "selector_block_list", "Selector: Block List", "Gets the blocks at the positions in a Vector List as a Block List.", "取得子: ブロックリスト", "Vector List の座標にあるブロックを Block List として取得します.");
-        addSpellPiece(root, "operator_block_state", "Operator: Block State", "Outputs the saved block state of a Block value as a String. Example: minecraft:oak_stairs[facing=north]", "演算子: ブロックステート", "Block 値に保存されたブロックステートを文字列として出力します. 例: minecraft:oak_stairs[facing=north]");
-        addSpellPiece(root, "operator_block_state_value", "Operator: Block State Value", "Outputs one saved block state property value from a Block value.", "演算子: ブロックステート値", "Block 値に保存されたブロックステートから指定したプロパティ値を String として出力します.");
-        addSpellPiece(root, "operator_block_state_entries", "Operator: Block State Entries", "Outputs the saved block state properties of a Block value as a String List.", "演算子: ブロックステート項目", "Block 値に保存されたブロックステートのプロパティ項目を String List として出力します.");
-        addSpellPiece(root, "operator_tag_list", "Operator: Tag List", "Outputs the registry tags of the target Contextual Value (Entity, Item, Block, etc.) as a String List.", "演算子: タグリスト", "対象の Contextual Value(Entity, Item, Block など)のレジストリタグを String List として出力します.");
-        addSpellPiece(root, "operator_block_position", "Operator: Block Position", "Outputs the saved position of a Block value as a plain Vector.", "演算子: ブロック座標", "Block 値に保存された座標を通常の Vector として出力します.");
-        addSpellPiece(root, "operator_block_position_list", "Operator: Block Position List", "Gets the positions of the blocks in a Block List as a Vector List.", "演算子: ブロック位置リスト", "Block List のブロックの座標を Vector List として取得します.");
-        addSpellPiece(root, "selector_online_players", "Selector: Online Players", "Outputs the names of online players in the world as a String List.", "取得子: オンラインプレイヤー", "ワールド内のオンラインプレイヤー名を String List として取得します.");
-        addSpellPiece(root, "selector_held_item", "Selector: Main-Hand Item", "Gets the target entity's main-hand item. For a dropped item, gets its stack.", "取得子: 手持ちアイテム", "対象エンティティのメインハンドのアイテムを取得します. ドロップアイテムの場合はそのスタックを取得します.");
-        addSpellPiece(root, "selector_selected_slot_item", "Selector: Selected Slot Item", "Gets the item currently selected by this spell.", "取得子: 選択スロットアイテム", "この術式で選択しているアイテムを取得します.");
-        addSpellPiece(root, "selector_entity_slot_item", "Selector: Entity Slot Item", "Gets the item in the target entity's zero-based internal inventory slot. Outputs an empty Item if the slot cannot be read.", "取得子: エンティティスロットアイテム", "対象 Entity の0始まり内部インベントリスロットにある Item を取得します. スロットを読めない場合は空の Item を出力します.");
-        addSpellPiece(root, "selector_internal_slot_item", "Selector: Internal Slot Item", "Gets the item in a block's zero-based internal inventory slot. Outputs an empty Item if the slot cannot be read.", "取得子: 内部スロットアイテム", "指定ブロックの0始まり内部インベントリスロットにある Item を取得します. スロットを読めない場合は空の Item を出力します.");
-        addSpellPiece(root, "operator_item_count", "Operator: Item Count", "Outputs the stack count of an Item value.", "演算子: アイテム個数", "Item 値のスタック個数を Number として出力します. 空の Item は0を出力します.");
-        addSpellPiece(root, "operator_item_slot", "Operator: Item Slot", "Outputs the internal inventory slot number saved on an Item value. Outputs -1 if no slot number is available.", "演算子: アイテムスロット", "Item 値に保存された内部インベントリのスロット番号を Number として出力します. スロット番号を取得できない場合は-1です.");
-        addSpellPiece(root, "operator_item_total_count", "Operator: Item Total Count", "Outputs the total count of matching items in an Item List.", "演算子: アイテム合計個数", "Item List 内の指定 ID と一致するアイテムの合計個数を Number として出力します.");
-        addSpellPiece(root, "selector_held_items", "Selector: Carried Items", "Outputs the target entity's carried items as an Item List.", "取得子: 所持アイテム", "対象 Entity の所持アイテムを Item List として取得します.");
-        addSpellPiece(root, "selector_internal_items", "Selector: Internal Items", "Outputs the target block's internal inventory as an Item List.", "取得子: 内部アイテム", "対象ブロックの内部インベントリを Item List として取得します.");
-        addSpellPiece(root, "selector_indexed_element", "Selector: Indexed Element (MP)", "Outputs the element at a zero-based index from the selected List mode. Negative indexes count back from the end.", "取得子: インデックス要素 (MP)", "選択中の List モードから0始まりのインデックスにある要素を取得します. 負のインデックスは末尾から数えます.");
-        addSpellPiece(root, "selector_nbt", "Selector: NBT", "Outputs the entries of the compound or list at the NBT Path (the whole NBT when unconnected) as a String List.", "取得子: NBT", "NBTパスにある複合タグかリストの中身を String List で出力します(未接続なら全体).");
-        addSpellPiece(root, "selector_nbt_keys", "Selector: NBT Keys", "Outputs the keys of the compound at the NBT Path, or the indexes of a list, as a String List.", "取得子: NBTキー", "NBTパスにある複合タグのキー, またはリストの番号を String List で出力します.");
-        addSpellPiece(root, "selector_nbt_value", "Selector: NBT Value", "Outputs the value at the NBT Path as a String or a Number, chosen by the mode. Outputs the Fallback when nothing is found.", "取得子: NBT値", "NBTパスにある値を, モードに応じて文字列か数値で出力します. 見つからないときは既定値を出力します.");
-        addSpellPiece(root, "selector_nbt_exists", "Selector: NBT Exists", "Outputs 1 if the NBT Path reaches anything in the target's NBT, otherwise 0.", "取得子: NBT存在", "対象のNBTにNBTパスで指す値があれば1, なければ0を出力します.");
-        addSpellPiece(root, "operator_string_partial_match", "Operator: Partial Match", "Outputs 1 if part of String 1 matches the pattern in String 2, otherwise 0. * matches any text, ? one character, and [abc] one of a, b, or c.", "演算子: 部分一致", "文字列1の中に文字列2のパターンと一致する部分があれば1, なければ0を出力します. * は任意の文字列, ? は任意の1文字, [abc] は a・b・c のいずれかに一致します.");
-        addSpellPiece(root, "operator_string_starts_with", "Operator: String Starts With", "Outputs 1 if String 1 starts with String 2, otherwise outputs 0.", "演算子: 先頭一致", "文字列1が文字列2で始まるなら1, そうでなければ0を出力します.");
-        addSpellPiece(root, "operator_string_ends_with", "Operator: String Ends With", "Outputs 1 if String 1 ends with String 2, otherwise outputs 0.", "演算子: 末尾一致", "文字列1が文字列2で終わるなら1, そうでなければ0を出力します.");
+        addSpellPiece(root, "operator_greater_than", "Operator: Greater Than", "Outputs 1 if Value 1 is greater than Value 2, otherwise 0", "演算子: 〜より大きい", "値1が値2より大きいなら1、そうでなければ0を出力します。");
+        addSpellPiece(root, "operator_greater_than_or_equal", "Operator: Greater Than or Equal", "Outputs 1 if Value 1 is greater than or equal to Value 2, otherwise 0", "演算子: 〜以上", "値1が値2以上なら1、そうでなければ0を出力します。");
+        addSpellPiece(root, "operator_equal", "Operator: Equal", "Outputs 1 if Value 1 equals Value 2, otherwise 0", "演算子: 等しい", "値1と値2が等しいなら1、そうでなければ0を出力します。");
+        addSpellPiece(root, "operator_conditional_select", "Operator: Conditional Select", "Outputs If True when the absolute value of Condition is 1 or more, otherwise If False", "演算子: 条件選択", "条件の絶対値が1以上なら真を、そうでなければ偽を出力します。");
+        addSpellPiece(root, "operator_list_conditional_select", "Operator: List Conditional Select", "Outputs the If True List when the absolute value of Condition is 1 or more, otherwise the If False List", "演算子: リスト条件選択", "条件の絶対値が1以上なら真の List を、そうでなければ偽の List を出力します。");
+        addSpellPiece(root, "constant_string", "Constant: String", "Outputs the entered string. Limited to 1024 characters", "定数子: 文字列", "入力した文字列をそのまま出力します。最大1024文字です。");
+        addSpellPiece(root, "constant_signed_wrapper", "Constant: Signed Wrapper", "Wraps a variable as a constant while keeping its sign. Only works on constant inputs with identical stats for both signs", "定数子: 符号ラッパー", "変数の値を符号ごと定数としてラップします。正負で性能値が変わらない定数入力にだけ使えます。");
+        addSpellPiece(root, "operator_format_string", "Operator: Format String", "Returns the entered text with Values 1 to 3 filled into {1}, {2}, and {3}", "演算子: フォーマット文字列", "入力した文字列の {1}〜{3} に値1〜3を埋め込んで返します。");
+        addSpellPiece(root, "operator_from_string", "Operator: From String", "Returns the input String as-is, or converts it into a Number or Vector for the selected mode", "演算子: 文字列から変換", "選択中のモードに応じて String をそのまま返すか、Number または Vector に変換します。");
+        addSpellPiece(root, "operator_list_from_string_list", "Operator: From String List", "Returns the input String List as-is, or converts it into a Number List or Vector List for the selected mode", "演算子: 文字列リストから変換", "選択中のモードに応じて String List をそのまま返すか、Number List または Vector List に変換します。");
+        addSpellPiece(root, "operator_number_list_to_vector", "Operator: Number List to Vector", "Converts a Number List with exactly three elements into a Vector", "演算子: 数値リスト→ベクトル", "要素数3の Number List を Vector に変換します。");
+        addSpellPiece(root, "operator_vector_to_number_list", "Operator: Vector to Number List", "Converts a Vector into a three-element Number List", "演算子: ベクトル→数値リスト", "Vector を要素数3の Number List に変換します。");
+        addSpellPiece(root, "operator_to_string", "Operator: To String", "Converts an Any input into a debug-display String", "演算子: 文字列へ変換", "Any 入力をデバッグ表示相当の String に変換します。");
+        addSpellPiece(root, "operator_list_to_string_list", "Operator: To String List", "Converts an Any input into a debug-display String List", "演算子: 文字列リストへ変換", "Any 入力をデバッグ表示相当の String List に変換します。");
+        addSpellPiece(root, "operator_get_id", "Operator: Registry ID", "Outputs the registry ID of a Contextual Value", "演算子: レジストリID", "Contextual Value のレジストリIDを String として出力します。");
+        addSpellPiece(root, "operator_get_id_list", "Operator: Registry ID List", "Outputs registry IDs from a Contextual Value List as a String List", "演算子: レジストリIDリスト", "Contextual Value List の各要素のレジストリIDを String List として出力します。");
+        addSpellPiece(root, "selector_display_name", "Selector: Display Name", "Outputs the localized display name of a Contextual Value", "取得子: 表示名", "Contextual Value の表示名を術者の言語に応じた String として出力します。");
+        addSpellPiece(root, "selector_display_name_list", "Selector: Display Name List", "Outputs localized display names from a Contextual Value List as a String List", "取得子: 表示名リスト", "Contextual Value List の各要素の表示名を術者の言語に応じた String List として出力します。");
+        addSpellPiece(root, "selector_effect_list", "Selector: Effect List", "Outputs the registry IDs of the target Entity's active effects as a String List", "取得子: エフェクトリスト", "対象 Entity に付与されているエフェクトのレジストリ ID を String List として出力します。");
+        addSpellPiece(root, "selector_block", "Selector: Block", "Returns the block at the given position as a Block value", "取得子: ブロック", "指定座標にあるブロックを Block 型として返します。");
+        addSpellPiece(root, "selector_block_list", "Selector: Block List", "Gets the blocks at the positions in a Vector List as a Block List", "取得子: ブロックリスト", "Vector List の座標にあるブロックを Block List として取得します。");
+        addSpellPiece(root, "operator_block_state", "Operator: Block State", "Outputs the saved block state of a Block value as a String. Example: minecraft:oak_stairs[facing=north]", "演算子: ブロックステート", "Block 値に保存されたブロックステートを文字列として出力します (例: minecraft:oak_stairs[facing=north])。");
+        addSpellPiece(root, "operator_block_state_value", "Operator: Block State Value", "Outputs one saved block state property value from a Block value", "演算子: ブロックステート値", "Block 値に保存されたブロックステートから指定したプロパティ値を String として出力します。");
+        addSpellPiece(root, "operator_block_state_entries", "Operator: Block State Entries", "Outputs the saved block state properties of a Block value as a String List", "演算子: ブロックステート項目", "Block 値に保存されたブロックステートのプロパティ項目を String List として出力します。");
+        addSpellPiece(root, "operator_tag_list", "Operator: Tag List", "Outputs the registry tags of the target Contextual Value (Entity, Item, Block, etc.) as a String List", "演算子: タグリスト", "対象の Contextual Value(Entity、Item、Block など)のレジストリタグを String List として出力します。");
+        addSpellPiece(root, "operator_block_position", "Operator: Block Position", "Outputs the saved position of a Block value as a plain Vector", "演算子: ブロック座標", "Block 値に保存された座標を通常の Vector として出力します。");
+        addSpellPiece(root, "operator_block_position_list", "Operator: Block Position List", "Gets the positions of the blocks in a Block List as a Vector List", "演算子: ブロック位置リスト", "Block List のブロックの座標を Vector List として取得します。");
+        addSpellPiece(root, "selector_online_players", "Selector: Online Players", "Outputs the names of online players in the world as a String List", "取得子: オンラインプレイヤー", "ワールド内のオンラインプレイヤー名を String List として取得します。");
+        addSpellPiece(root, "selector_held_item", "Selector: Main-Hand Item", "Gets the target entity's main-hand item. For a dropped item, gets its stack", "取得子: 手持ちアイテム", "対象エンティティのメインハンドのアイテムを取得します。ドロップアイテムの場合はそのスタックを取得します。");
+        addSpellPiece(root, "selector_selected_slot_item", "Selector: Selected Slot Item", "Gets the item currently selected by this spell", "取得子: 選択スロットアイテム", "この術式で選択しているアイテムを取得します。");
+        addSpellPiece(root, "selector_entity_slot_item", "Selector: Entity Slot Item", "Gets the item in the target entity's zero-based internal inventory slot. Outputs an empty Item if the slot cannot be read", "取得子: エンティティスロットアイテム", "対象 Entity の0始まり内部インベントリスロットにある Item を取得します。スロットを読めない場合は空の Item を出力します。");
+        addSpellPiece(root, "selector_internal_slot_item", "Selector: Internal Slot Item", "Gets the item in a block's zero-based internal inventory slot. Outputs an empty Item if the slot cannot be read", "取得子: 内部スロットアイテム", "指定ブロックの0始まり内部インベントリスロットにある Item を取得します。スロットを読めない場合は空の Item を出力します。");
+        addSpellPiece(root, "operator_item_count", "Operator: Item Count", "Outputs the stack count of an Item value", "演算子: アイテム個数", "Item 値のスタック個数を Number として出力します。空の Item は0を出力します。");
+        addSpellPiece(root, "operator_item_slot", "Operator: Item Slot", "Outputs the internal inventory slot number saved on an Item value. Outputs -1 if no slot number is available", "演算子: アイテムスロット", "Item 値に保存された内部インベントリのスロット番号を Number として出力します。スロット番号を取得できない場合は-1です。");
+        addSpellPiece(root, "operator_item_total_count", "Operator: Item Total Count", "Outputs the total count of matching items in an Item List", "演算子: アイテム合計個数", "Item List 内の指定 ID と一致するアイテムの合計個数を Number として出力します。");
+        addSpellPiece(root, "selector_held_items", "Selector: Carried Items", "Outputs the target entity's carried items as an Item List", "取得子: 所持アイテム", "対象 Entity の所持アイテムを Item List として取得します。");
+        addSpellPiece(root, "selector_internal_items", "Selector: Internal Items", "Outputs the target block's internal inventory as an Item List", "取得子: 内部アイテム", "対象ブロックの内部インベントリを Item List として取得します。");
+        addSpellPiece(root, "selector_indexed_element", "Selector: Indexed Element (MP)", "Outputs the element at a zero-based index from the selected List mode. Negative indexes count back from the end", "取得子: インデックス要素 (MP)", "選択中の List モードから0始まりのインデックスにある要素を取得します。負のインデックスは末尾から数えます。");
+        addSpellPiece(root, "selector_nbt", "Selector: NBT", "Outputs the entries of the compound or list at the NBT Path (the whole NBT when unconnected) as a String List", "取得子: NBT", "NBTパス (未接続なら全体) にある複合タグかリストの中身を String List で出力します。");
+        addSpellPiece(root, "selector_nbt_keys", "Selector: NBT Keys", "Outputs the keys of the compound at the NBT Path, or the indexes of a list, as a String List", "取得子: NBTキー", "NBTパスにある複合タグのキー、またはリストの番号を String List で出力します。");
+        addSpellPiece(root, "selector_nbt_value", "Selector: NBT Value", "Outputs the value at the NBT Path as a String or a Number, chosen by the mode. Outputs the Fallback when nothing is found", "取得子: NBT値", "NBTパスにある値を、モードに応じて文字列か数値で出力します。見つからないときは既定値を出力します。");
+        addSpellPiece(root, "selector_nbt_exists", "Selector: NBT Exists", "Outputs 1 if the NBT Path reaches anything in the target's NBT, otherwise 0", "取得子: NBT存在", "対象のNBTにNBTパスで指す値があれば1、なければ0を出力します。");
+        addSpellPiece(root, "operator_string_partial_match", "Operator: Partial Match", "Outputs 1 if part of String 1 matches the pattern in String 2, otherwise 0. * matches any text, ? one character, and [abc] one of a, b, or c", "演算子: 部分一致", "文字列1の中に文字列2のパターンと一致する部分があれば1、なければ0を出力します。* は任意の文字列、? は任意の1文字、[abc] は a・b・c のいずれかに一致します。");
+        addSpellPiece(root, "operator_string_starts_with", "Operator: String Starts With", "Outputs 1 if String 1 starts with String 2, otherwise outputs 0", "演算子: 先頭一致", "文字列1が文字列2で始まるなら1、そうでなければ0を出力します。");
+        addSpellPiece(root, "operator_string_ends_with", "Operator: String Ends With", "Outputs 1 if String 1 ends with String 2, otherwise outputs 0", "演算子: 末尾一致", "文字列1が文字列2で終わるなら1、そうでなければ0を出力します。");
         addSpellPiece(root, "operator_string_concat", "Operator: String Concat", "String 1 + String 2 + String 3", "演算子: 文字列結合", "文字列1 + 文字列2 + 文字列3");
-        addSpellPiece(root, "operator_string_split", "Operator: String Split", "Splits String 1 with String 2 as a literal delimiter and outputs a String List.", "演算子: 文字列分割", "文字列1を文字列2のリテラル区切り文字で分割し, String List を出力します.");
-        addSpellPiece(root, "operator_string_slice", "Operator: String Slice", "Returns the part of the String from Number A to Number B.", "演算子: 文字列スライス", "文字列を 数値A:数値B の範囲で切り出します.");
-        addSpellPiece(root, "operator_string_length", "Operator: String Length", "Returns the number of characters in the input String as a Number.", "演算子: 文字列長", "入力した文字列の文字数を Number として返します.");
-        addSpellPiece(root, "operator_string_replace", "Operator: String Replace", "Replaces parts of String 1 matching String 2 with String 3.", "演算子: 文字列置換", "入力した文字列1のうち, 文字列2と一致する部分を, 指定した文字列3へ置換する.");
-        addSpellPiece(root, "operator_string_trim", "Operator: String Trim", "Removes leading and trailing whitespace from the input String.", "演算子: 文字列トリム", "入力した文字列の前後の空白を取り除きます.");
-        addSpellPiece(root, "operator_string_list_join", "Operator: String List Join", "Joins the input String List with String 2 and outputs a String.", "演算子: 文字列リスト結合", "入力リストを文字列2で結合し, String を出力します.");
-        addSpellPiece(root, "operator_player_name", "Operator: Player Name", "Outputs the player name if the Entity is a player, otherwise outputs an empty string.", "演算子: プレイヤーネーム", "Entityがプレイヤーならプレイヤー名を, そうでなければ空文字列を出力します.");
-        addSpellPiece(root, "operator_list_search", "Operator: List Keep Matches", "Keeps only the List elements whose ID or string form matches the pattern. The whole string must match; * ? [abc] work. Start with # to compare tags.", "演算子: リスト一致抽出", "要素のIDまたは文字列が, パターンと一致するものだけを残します. 全体一致で, * ? [abc] を使えます. # で始めると, 要素のタグで比べます.");
-        addSpellPiece(root, "operator_list_search_exclude", "Operator: List Remove Matches", "Removes the List elements whose ID or string form matches the pattern. The whole string must match; * ? [abc] work. Start with # to compare tags.", "演算子: リスト一致除外", "要素のIDまたは文字列が, パターンと一致するものを除きます. 全体一致で, * ? [abc] を使えます. # で始めると, 要素のタグで比べます.");
-        addSpellPiece(root, "operator_list_name_search", "Operator: List Keep Name Matches", "Keeps only the List elements whose display name matches the pattern. The whole name must match; * ? [abc] work.", "演算子: 表示名一致抽出", "要素の表示名が, パターンと一致するものだけを残します. 全体一致で, * ? [abc] を使えます.");
-        addSpellPiece(root, "operator_list_name_search_exclude", "Operator: List Remove Name Matches", "Removes the List elements whose display name matches the pattern. The whole name must match; * ? [abc] work.", "演算子: 表示名一致除外", "要素の表示名が, パターンと一致するものを除きます. 全体一致で, * ? [abc] を使えます.");
-        addSpellPiece(root, "operator_list_nbt_search", "Operator: List Keep NBT Matches", "Keeps the List elements whose NBT value at the NBT Path matches the pattern. The whole value must match; * ? [abc] work.", "演算子: NBT一致抽出", "NBTパスの値がパターンと一致する要素だけを残します. 全体一致で, * ? [abc] を使えます.");
-        addSpellPiece(root, "operator_list_nbt_search_exclude", "Operator: List Remove NBT Matches", "Removes the List elements whose NBT value at the NBT Path matches the pattern. The whole value must match; * ? [abc] work.", "演算子: NBT一致除外", "NBTパスの値がパターンと一致する要素を除きます. 全体一致で, * ? [abc] を使えます.");
-        addSpellPiece(root, "operator_list_nbt_range", "Operator: List Keep NBT In Range", "Keeps the List elements whose number at the NBT Path is between Min and Max. An unconnected bound is open.", "演算子: NBT範囲抽出", "NBTパスの数値が最小以上・最大以下の要素だけを残します. 未接続の側は制限しません.");
-        addSpellPiece(root, "operator_list_nbt_range_outside", "Operator: List Keep NBT Out Of Range", "Keeps the List elements whose number at the NBT Path is below Min or above Max.", "演算子: NBT範囲外抽出", "NBTパスの数値が最小より小さいか, 最大より大きい要素だけを残します.");
-        addSpellPiece(root, "operator_random_element", "Operator: Random Element", "Outputs one random element from the input List.", "演算子: ランダム要素", "入力した List からランダムに1要素を出力します.");
-        addSpellPiece(root, "operator_list_distance_keep", "Operator: List Keep By Distance", "Keeps as many elements as the Number, closest to the position first. A negative Number keeps the farthest ones.", "演算子: 距離順抽出", "位置から近い順に, 数値の分だけ要素を残します. 数値が負なら遠い順に残します.");
-        addSpellPiece(root, "operator_list_distance_element", "Operator: Distance-Ranked Element", "Outputs the element at the index when the List is sorted closest first. 0 is the closest; negative numbers count from the farthest.", "演算子: 距離順要素", "位置から近い順に並べたときの, 指定番号の要素を出力します. 0が一番近く, 負の数は遠い方から数えます.");
-        addSpellPiece(root, "selector_nbt_number_list", "Selector: NBT Number List", "Outputs one number per List element: the number at the NBT Path, or the Fallback (0 when unconnected).", "取得子: NBT数値リスト", "リストの要素ごとに, NBTパスにある数値(なければ既定値, 未接続なら0)を並べた Number List を出力します.");
-        addSpellPiece(root, "operator_list_value_range", "Operator: List Keep In Value Range", "Keeps the List elements whose value in Values is between Min and Max. An unconnected bound is open.", "演算子: 基準値範囲抽出", "基準値が最小以上・最大以下の要素だけを残します. 未接続の側は制限しません.");
-        addSpellPiece(root, "operator_list_value_keep", "Operator: List Keep By Value", "Keeps the Number elements with the smallest values. A negative Number keeps the largest ones.", "演算子: 基準値順抽出", "基準値の小さい順に, 数値の分だけ要素を残します. 数値が負なら大きい順に残します.");
-        addSpellPiece(root, "operator_list_value_element", "Operator: Value-Ranked Element", "Outputs the element at the index when the List is sorted by value, smallest first. 0 is the smallest; negative numbers count from the largest.", "演算子: 基準値順要素", "基準値の小さい順に並べたときの, 指定番号の要素を出力します. 0が一番小さく, 負の数は大きい方から数えます.");
-        addSpellPiece(root, "operator_list_add", "Operator: Add To List (MP)", "Adds up to three elements to the input List.", "リストへ追加 (MP)", "入力した List に最大3つの要素を追加します.");
-        addSpellPiece(root, "operator_list_remove", "Operator: Remove From List (MP)", "Removes up to two elements from the input List.", "リストから削除 (MP)", "入力した List から最大2つの要素を削除します.");
-        addSpellPiece(root, "operator_list_remove_indices", "Operator: Remove Indexed Elements", "Removes the elements at Number A and Number B from the input List.", "演算子: インデックス要素削除", "入力した List から数値Aと数値Bに対応するインデックスの要素を削除します.");
-        addSpellPiece(root, "operator_list_insert", "Operator: List Insert", "Inserts the input element at the specified index in the input List.", "演算子: リストに挿入", "入力した List の指定インデックスへ要素を挿入します.");
-        addSpellPiece(root, "operator_list_slice", "Operator: List Slice", "Returns the part of the List from Number A to Number B.", "演算子: リストスライス", "List を 数値A:数値B の範囲で切り出します.");
-        addSpellPiece(root, "operator_list_replace_element", "Operator: List Replace Element", "Replaces the element at the index of the input List with the input element.", "演算子: リスト要素置換", "入力した List の指定インデックスにある要素を, 入力した要素に置き換えます.");
-        addSpellPiece(root, "operator_list_remove_duplicates", "Operator: List Remove Duplicates", "Removes repeated elements from the List, keeping the first of each.", "演算子: リスト重複排除", "List の重複した要素を取り除き, それぞれ最初の1つだけを残します.");
-        addSpellPiece(root, "operator_list_reverse", "Operator: List Reverse", "Reverses the order of the List.", "演算子: リスト逆順", "List の並び順を逆にします.");
-        addSpellPiece(root, "operator_list_index_of", "Operator: List Index Of", "Returns the index of the first element equal to the input element, or -1.", "演算子: リスト要素検索", "入力した要素と等しい最初の要素のインデックスを返します. 見つからなければ -1 です.");
-        addSpellPiece(root, "operator_list_size", "Operator: List Size (MP)", "Outputs the number of elements in the input List.", "演算子: リストサイズ (MP)", "入力した任意の List の要素数を出力します.");
-        addSpellPiece(root, "operator_list_exclusion", "Operator: List Exclusion (MP)", "Removes the elements in List 2 from the input List 1.", "演算子: リスト除外 (MP)", "入力したリスト1からリスト2に含まれる要素を除外します.");
-        addSpellPiece(root, "operator_list_intersection", "Operator: List Intersection (MP)", "Outputs the elements shared by the two input Lists.", "演算子: リスト共通部分 (MP)", "入力した2つの List に共通する要素を出力します.");
-        addSpellPiece(root, "operator_list_concatenation", "Operator: List Concatenation (MP)", "Combines the two input Lists.", "演算子: リスト結合 (MP)", "入力した2つの List を結合します.");
-        addSpellPiece(root, "operator_entity_position_list", "Operator: Entity Position List", "Returns the position of each entity in an Entity List as a Vector List.", "演算子: エンティティ位置リスト", "Entity List の各エンティティの位置を Vector List で返します.");
-        addSpellPiece(root, "operator_list_sum", "Operator: List Sum", "Adds up all elements of a Number List or Vector List.", "演算子: リスト合計", "Number List または Vector List の要素をすべて足します.");
-        addSpellPiece(root, "operator_list_average", "Operator: List Average", "Returns the average of a Number List or Vector List.", "演算子: リスト平均", "Number List または Vector List の平均を返します.");
-        addSpellPiece(root, "operator_number_list_add", "Operator: Number List Add", "Computes Value 1 + Value 2 (+ Value 3) for each element.", "演算子: 数値リスト加算", "要素ごとに 値1 + 値2 (+ 値3) を計算します.");
-        addSpellPiece(root, "operator_number_list_subtract", "Operator: Number List Subtract", "Computes Value 1 - Value 2 (- Value 3) for each element.", "演算子: 数値リスト減算", "要素ごとに 値1 - 値2 (- 値3) を計算します.");
-        addSpellPiece(root, "operator_number_list_multiply", "Operator: Number List Multiply", "Computes Value 1 × Value 2 (× Value 3) for each element.", "演算子: 数値リスト乗算", "要素ごとに 値1 × 値2 (× 値3) を計算します.");
-        addSpellPiece(root, "operator_number_list_divide", "Operator: Number List Divide", "Computes Value 1 ÷ Value 2 for each element.", "演算子: 数値リスト除算", "要素ごとに 値1 ÷ 値2 を計算します.");
-        addSpellPiece(root, "operator_number_sequence", "Operator: Number Sequence", "Creates a Number List of Number B numbers that start at Number A and increase by Number C.", "演算子: 連番生成", "数値 A から 数値 C ずつ増える数を, 数値 B 個並べた Number List を作ります.");
-        addSpellPiece(root, "operator_matrix_add", "Operator: Matrix Add", "Adds two or three matrices of the same size.", "演算子: 行列加算", "同じサイズの行列を2つまたは3つ加算します.");
-        addSpellPiece(root, "operator_matrix_subtract", "Operator: Matrix Subtract", "Subtracts two or three matrices of the same size.", "演算子: 行列減算", "同じサイズの行列を2つまたは3つ減算します.");
-        addSpellPiece(root, "operator_matrix_multiply", "Operator: Matrix Multiply", "Multiplies matrices with compatible dimensions.", "演算子: 行列積", "次元が整合する行列を乗算します.");
-        addSpellPiece(root, "operator_matrix_scalar_multiply", "Operator: Matrix Scalar Multiply", "Multiplies a matrix by a number.", "演算子: 行列スカラー倍", "行列を数値でスカラー倍します.");
-        addSpellPiece(root, "operator_matrix_transpose", "Operator: Matrix Transpose", "Transposes a matrix.", "演算子: 行列転置", "行列を転置します.");
-        addSpellPiece(root, "operator_matrix_determinant", "Operator: Matrix Determinant", "Computes the determinant of a square matrix.", "演算子: 行列式", "正方行列の行列式を求めます.");
-        addSpellPiece(root, "operator_matrix_inverse", "Operator: Matrix Inverse", "Computes the inverse of a square matrix.", "演算子: 逆行列", "正方行列の逆行列を求めます.");
-        addSpellPiece(root, "operator_matrix_extract_row", "Operator: Matrix Extract Row", "Returns the specified row as a Number List.", "演算子: 行抽出", "指定した行を Number List として返します.");
-        addSpellPiece(root, "operator_matrix_extract_column", "Operator: Matrix Extract Column", "Returns the specified column as a Number List.", "演算子: 列抽出", "指定した列を Number List として返します.");
-        addSpellPiece(root, "operator_matrix_element", "Operator: Matrix Element", "Returns the element at (row, column).", "演算子: 行列要素", "(行, 列) の要素を返します.");
-        addSpellPiece(root, "operator_matrix_row_count", "Operator: Matrix Row Count", "Returns the number of rows.", "演算子: 行数", "行列の行数を返します.");
-        addSpellPiece(root, "operator_matrix_column_count", "Operator: Matrix Column Count", "Returns the number of columns.", "演算子: 列数", "行列の列数を返します.");
-        addSpellPiece(root, "operator_matrix_multiply_vector", "Operator: Matrix Multiply Vector", "Multiplies a matrix by a column vector or Number List.", "演算子: 行列×ベクトル", "行列に列ベクトルまたは Number List を乗算します.");
-        addSpellPiece(root, "operator_matrix_flatten", "Operator: Matrix Flatten", "Flattens a matrix into a Number List in row-major order.", "演算子: 行列平坦化", "行列を行優先の Number List に平坦化します.");
-        addSpellPiece(root, "operator_matrix_reshape", "Operator: Matrix Reshape", "Fills a matrix row by row from a Number List or Vector.", "演算子: 行列整形", "Number List または Vector を行優先で並べて行列を作ります.");
-        addSpellPiece(root, "operator_matrix_identity", "Operator: Identity Matrix", "Creates an identity matrix of the given size.", "演算子: 単位行列", "指定次数の単位行列を作ります.");
-        addSpellPiece(root, "operator_matrix_zero", "Operator: Zero Matrix", "Creates a zero matrix with the given dimensions.", "演算子: ゼロ行列", "指定サイズのゼロ行列を作ります.");
-        addSpellPiece(root, "operator_matrix_diagonal", "Operator: Diagonal Matrix", "Creates a diagonal matrix from a Number List or Vector.", "演算子: 対角行列", "Number List または Vector から対角行列を作ります.");
-        addSpellPiece(root, "operator_matrix_replace_column", "Operator: Matrix Replace Column", "Replaces a column, expanding the matrix with zeros as needed.", "演算子: 列置換", "列を置換し, 必要に応じてゼロで拡張します.");
-        addSpellPiece(root, "operator_matrix_replace_row", "Operator: Matrix Replace Row", "Replaces a row, expanding the matrix with zeros as needed.", "演算子: 行置換", "行を置換し, 必要に応じてゼロで拡張します.");
-        addSpellPiece(root, "operator_matrix_append_column", "Operator: Matrix Append Column", "Adds Vectors or Number Lists to a matrix as new columns.", "演算子: 列追加", "Vector や Number List を列として行列に足します.");
-        addSpellPiece(root, "operator_matrix_append_row", "Operator: Matrix Append Row", "Adds Vectors or Number Lists to a matrix as new rows.", "演算子: 行追加", "Vector や Number List を行として行列に足します.");
-        addSpellPiece(root, "operator_matrix_replace_element", "Operator: Matrix Replace Element", "Replaces the element at the zero-based [row, column] indices with the input number.", "演算子: 行列要素置換", "0始まりの [行, 列] で指定した成分を入力数値で置換します.");
-        addSpellPiece(root, "operator_matrix_delete_row", "Operator: Matrix Delete Row", "Deletes the specified row from the matrix and shifts the remaining rows up.", "演算子: 行削除", "指定した行を行列から削除し, 残りの行を詰めます.");
-        addSpellPiece(root, "operator_matrix_delete_column", "Operator: Matrix Delete Column", "Deletes the specified column from the matrix and shifts the remaining columns left.", "演算子: 列削除", "指定した列を行列から削除し, 残りの列を詰めます.");
-        addSpellPiece(root, "operator_matrix_cuboid_region", "Operator: Matrix Cuboid Region", "Builds a 4x4 matrix for an axis-aligned cuboid from a center position and size. Whole-number sizes act as block counts on each axis. Number mode makes a cube from one size.", "演算子: 直方体領域", "中心位置とサイズから軸平行直方体を表す 4×4 行列を生成します. 整数サイズは各軸でブロック数として扱われます. Number モードでは1つの数値で立方体を作ります.");
+        addSpellPiece(root, "operator_string_split", "Operator: String Split", "Splits String 1 with String 2 as a literal delimiter and outputs a String List", "演算子: 文字列分割", "文字列1を文字列2のリテラル区切り文字で分割し、String List を出力します。");
+        addSpellPiece(root, "operator_string_slice", "Operator: String Slice", "Returns the part of the String from Number A to Number B", "演算子: 文字列スライス", "文字列を 数値A:数値B の範囲で切り出します。");
+        addSpellPiece(root, "operator_string_length", "Operator: String Length", "Returns the number of characters in the input String as a Number", "演算子: 文字列長", "入力した文字列の文字数を Number として返します。");
+        addSpellPiece(root, "operator_string_replace", "Operator: String Replace", "Replaces parts of String 1 matching String 2 with String 3", "演算子: 文字列置換", "入力した文字列1のうち、文字列2と一致する部分を、指定した文字列3へ置換します。");
+        addSpellPiece(root, "operator_string_trim", "Operator: String Trim", "Removes leading and trailing whitespace from the input String", "演算子: 文字列トリム", "入力した文字列の前後の空白を取り除きます。");
+        addSpellPiece(root, "operator_string_list_join", "Operator: String List Join", "Joins the input String List with String 2 and outputs a String", "演算子: 文字列リスト結合", "入力リストを文字列2で結合し、String を出力します。");
+        addSpellPiece(root, "operator_player_name", "Operator: Player Name", "Outputs the player name if the Entity is a player, otherwise outputs an empty string", "演算子: プレイヤーネーム", "Entityがプレイヤーならプレイヤー名を、そうでなければ空文字列を出力します。");
+        addSpellPiece(root, "operator_list_search", "Operator: List Keep Matches", "Keeps only the List elements whose ID or string form matches the pattern. The whole string must match; * ? [abc] work. Start with # to compare tags", "演算子: リスト一致抽出", "要素のIDまたは文字列が、パターンと一致するものだけを残します。全体一致で、* ? [abc] を使えます。# で始めると、要素のタグで比べます。");
+        addSpellPiece(root, "operator_list_search_exclude", "Operator: List Remove Matches", "Removes the List elements whose ID or string form matches the pattern. The whole string must match; * ? [abc] work. Start with # to compare tags", "演算子: リスト一致除外", "要素のIDまたは文字列が、パターンと一致するものを除きます。全体一致で、* ? [abc] を使えます。# で始めると、要素のタグで比べます。");
+        addSpellPiece(root, "operator_list_name_search", "Operator: List Keep Name Matches", "Keeps only the List elements whose display name matches the pattern. The whole name must match; * ? [abc] work", "演算子: 表示名一致抽出", "要素の表示名が、パターンと一致するものだけを残します。全体一致で、* ? [abc] を使えます。");
+        addSpellPiece(root, "operator_list_name_search_exclude", "Operator: List Remove Name Matches", "Removes the List elements whose display name matches the pattern. The whole name must match; * ? [abc] work", "演算子: 表示名一致除外", "要素の表示名が、パターンと一致するものを除きます。全体一致で、* ? [abc] を使えます。");
+        addSpellPiece(root, "operator_list_nbt_search", "Operator: List Keep NBT Matches", "Keeps the List elements whose NBT value at the NBT Path matches the pattern. The whole value must match; * ? [abc] work", "演算子: NBT一致抽出", "NBTパスの値がパターンと一致する要素だけを残します。全体一致で、* ? [abc] を使えます。");
+        addSpellPiece(root, "operator_list_nbt_search_exclude", "Operator: List Remove NBT Matches", "Removes the List elements whose NBT value at the NBT Path matches the pattern. The whole value must match; * ? [abc] work", "演算子: NBT一致除外", "NBTパスの値がパターンと一致する要素を除きます。全体一致で、* ? [abc] を使えます。");
+        addSpellPiece(root, "operator_list_nbt_range", "Operator: List Keep NBT In Range", "Keeps the List elements whose number at the NBT Path is between Min and Max. An unconnected bound is open", "演算子: NBT範囲抽出", "NBTパスの数値が最小以上・最大以下の要素だけを残します。未接続の側は制限しません。");
+        addSpellPiece(root, "operator_list_nbt_range_outside", "Operator: List Keep NBT Out Of Range", "Keeps the List elements whose number at the NBT Path is below Min or above Max", "演算子: NBT範囲外抽出", "NBTパスの数値が最小より小さいか、最大より大きい要素だけを残します。");
+        addSpellPiece(root, "operator_random_element", "Operator: Random Element", "Outputs one random element from the input List", "演算子: ランダム要素", "入力した List からランダムに1要素を出力します。");
+        addSpellPiece(root, "operator_list_distance_keep", "Operator: List Keep By Distance", "Keeps as many elements as the Number, closest to the position first. A negative Number keeps the farthest ones", "演算子: 距離順抽出", "位置から近い順に、数値の分だけ要素を残します。数値が負なら遠い順に残します。");
+        addSpellPiece(root, "operator_list_distance_element", "Operator: Distance-Ranked Element", "Outputs the element at the index when the List is sorted closest first. 0 is the closest; negative numbers count from the farthest", "演算子: 距離順要素", "位置から近い順に並べたときの、指定番号の要素を出力します。0が一番近く、負の数は遠い方から数えます。");
+        addSpellPiece(root, "selector_nbt_number_list", "Selector: NBT Number List", "Outputs one number per List element: the number at the NBT Path, or the Fallback (0 when unconnected)", "取得子: NBT数値リスト", "リストの要素ごとに、NBTパスにある数値(なければ既定値、未接続なら0)を並べた Number List を出力します。");
+        addSpellPiece(root, "operator_list_value_range", "Operator: List Keep In Value Range", "Keeps the List elements whose value in Values is between Min and Max. An unconnected bound is open", "演算子: 基準値範囲抽出", "基準値が最小以上・最大以下の要素だけを残します。未接続の側は制限しません。");
+        addSpellPiece(root, "operator_list_value_keep", "Operator: List Keep By Value", "Keeps the Number elements with the smallest values. A negative Number keeps the largest ones", "演算子: 基準値順抽出", "基準値の小さい順に、数値の分だけ要素を残します。数値が負なら大きい順に残します。");
+        addSpellPiece(root, "operator_list_value_element", "Operator: Value-Ranked Element", "Outputs the element at the index when the List is sorted by value, smallest first. 0 is the smallest; negative numbers count from the largest", "演算子: 基準値順要素", "基準値の小さい順に並べたときの、指定番号の要素を出力します。0が一番小さく、負の数は大きい方から数えます。");
+        addSpellPiece(root, "operator_list_add", "Operator: Add To List (MP)", "Adds up to three elements to the input List", "演算子: リストへ追加 (MP)", "入力した List に最大3つの要素を追加します。");
+        addSpellPiece(root, "operator_list_remove", "Operator: Remove From List (MP)", "Removes up to two elements from the input List", "演算子: リストから削除 (MP)", "入力した List から最大2つの要素を削除します。");
+        addSpellPiece(root, "operator_list_remove_indices", "Operator: Remove Indexed Elements", "Removes the elements at Number A and Number B from the input List", "演算子: インデックス要素削除", "入力した List から数値Aと数値Bに対応するインデックスの要素を削除します。");
+        addSpellPiece(root, "operator_list_insert", "Operator: List Insert", "Inserts the input element at the specified index in the input List", "演算子: リストに挿入", "入力した List の指定インデックスへ要素を挿入します。");
+        addSpellPiece(root, "operator_list_slice", "Operator: List Slice", "Returns the part of the List from Number A to Number B", "演算子: リストスライス", "List を 数値A:数値B の範囲で切り出します。");
+        addSpellPiece(root, "operator_list_replace_element", "Operator: List Replace Element", "Replaces the element at the index of the input List with the input element", "演算子: リスト要素置換", "入力した List の指定インデックスにある要素を、入力した要素に置き換えます。");
+        addSpellPiece(root, "operator_list_remove_duplicates", "Operator: List Remove Duplicates", "Removes repeated elements from the List, keeping the first of each", "演算子: リスト重複排除", "List の重複した要素を取り除き、それぞれ最初の1つだけを残します。");
+        addSpellPiece(root, "operator_list_reverse", "Operator: List Reverse", "Reverses the order of the List", "演算子: リスト逆順", "List の並び順を逆にします。");
+        addSpellPiece(root, "operator_list_index_of", "Operator: List Index Of", "Returns the index of the first element equal to the input element, or -1", "演算子: リスト要素検索", "入力した要素と等しい最初の要素のインデックスを返します。見つからなければ -1 です。");
+        addSpellPiece(root, "operator_list_size", "Operator: List Size (MP)", "Outputs the number of elements in the input List", "演算子: リストサイズ (MP)", "入力した任意の List の要素数を出力します。");
+        addSpellPiece(root, "operator_list_exclusion", "Operator: List Exclusion (MP)", "Removes the elements in List 2 from the input List 1", "演算子: リスト除外 (MP)", "入力したリスト1からリスト2に含まれる要素を除外します。");
+        addSpellPiece(root, "operator_list_intersection", "Operator: List Intersection (MP)", "Outputs the elements shared by the two input Lists", "演算子: リスト共通部分 (MP)", "入力した2つの List に共通する要素を出力します。");
+        addSpellPiece(root, "operator_list_concatenation", "Operator: List Concatenation (MP)", "Combines the two input Lists", "演算子: リスト結合 (MP)", "入力した2つの List を結合します。");
+        addSpellPiece(root, "operator_entity_position_list", "Operator: Entity Position List", "Returns the position of each entity in an Entity List as a Vector List", "演算子: エンティティ位置リスト", "Entity List の各エンティティの位置を Vector List で返します。");
+        addSpellPiece(root, "operator_list_sum", "Operator: List Sum", "Adds up all elements of a Number List or Vector List", "演算子: リスト合計", "Number List または Vector List の要素をすべて足します。");
+        addSpellPiece(root, "operator_list_average", "Operator: List Average", "Returns the average of a Number List or Vector List", "演算子: リスト平均", "Number List または Vector List の平均を返します。");
+        addSpellPiece(root, "operator_number_list_add", "Operator: Number List Add", "Computes Value 1 + Value 2 (+ Value 3) for each element", "演算子: 数値リスト加算", "要素ごとに 値1 + 値2 (+ 値3) を計算します。");
+        addSpellPiece(root, "operator_number_list_subtract", "Operator: Number List Subtract", "Computes Value 1 - Value 2 (- Value 3) for each element", "演算子: 数値リスト減算", "要素ごとに 値1 - 値2 (- 値3) を計算します。");
+        addSpellPiece(root, "operator_number_list_multiply", "Operator: Number List Multiply", "Computes Value 1 × Value 2 (× Value 3) for each element", "演算子: 数値リスト乗算", "要素ごとに 値1 × 値2 (× 値3) を計算します。");
+        addSpellPiece(root, "operator_number_list_divide", "Operator: Number List Divide", "Computes Value 1 ÷ Value 2 for each element", "演算子: 数値リスト除算", "要素ごとに 値1 ÷ 値2 を計算します。");
+        addSpellPiece(root, "operator_number_sequence", "Operator: Number Sequence", "Creates a Number List of Number B numbers that start at Number A and increase by Number C", "演算子: 連番生成", "数値 A から 数値 C ずつ増える数を、数値 B 個並べた Number List を作ります。");
+        addSpellPiece(root, "operator_matrix_add", "Operator: Matrix Add", "Adds two or three matrices of the same size", "演算子: 行列加算", "同じサイズの行列を2つまたは3つ加算します。");
+        addSpellPiece(root, "operator_matrix_subtract", "Operator: Matrix Subtract", "Subtracts two or three matrices of the same size", "演算子: 行列減算", "同じサイズの行列を2つまたは3つ減算します。");
+        addSpellPiece(root, "operator_matrix_multiply", "Operator: Matrix Multiply", "Multiplies matrices with compatible dimensions", "演算子: 行列積", "次元が整合する行列を乗算します。");
+        addSpellPiece(root, "operator_matrix_scalar_multiply", "Operator: Matrix Scalar Multiply", "Multiplies a matrix by a number", "演算子: 行列スカラー倍", "行列を数値でスカラー倍します。");
+        addSpellPiece(root, "operator_matrix_transpose", "Operator: Matrix Transpose", "Transposes a matrix", "演算子: 行列転置", "行列を転置します。");
+        addSpellPiece(root, "operator_matrix_determinant", "Operator: Matrix Determinant", "Computes the determinant of a square matrix", "演算子: 行列式", "正方行列の行列式を求めます。");
+        addSpellPiece(root, "operator_matrix_inverse", "Operator: Matrix Inverse", "Computes the inverse of a square matrix", "演算子: 逆行列", "正方行列の逆行列を求めます。");
+        addSpellPiece(root, "operator_matrix_extract_row", "Operator: Matrix Extract Row", "Returns the specified row as a Number List", "演算子: 行抽出", "指定した行を Number List として返します。");
+        addSpellPiece(root, "operator_matrix_extract_column", "Operator: Matrix Extract Column", "Returns the specified column as a Number List", "演算子: 列抽出", "指定した列を Number List として返します。");
+        addSpellPiece(root, "operator_matrix_element", "Operator: Matrix Element", "Returns the element at (row, column)", "演算子: 行列要素", "(行、列) の要素を返します。");
+        addSpellPiece(root, "operator_matrix_row_count", "Operator: Matrix Row Count", "Returns the number of rows", "演算子: 行数", "行列の行数を返します。");
+        addSpellPiece(root, "operator_matrix_column_count", "Operator: Matrix Column Count", "Returns the number of columns", "演算子: 列数", "行列の列数を返します。");
+        addSpellPiece(root, "operator_matrix_multiply_vector", "Operator: Matrix Multiply Vector", "Multiplies a matrix by a column vector or Number List", "演算子: 行列×ベクトル", "行列に列ベクトルまたは Number List を乗算します。");
+        addSpellPiece(root, "operator_matrix_flatten", "Operator: Matrix Flatten", "Flattens a matrix into a Number List in row-major order", "演算子: 行列平坦化", "行列を行優先の Number List に平坦化します。");
+        addSpellPiece(root, "operator_matrix_reshape", "Operator: Matrix Reshape", "Fills a matrix row by row from a Number List or Vector", "演算子: 行列整形", "Number List または Vector を行優先で並べて行列を作ります。");
+        addSpellPiece(root, "operator_matrix_identity", "Operator: Identity Matrix", "Creates an identity matrix of the given size", "演算子: 単位行列", "指定次数の単位行列を作ります。");
+        addSpellPiece(root, "operator_matrix_zero", "Operator: Zero Matrix", "Creates a zero matrix with the given dimensions", "演算子: ゼロ行列", "指定サイズのゼロ行列を作ります。");
+        addSpellPiece(root, "operator_matrix_diagonal", "Operator: Diagonal Matrix", "Creates a diagonal matrix from a Number List or Vector", "演算子: 対角行列", "Number List または Vector から対角行列を作ります。");
+        addSpellPiece(root, "operator_matrix_replace_column", "Operator: Matrix Replace Column", "Replaces a column, expanding the matrix with zeros as needed", "演算子: 列置換", "列を置換し、必要に応じてゼロで拡張します。");
+        addSpellPiece(root, "operator_matrix_replace_row", "Operator: Matrix Replace Row", "Replaces a row, expanding the matrix with zeros as needed", "演算子: 行置換", "行を置換し、必要に応じてゼロで拡張します。");
+        addSpellPiece(root, "operator_matrix_append_column", "Operator: Matrix Append Column", "Adds Vectors or Number Lists to a matrix as new columns", "演算子: 列追加", "Vector や Number List を列として行列に足します。");
+        addSpellPiece(root, "operator_matrix_append_row", "Operator: Matrix Append Row", "Adds Vectors or Number Lists to a matrix as new rows", "演算子: 行追加", "Vector や Number List を行として行列に足します。");
+        addSpellPiece(root, "operator_matrix_replace_element", "Operator: Matrix Replace Element", "Replaces the element at the zero-based [row, column] indices with the input number", "演算子: 行列要素置換", "0始まりの [行、列] で指定した成分を入力数値で置換します。");
+        addSpellPiece(root, "operator_matrix_delete_row", "Operator: Matrix Delete Row", "Deletes the specified row from the matrix and shifts the remaining rows up", "演算子: 行削除", "指定した行を行列から削除し、残りの行を詰めます。");
+        addSpellPiece(root, "operator_matrix_delete_column", "Operator: Matrix Delete Column", "Deletes the specified column from the matrix and shifts the remaining columns left", "演算子: 列削除", "指定した列を行列から削除し、残りの列を詰めます。");
+        addSpellPiece(root, "operator_matrix_cuboid_region", "Operator: Matrix Cuboid Region", "Builds a 4x4 matrix for an axis-aligned cuboid from a center position and size. Whole-number sizes act as block counts on each axis. Number mode makes a cube from one size", "演算子: 直方体領域", "中心位置とサイズから軸平行直方体を表す 4×4 行列を生成します。整数サイズは各軸でブロック数として扱われます。Number モードでは1つの数値で立方体を作ります。");
         addSpellPiece(root, "operator_matrix_cuboid_corners", "Operator: Matrix Cuboid From Corners",
-                "Builds a 4x4 matrix for the axis-aligned cuboid with two positions as opposite corners. Block mode includes both corner blocks.",
+                "Builds a 4x4 matrix for the axis-aligned cuboid with two positions as opposite corners. Block mode includes both corner blocks",
                 "演算子: 2点直方体領域",
-                "2つの位置を向かい合う角とする軸平行直方体の 4×4 行列を作ります. Block モードでは両方の角のブロックを含みます.");
-        addSpellPiece(root, "operator_region_vector_list", "Operator: Region Vector List", "Returns block position vectors inside a matrix-defined region.", "演算子: 領域ベクトルリスト化", "行列で定義された領域内のブロック座標を Vector List として返します.");
-        addSpellPiece(root, "operator_inside_region", "Operator: Inside Region", "Keeps only the elements of an Entity, Vector or Block List that are inside the matrix region. Choose the list type in the mode menu.", "演算子: 領域内", "Entity・Vector・Block の List のうち, 行列の領域内にあるものだけを残します. リストの種類はモードで選びます.");
-        addSpellPiece(root, "operator_outside_region", "Operator: Outside Region", "Keeps only the elements of an Entity, Vector or Block List that are outside the matrix region. Choose the list type in the mode menu.", "演算子: 領域外", "Entity・Vector・Block の List のうち, 行列の領域外にあるものだけを残します. リストの種類はモードで選びます.");
-        addSpellPiece(root, "operator_alive", "Operator: Alive", "Keeps only LivingEntity instances that are currently alive in the input Entity List.", "演算子: 生存", "入力した Entity List のうち, 生存中の LivingEntity のみを残します.");
-        addSpellPiece(root, "operator_matrix_transform_vector", "Operator: Matrix Transform Vector", "Transforms a vector, or every vector of a Vector List, with a 3x3 or 4x4 matrix.", "演算子: 行列でベクトル変換", "3×3 または 4×4 行列でベクトル, または Vector List の各ベクトルを変換します.");
-        addSpellPiece(root, "operator_matrix_linear_part", "Operator: Matrix Linear Part", "Extracts the top-left 3x3 submatrix.", "演算子: 行列線形部分", "左上の 3×3 部分行列を取り出します.");
-        addSpellPiece(root, "operator_matrix_affine", "Operator: Affine Matrix", "Makes a 4x4 matrix from the top-left 3x3 of a matrix and a position.", "演算子: アフィン行列", "行列の左上 3×3 と位置から 4×4 行列を作ります.");
-        addSpellPiece(root, "operator_weak_raycast", "Operator: Vector Weak Raycast", "Raycasts from Position in the Ray direction and returns the coordinates of the hit block or fluid.", "演算子: ベクトルレイキャスト (弱)", "位置から Ray 方向へレイキャストし, 命中したブロックまたは流体の座標を返します.");
-        addSpellPiece(root, "operator_weak_raycast_axis", "Operator: Vector Axis Weak Raycast", "Raycasts from Position in the Ray direction and returns the normal direction of the face of the first block or fluid hit.", "演算子: ベクトルレイキャスト方向 (弱)", "位置から Ray 方向へレイキャストし, 最初に命中したブロックまたは流体の面の法線方向を返します.");
-        addSpellPiece(root, "operator_strong_raycast", "Operator: Vector Strong Raycast", "Raycasts from Position in the Ray direction, ignores blocks without a collision shape, and returns the coordinates of the hit block.", "演算子: ベクトルレイキャスト (強)", "位置から Ray 方向へレイキャストし, 当たり判定のないブロックを無視して命中したブロックの座標を返します.");
-        addSpellPiece(root, "operator_strong_raycast_axis", "Operator: Vector Axis Strong Raycast", "Raycasts from Position in the Ray direction, ignores blocks without a collision shape, and returns the normal direction of the face of the hit block.", "演算子: ベクトルレイキャスト方向 (強)", "位置から Ray 方向へレイキャストし, 当たり判定のないブロックを無視して命中したブロックの面の法線方向を返します.");
-        addSpellPiece(root, "macro_caster_raycast", "Macro: Caster Raycast", "Raycasts from the caster's position in the look direction and returns the coordinates of the hit block.", "マクロ: 術者レイキャスト", "術者の位置から視線方向へレイキャストし, 命中したブロックの座標を返します.");
-        addSpellPiece(root, "macro_caster_raycast_axis", "Macro: Axis Caster Raycast", "Raycasts from the caster's position in the look direction and returns the normal direction of the hit face.", "マクロ: 術者レイキャスト方向", "術者の位置から視線方向へレイキャストし, 命中した面の法線方向を返します.");
-        addSpellPiece(root, "macro_caster_weak_raycast", "Macro: Weak Caster Raycast", "Like Macro: Caster Raycast, but it also hits fluids such as water and lava.", "マクロ: 術者レイキャスト (弱)", "マクロ: 術者レイキャストと同じですが, 水や溶岩などの流体にも命中します.");
-        addSpellPiece(root, "macro_caster_weak_raycast_axis", "Macro: Weak Axis Caster Raycast", "Like Macro: Axis Caster Raycast, but it also hits fluids such as water and lava.", "マクロ: 術者レイキャスト方向 (弱)", "マクロ: 術者レイキャスト方向と同じですが, 水や溶岩などの流体にも命中します.");
-        addSpellPiece(root, "macro_caster_strong_raycast", "Macro: Strong Caster Raycast", "Like Macro: Caster Raycast, but blocks without a collision shape are ignored.", "マクロ: 術者レイキャスト (強)", "マクロ: 術者レイキャストと同じですが, 当たり判定のないブロックを無視します.");
-        addSpellPiece(root, "macro_caster_strong_raycast_axis", "Macro: Strong Axis Caster Raycast", "Like Macro: Axis Caster Raycast, but blocks without a collision shape and fluids are ignored.", "マクロ: 術者レイキャスト方向 (強)", "マクロ: 術者レイキャスト方向と同じですが, 当たり判定のないブロックと流体を無視します.");
-        addSpellPiece(root, "macro_caster_axial_offset", "Macro: Caster Axial Offset", "Offsets a position by Left/Right, Forward/Backward, and Up/Down relative to the caster's horizontal facing. Positive values move right, forward, and up. Pitch is ignored.", "マクロ: 術者方角平行移動", "術者の水平方向の向きを基準に, 位置を左右・前後・上下へ平行移動します. 正の値で右・前・上へ移動します. 視線の上下成分は無視されます.");
-        addSpellPiece(root, "macro_caster_axial_rotation", "Macro: Caster Axial Rotation", "Rotates a direction vector from the caster's view frame (X = right, Y = up, Z = forward) into world space. Facing is rounded to the nearest horizontal cardinal direction. Pitch is ignored.", "マクロ: 術者方角回転", "方向ベクトルを術者の視点座標(X=右, Y=上, Z=前)からワールド座標へ回転します. 向きは最も近い水平4方角に丸められ, 視線の上下成分は無視されます.");
-        addSpellPiece(root, "macro_caster_axial_offset_3d", "Macro: Caster Axial Offset (3D)", "Like Macro: Caster Axial Offset, but the facing also follows the pitch. When looking straight up or down, forward points vertically and the offset plane becomes horizontal.", "マクロ: 術者方角平行移動 (3D)", "マクロ: 術者方角平行移動と同じですが, 視線の上下も基準に含みます. 真上や真下を向いた時は前後が垂直になり, オフセット平面が水平になります.");
-        addSpellPiece(root, "macro_caster_axial_rotation_3d", "Macro: Caster Axial Rotation (3D)", "Like Macro: Caster Axial Rotation, but the facing also follows the pitch (X = right, Y = view-up, Z = forward), including when looking straight up or down.", "マクロ: 術者方角回転 (3D)", "マクロ: 術者方角回転と同じですが, 視線の上下も基準に含みます. X=右, Y=視点上, Z=前で, 真上や真下を向いた時も視点に追随します.");
-        addSpellPiece(root, "macro_face_axial_offset", "Macro: Face Axial Offset", "Offsets a position along axes aligned to the block face under the caster's crosshair. If Position is omitted, the hit block is used. Positive values move screen-right, into the block, and screen-up.", "マクロ: 面基準平行移動", "術者の視線が命中したブロック面を基準に, 位置を左右・前後・上下へ平行移動します. 位置を省略した場合は命中ブロックを使います. 正の値で画面右・ブロック内側・画面上へ移動します.");
-        addSpellPiece(root, "macro_face_axial_rotation", "Macro: Face Axial Rotation", "Rotates a direction vector using the orientation of the block face hit by the caster's raycast as its reference.", "マクロ: 面基準回転", "方向ベクトルを, 術者の視線が命中したブロック面の方向を基準として回転させます.");
-        addSpellPiece(root, "trick_mass_block_break", "Trick: Mass Block Break", "Breaks blocks at the coordinates in a Vector List (a Block List also works). Drops go into the caster's inventory; only overflow is dropped.", "作動式: 大規模ブロック破壊", "Vector List(Block List も可)の座標にあるブロックを破壊します. ドロップは術者のインベントリに入り, 入りきらない分だけ落ちます.");
-        addSpellPiece(root, "selector_idea_storage_amount", "Selector: Ideaspace Storage - Amount", "Returns the stored amount of the resource chosen by the mode: items, fluids, chemicals or FE.", "取得子: イデアストレージ-貯蔵量", "モードで選んだ資源(アイテム・液体・化学物質・FE)の貯蔵量を取得します.");
-        addSpellPiece(root, "selector_idea_storage_free_capacity", "Selector: Ideaspace Storage - Free Capacity", "Returns how much more of the resource chosen by the mode can be stored right now.", "取得子: イデアストレージ-空き容量", "モードで選んだ資源を, 今あとどれだけ格納できるかを取得します.");
-        addSpellPiece(root, "selector_idea_storage_type_count", "Selector: Ideaspace Storage - Type Count", "Returns the number of stored types of the resource chosen by the mode.", "取得子: イデアストレージ-種類数", "モードで選んだ資源の, 格納中の種類数を取得します.");
-        addSpellPiece(root, "selector_idea_storage_last_transfer", "Selector: Ideaspace Storage - Last Transfer Amount", "Returns the amount actually moved by the most recent Ideaspace transfer trick earlier in this cast.", "取得子: イデアストレージ-最終転送量", "この詠唱で直前に実行したイデア転送が, 実際に移した量を取得します.");
-        addSpellPiece(root, "trick_idea_storage_view", "Trick: View Ideaspace Storage", "Opens a GUI to view and manage your Ideaspace Storage. Only works when cast by a player.", "作動式: イデアストレージ閲覧", "自分のイデアストレージを閲覧・出し入れするGUIを開きます. プレイヤーの詠唱時のみ有効です.");
+                "2つの位置を向かい合う角とする軸平行直方体の 4×4 行列を作ります。Block モードでは両方の角のブロックを含みます。");
+        addSpellPiece(root, "operator_region_vector_list", "Operator: Region Vector List", "Returns block position vectors inside a matrix-defined region", "演算子: 領域ベクトルリスト化", "行列で定義された領域内のブロック座標を Vector List として返します。");
+        addSpellPiece(root, "operator_inside_region", "Operator: Inside Region", "Keeps only the elements of an Entity, Vector or Block List that are inside the matrix region. Choose the list type in the mode menu", "演算子: 領域内", "Entity・Vector・Block の List のうち、行列の領域内にあるものだけを残します。リストの種類はモードで選びます。");
+        addSpellPiece(root, "operator_outside_region", "Operator: Outside Region", "Keeps only the elements of an Entity, Vector or Block List that are outside the matrix region. Choose the list type in the mode menu", "演算子: 領域外", "Entity・Vector・Block の List のうち、行列の領域外にあるものだけを残します。リストの種類はモードで選びます。");
+        addSpellPiece(root, "operator_alive", "Operator: Alive", "Keeps only the creatures in the input Entity List that are still alive", "演算子: 生存", "入力した Entity List のうち、生きている生物だけを残します。");
+        addSpellPiece(root, "operator_matrix_transform_vector", "Operator: Matrix Transform Vector", "Transforms a vector, or every vector of a Vector List, with a 3x3 or 4x4 matrix", "演算子: 行列でベクトル変換", "3×3 または 4×4 行列でベクトル、または Vector List の各ベクトルを変換します。");
+        addSpellPiece(root, "operator_matrix_linear_part", "Operator: Matrix Linear Part", "Extracts the top-left 3x3 submatrix", "演算子: 行列線形部分", "左上の 3×3 部分行列を取り出します。");
+        addSpellPiece(root, "operator_matrix_affine", "Operator: Affine Matrix", "Makes a 4x4 matrix from the top-left 3x3 of a matrix and a position", "演算子: アフィン行列", "行列の左上 3×3 と位置から 4×4 行列を作ります。");
+        addSpellPiece(root, "operator_weak_raycast", "Operator: Vector Weak Raycast", "Raycasts from Position in the Ray direction and returns the coordinates of the hit block or fluid", "演算子: ベクトルレイキャスト (弱)", "位置から Ray 方向へレイキャストし、命中したブロックまたは流体の座標を返します。");
+        addSpellPiece(root, "operator_weak_raycast_axis", "Operator: Vector Axis Weak Raycast", "Raycasts from Position in the Ray direction and returns the normal direction of the face of the first block or fluid hit", "演算子: ベクトルレイキャスト方向 (弱)", "位置から Ray 方向へレイキャストし、最初に命中したブロックまたは流体の面の法線方向を返します。");
+        addSpellPiece(root, "operator_strong_raycast", "Operator: Vector Strong Raycast", "Raycasts from Position in the Ray direction, ignores blocks without a collision shape, and returns the coordinates of the hit block", "演算子: ベクトルレイキャスト (強)", "位置から Ray 方向へレイキャストし、当たり判定のないブロックを無視して命中したブロックの座標を返します。");
+        addSpellPiece(root, "operator_strong_raycast_axis", "Operator: Vector Axis Strong Raycast", "Raycasts from Position in the Ray direction, ignores blocks without a collision shape, and returns the normal direction of the face of the hit block", "演算子: ベクトルレイキャスト方向 (強)", "位置から Ray 方向へレイキャストし、当たり判定のないブロックを無視して命中したブロックの面の法線方向を返します。");
+        addSpellPiece(root, "macro_caster_raycast", "Macro: Caster Raycast", "Raycasts from the caster's position in the look direction and returns the coordinates of the hit block", "マクロ: 術者レイキャスト", "術者の位置から視線方向へレイキャストし、命中したブロックの座標を返します。");
+        addSpellPiece(root, "macro_caster_raycast_axis", "Macro: Axis Caster Raycast", "Raycasts from the caster's position in the look direction and returns the normal direction of the hit face", "マクロ: 術者レイキャスト方向", "術者の位置から視線方向へレイキャストし、命中した面の法線方向を返します。");
+        addSpellPiece(root, "macro_caster_weak_raycast", "Macro: Weak Caster Raycast", "Like Macro: Caster Raycast, but it also hits fluids such as water and lava", "マクロ: 術者レイキャスト (弱)", "マクロ: 術者レイキャストと同じですが、水や溶岩などの流体にも命中します。");
+        addSpellPiece(root, "macro_caster_weak_raycast_axis", "Macro: Weak Axis Caster Raycast", "Like Macro: Axis Caster Raycast, but it also hits fluids such as water and lava", "マクロ: 術者レイキャスト方向 (弱)", "マクロ: 術者レイキャスト方向と同じですが、水や溶岩などの流体にも命中します。");
+        addSpellPiece(root, "macro_caster_strong_raycast", "Macro: Strong Caster Raycast", "Like Macro: Caster Raycast, but blocks without a collision shape are ignored", "マクロ: 術者レイキャスト (強)", "マクロ: 術者レイキャストと同じですが、当たり判定のないブロックを無視します。");
+        addSpellPiece(root, "macro_caster_strong_raycast_axis", "Macro: Strong Axis Caster Raycast", "Like Macro: Axis Caster Raycast, but blocks without a collision shape are ignored", "マクロ: 術者レイキャスト方向 (強)", "マクロ: 術者レイキャスト方向と同じですが、当たり判定のないブロックを無視します。");
+        addSpellPiece(root, "macro_caster_axial_offset", "Macro: Caster Axial Offset", "Offsets a position by Left/Right, Forward/Backward, and Up/Down relative to the caster's horizontal facing. Positive values move right, forward, and up. Pitch is ignored", "マクロ: 術者方角平行移動", "術者の水平方向の向きを基準に、位置を左右・前後・上下へ平行移動します。正の値で右・前・上へ移動します。視線の上下成分は無視されます。");
+        addSpellPiece(root, "macro_caster_axial_rotation", "Macro: Caster Axial Rotation", "Rotates a direction vector from the caster's view frame (X = right, Y = up, Z = forward) into world space. Facing is rounded to the nearest horizontal cardinal direction. Pitch is ignored", "マクロ: 術者方角回転", "方向ベクトルを術者の視点座標(X=右、Y=上、Z=前)からワールド座標へ回転します。向きは最も近い水平4方角に丸められ、視線の上下成分は無視されます。");
+        addSpellPiece(root, "macro_caster_axial_offset_3d", "Macro: Caster Axial Offset (3D)", "Like Macro: Caster Axial Offset, but the facing also follows the pitch. When looking straight up or down, forward points vertically and the offset plane becomes horizontal", "マクロ: 術者方角平行移動 (3D)", "マクロ: 術者方角平行移動と同じですが、視線の上下も基準に含みます。真上や真下を向いた時は前後が垂直になり、オフセット平面が水平になります。");
+        addSpellPiece(root, "macro_caster_axial_rotation_3d", "Macro: Caster Axial Rotation (3D)", "Like Macro: Caster Axial Rotation, but the facing also follows the pitch (X = right, Y = view-up, Z = forward), including when looking straight up or down", "マクロ: 術者方角回転 (3D)", "マクロ: 術者方角回転と同じですが、視線の上下も基準に含みます。X=右、Y=視点上、Z=前で、真上や真下を向いた時も視点に追随します。");
+        addSpellPiece(root, "macro_face_axial_offset", "Macro: Face Axial Offset", "Offsets a position along axes aligned to the block face under the caster's crosshair. If Position is omitted, the hit block is used. Positive values move screen-right, into the block, and screen-up", "マクロ: 面基準平行移動", "術者の視線が命中したブロック面を基準に、位置を左右・前後・上下へ平行移動します。位置を省略した場合は命中ブロックを使います。正の値で画面右・ブロック内側・画面上へ移動します。");
+        addSpellPiece(root, "macro_face_axial_rotation", "Macro: Face Axial Rotation", "Rotates a direction vector using the orientation of the block face hit by the caster's raycast as its reference", "マクロ: 面基準回転", "方向ベクトルを、術者の視線が命中したブロック面の方向を基準として回転させます。");
+        addSpellPiece(root, "trick_mass_block_break", "Trick: Mass Block Break", "Breaks blocks at the coordinates in a Vector List (a Block List also works). Drops go into the caster's inventory; only overflow is dropped", "作動式: 大規模ブロック破壊", "Vector List(Block List も可)の座標にあるブロックを破壊します。ドロップは術者のインベントリに入り、入りきらない分だけ落ちます。");
+        addSpellPiece(root, "selector_idea_storage_amount", "Selector: Ideaspace Storage - Amount", "Returns the stored amount of the resource chosen by the mode: items, fluids, chemicals or FE", "取得子: イデアストレージ-貯蔵量", "モードで選んだ資源(アイテム・液体・化学物質・FE)の貯蔵量を取得します。");
+        addSpellPiece(root, "selector_idea_storage_free_capacity", "Selector: Ideaspace Storage - Free Capacity", "Returns how much more of the resource chosen by the mode can be stored right now", "取得子: イデアストレージ-空き容量", "モードで選んだ資源を、今あとどれだけ格納できるかを取得します。");
+        addSpellPiece(root, "selector_idea_storage_type_count", "Selector: Ideaspace Storage - Type Count", "Returns the number of stored types of the resource chosen by the mode", "取得子: イデアストレージ-種類数", "モードで選んだ資源の、格納中の種類数を取得します。");
+        addSpellPiece(root, "selector_idea_storage_last_transfer", "Selector: Ideaspace Storage - Last Transfer Amount", "Returns the amount actually moved by the most recent Ideaspace transfer trick earlier in this cast", "取得子: イデアストレージ-最終転送量", "この詠唱で直前に実行したイデア転送が、実際に移した量を取得します。");
+        addSpellPiece(root, "trick_idea_storage_view", "Trick: View Ideaspace Storage", "Opens a GUI to view and manage your Ideaspace Storage. Only works when cast by a player", "作動式: イデアストレージ閲覧", "自分のイデアストレージを閲覧・出し入れするGUIを開きます。プレイヤーの詠唱時のみ有効です。");
     }
 
     /**
@@ -2192,10 +2192,10 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "金床で名前を数にすると, その量を使う");
         addLocalized(root, "psi.book.page.psitweaks_zone_magic.0",
                 "Zone Magic places $(l:psitweaks/spellgram_objects)Resident SpellGrams$(/l) that keep working inside an area, such as Gravity, Heat, and Freeze Zones.$(p)Zone tricks are unlocked by research (Program: Zone Magic for the basic zones, and dedicated programs for specialized zones). See $(l:psitweaks/spellgram_objects)SpellGram Objects$(/l) for shared integrity, limit, and management rules, and each piece's entry for its specific effects.",
-                "領域魔法は範囲内で効き続ける$(l:psitweaks/spellgram_objects)常駐魔法式$(/l)で, 加重領域・加熱領域・凍結領域などがあります.$(p)研究で解禁でき, 基本的な領域はプログラム: 領域魔法, 一部の領域はそれぞれの専用プログラムで開きます. 耐久値・設置上限・管理方法は$(l:psitweaks/spellgram_objects)魔法式オブジェクト$(/l), 個別の効果は各ピースの項目を参照してください.");
+                "領域魔法は範囲内で効き続ける$(l:psitweaks/spellgram_objects)常駐魔法式$(/l)で, 加重領域・加熱領域・凍結領域などがあります.$(p)研究で解禁でき, 基本的な領域は$(item)プログラム: 領域魔法$(0), 一部の領域はそれぞれの専用プログラムで開きます. 耐久値・設置上限・管理方法は$(l:psitweaks/spellgram_objects)魔法式オブジェクト$(/l), 個別の効果は各ピースの項目を参照してください.");
         addLocalized(root, "psi.book.page.psitweaks_zone_magic.1",
                 "Area is set by Matrix and Size (constant, max 16); omitting Matrix centers a cube on the caster. Preview areas with Trick: Show Region. Time is a constant up to 120 seconds (default 30).$(p)Power is a constant of at least 1. Gravity, Acceleration, Deceleration, and Contamination Zones cap at 10; Heat, Freeze, Turbulence, and Charged Zones accept higher Power to raise Cost and resource totals.",
-                "範囲は「行列」と「サイズ」(定数, 最大16)で決まり, 行列を省くと術者中心の立方体になります. 作動式: 領域表示で範囲を確認できます. 「時間」は最大120秒の定数で, 省略時は30秒です.$(p)「威力」は1以上の定数です. 加重・加速・減速・汚染領域は最大10で, 加熱・凍結・乱流・荷電領域は10を超えるとコストと総量だけが増えます.");
+                "範囲は「行列」と「サイズ」(定数, 最大16)で決まり, 行列を省くと術者中心の立方体になります. $(l:psitweaks_spell_pieces/trick_show_region)$(o)作動式: 領域表示$(0)$(/l)で範囲を確認できます. 「時間」は最大120秒の定数で, 省略時は30秒です.$(p)「威力」は1以上の定数です. 加重・加速・減速・汚染領域は最大10で, 加熱・凍結・乱流・荷電領域は10を超えるとコストと総量だけが増えます.");
         addLocalized(root, "psi.book.page.psitweaks_zone_magic.2",
                 "Overlapping your own matching zones adds heat, cooling, FE, and wind totals while applying only the strongest of other effects. Gravity Zones add pushes, Heat and Freeze Zones cancel where they overlap, and your Turbulence Zone upgrades other zones into storms.$(p)Where different casters' zones overlap, only the owner with higher Phenomenon Interference when placed takes effect.",
                 "自分の同じ領域を重ねると熱・冷却・FE・風量の総量は合算され, 他の効果は最も強いものが効きます. 加重領域は押す向きを合算し, 加熱領域と凍結領域の重なりは打ち消し合います. 自分の乱流領域を他領域に重ねると嵐へ強化されます.$(p)他人の領域と重なる場所では, 置いた時点の事象干渉力が高い持ち主の領域だけが効きます.");
@@ -2211,7 +2211,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         // 加重領域
         addBookPage(root, "trick_gravity_zone.0",
                 "Continuously pushes entities inside according to Power. Power 4 roughly balances gravity, and upward push prevents fall damage.$(p)With Create Aeronautics (Sable), also pushes and tilts Simulated Contraptions. See $(l:psitweaks/zone_magic)Zone Magic$(/l) for shared rules.",
-                "範囲内のエンティティへ「威力」に応じた運動を毎 tick 与えます. 威力4前後で重力と釣り合い, 上向きに押している間は落下ダメージを受けません.$(p)Create Aeronautics (Sable) 導入時は Simulated Contraption も押し傾けます. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
+                "範囲内のエンティティへ「威力」に応じた運動を与え続けます. 威力4前後で重力と釣り合い, 上向きに押している間は落下ダメージを受けません.$(p)Create Aeronautics (Sable) 導入時は Simulated Contraption も押し傾けます. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
         addBookPage(root, "trick_gravity_zone.1",
                 "Default Vector mode pushes along Direction for 30 seconds. Matrix mode pushes along the Matrix's Y axis (reversed with negative Power) and accepts Time. Use Operator: Matrix Set Y Axis to aim in any direction.",
                 "既定のベクトルモードは指定した「方向」へ押し, 30秒間持続します. 行列モードは行列の Y 軸方向へ押し (負の威力で逆向き), 「時間」も指定できます. 演算子: Y軸方向指定で行列を回せば任意の向きへ押せます.");
@@ -2257,7 +2257,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "自分の乱流領域と重なる場所は雷雲となり, 下の生物へランダムに雷撃を落として FE 供給量も増えます. 濡れている生物には雷撃ダメージが1.25倍になります. Create 導入時は加熱領域も重ねると一括製錬になります.$(p)範囲内に自分の$(l:psitweaks_machines/zone_feeder)領域給電機$(/l)があると, 足りない分の FE をそこから補って配ります.");
         addBookPage(root, "trick_charged_zone.2",
                 "Keep this in your inventory inside a Charged Zone to charge your FE items. Right-click to toggle on or off; without it, carried items and gear are not charged.",
-                "持ち物に入れておくと, 荷電領域内で自分の FE 対応アイテムへ給電されます. 右クリックで入／切を切り替えられます. 持っていないと手持ちや装備には給電されません.");
+                "持ち物に入れておくと, 荷電領域内で自分の FE 対応アイテムへ給電されます. 右クリックで入/切を切り替えられます. 持っていないと手持ちや装備には給電されません.");
 
         // 遮音領域
         addBookPage(root, "trick_silence_zone.0",
@@ -2267,12 +2267,12 @@ public class PsitweaksLanguageProvider implements DataProvider {
         // 加速領域
         addBookPage(root, "trick_acceleration_zone.0",
                 "Accelerates crops, saplings, and other growing plants inside to (Power + 5) times normal speed. Block entities and living beings are unaffected.$(p)Also speeds up random block changes of your own overlapping zones by the same factor. See $(l:psitweaks/zone_magic)Zone Magic$(/l) for shared rules.",
-                "範囲内の作物や苗木などの成長を通常と合わせて (威力＋5) 倍に速めます. ブロックエンティティや生物には効きません.$(p)自分の他領域と重なると, そのランダムなブロック変化も同じ倍率で速くなります. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
+                "範囲内の作物や苗木などの成長を通常と合わせて (威力+5) 倍に速めます. ブロックエンティティや生物には効きません.$(p)自分の他領域と重なると, そのランダムなブロック変化も同じ倍率で速くなります. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
 
         // 減速領域
         addBookPage(root, "trick_deceleration_zone.0",
                 "Applies Torpor to living beings inside, heavily reducing movement and flying speed (and players' attack speed) according to Power. Spares you, pets, allies, and bosses.$(p)Also slows projectiles inside every tick (excluding magic projectiles). Does not cancel out Acceleration Zones. See $(l:psitweaks/zone_magic)Zone Magic$(/l) for shared rules.",
-                "範囲内の生物に減速の効果を与え, 「威力」に応じて移動・飛行速度 (プレイヤーは攻撃速度も) を大きく下げます. 術者・ペット・味方・ボスには効きません.$(p)範囲内の飛び道具も毎 tick 減速します (魔法の弾などは対象外). 加速領域とは打ち消し合いません. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
+                "範囲内の生物に減速の効果を与え, 「威力」に応じて移動・飛行速度 (プレイヤーは攻撃速度も) を大きく下げます. 術者・ペット・味方・ボスには効きません.$(p)範囲内の飛び道具も減速し続けます (魔法の弾などは対象外). 加速領域とは打ち消し合いません. 共通の決まりは$(l:psitweaks/zone_magic)領域魔法$(/l)を参照してください.");
 
         // 作動式: 除染（領域ではない常駐魔法式）
         addBookPage(root, "trick_decontamination.0",
@@ -2296,7 +2296,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "自分専用のイデアストレージ画面を開きます. アイテム・液体・Mekanism の化学物質・FE を保管でき, 既定ではアイテム256種・液体64種・化学物質64種まで入ります.$(p)アイテムは左クリック (右クリックで1個) か Shift クリックで格納します. 空の手で左クリックすると1スタック, 右クリックで半分を取り出せます.");
         addBookPage(root, "trick_idea_storage_view.1",
                 "Right-click with a fluid or chemical container to store or fill it (hold Shift to repeat). Left-click a fluid with an empty cursor to fill a stored empty bucket.$(p)The side crafting button opens a 3x3 grid that auto-refills ingredients from storage, with search, sorting, and JEI/EMI recipe transfer.",
-                "液体や化学物質の容器を持って右クリックすると格納・充填でき, Shift 併用で連続転送します. 空の手で液体を左クリックすると空バケツに汲み出せます.$(p)左の作業台ボタンで3×3クラフト欄が開き, 消費した材料は在庫から自動補充されます. 検索・並べ替え・JEI/EMI の材料配置にも対応します.");
+                "液体や化学物質の容器を持って右クリックすると格納・充填でき, Shift 併用で連続転送します. 何も持たずに液体を左クリックすると, 格納した空バケツに汲み出せます.$(p)左の作業台ボタンで3×3クラフト欄が開き, 消費した材料は在庫から自動補充されます. 検索・並べ替え・JEI/EMI の材料配置にも対応します.");
         root.addProperty("psi.book.category.psitweaks_spell_pieces", switch (locale) {
             case "ja_jp" -> "追加術式";
             default -> "Additional Spell Pieces";
@@ -2320,7 +2320,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "trick_parade.1",
                 "While active, hostile creatures target the image, and stray attacks on you are evaded $(thing)60%% + 5%% × |Number|$(0) of the time (max 95%%). Other players (except teammates) cannot see you, and their spells targeting you redirect to the image.$(p)The image is a $(l:psitweaks/spellgram_objects)Resident SpellGram$(/l) with $(thing)Time × Phenomenon Interference$(0) integrity, losing 2 whenever it is attacked. Has no effect from an Autonomous Caster.",
                 "虚像がある間, 敵対生物は虚像を狙い, 術者への流れ弾も $(thing)60%% + 5%%×|数値|$(0) (最大95%%) の確率で回避します. 他プレイヤー (味方を除く) からは術者が見えなくなり, 術者を狙った術式も虚像に向かいます.$(p)虚像は$(l:psitweaks/spellgram_objects)常駐魔法式$(/l)で, 耐久値は $(thing)時間×事象干渉力$(0) です. 攻撃を受けるたび2減少します. 自律詠唱機では無効です.");
-        addBookPage(root, "trick_flight", "Applies the Flight effect to the target. The Flight effect enables creative flight but consumes Psi every 0.5 seconds. The amount consumed varies based on the Flight effect level, the efficiency of the CAD used to apply the effect, and the spell bullet's cost multiplier. The base consumption at effect levels 1, 2, 3, 4, and 5 or higher is 1000 / 750 / 500 / 250 / 5 Psi every 0.5 seconds, respectively.", "対象に飛行エフェクトを付与します. 飛行エフェクトはクリエイティブ飛行を可能にしますが, 0.5秒ごとにPsiを消費します. 消費量は飛行エフェクトのレベル, 付与したCADの効率, 術式弾のコスト倍率によって変動し, エフェクトレベルが 1/2/3/4/5以上の際の基本消費量は 0.5秒ごとに 1000 / 750 / 500 / 250 / 5 です.");
+        addBookPage(root, "trick_flight", "Applies the Flight effect to the target. The Flight effect enables creative flight but consumes Psi every 0.5 seconds. The amount consumed varies based on the Flight effect level, the efficiency of the CAD used to apply the effect, and the spell bullet's cost multiplier. The base consumption at effect levels 1, 2, 3, 4, and 5 or higher is 1000 / 750 / 500 / 250 / 5 Psi every 0.5 seconds, respectively.", "対象に飛行エフェクトを付与します. 飛行エフェクトがある間はクリエイティブ飛行ができますが, 0.5秒ごとにPsiを消費します. 消費量は飛行エフェクトのレベル, 付与したCADの効率, 術式弾のコスト倍率によって変動し, エフェクトレベルが 1/2/3/4/5以上の際の基本消費量は 0.5秒ごとに 1000 / 750 / 500 / 250 / 5 です.");
         addBookPage(root, "trick_interact_block", "Acts on the target block as if right-clicked with the item in the caster's off hand.", "対象ブロックに対して, 術者のオフハンドのアイテムで右クリックしたように作用します.");
         addBookPage(root, "trick_freeze_block", "Freezes the target block one step: water to ice, ice to packed ice, packed ice to blue ice, lava to magma block, and magma block to obsidian. Flowing water and lava do not freeze.", "対象ブロックを1段階凍結させます. 水は氷, 氷は氷塊, 氷塊は青氷, 溶岩はマグマブロック, マグマブロックは黒曜石になります. 流れている水と溶岩は凍りません.");
         addBookPage(root, "trick_melt_block", "Melts the target block one step: ice, packed ice, and blue ice become water; obsidian, stone-like blocks, and cobblestone-like blocks become magma blocks; magma blocks become lava.", "対象ブロックを1段階溶解させます. 氷, 氷塊, 青氷は水に, 黒曜石, 石系, 丸石系はマグマブロックに, マグマブロックは溶岩になります.");
@@ -2336,20 +2336,20 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "selector_nearby_spellgram", "Gets SpellGram objects (Resident SpellGrams, Meteor Lines, and Micro Black Holes) around the specified coordinates. It is mainly used by tricks that control placed SpellGram objects.", "指定座標の周囲にある魔法式オブジェクト(常駐魔法式, 流星群, マイクロブラックホール)を取得します. 設置済みの魔法式オブジェクトを制御する術式で主に使います.");
         addBookPage(root, "selector_autonomous_caster_position",
                 "Outputs the center of the $(thing)Autonomous Caster$(0) block casting the spell, as a Vector. "
-                        + "The Autonomous Caster's caster is in front of the machine, so the position of $(thing)Selector: Caster$(0) is the block in front. It fails when cast from anything but an Autonomous Caster.",
+                        + "When cast from an Autonomous Caster, $(thing)Selector: Caster$(0) gives the block in front of the machine. It fails when cast from anything but an Autonomous Caster.",
                 "詠唱している$(thing)自律詠唱機$(0)のブロックの中心を Vector として出力します. "
-                        + "自律詠唱機の詠唱主体は機械の前方に存在するので, $(thing)取得子: 術者$(0)の位置は前方のブロックになります. 自律詠唱機以外から詠唱するとエラーになります.");
+                        + "自律詠唱機から詠唱すると, $(thing)取得子: 術者$(0)の位置は機械の前方のブロックになります. 自律詠唱機以外から詠唱するとエラーになります.");
         addBookPage(root, "trick_dispel", "Removes effects from the target entity. This is the general-purpose dispel that does not distinguish between beneficial and harmful effects.", "対象エンティティからエフェクトを除去します. 良性・悪性を区別しない汎用版の解呪です.");
         addBookPage(root, "trick_dispel_beneficial", "Removes only beneficial effects from the target entity. It is suited for stripping enhancements from hostile targets.", "対象エンティティから有益なエフェクトだけを除去します. 敵対対象の強化を剥がす用途に向いています.");
         addBookPage(root, "trick_dispel_non_beneficial", "Removes non-beneficial effects from the target entity. Use it when you want to cleanse harmful effects while leaving allied buffs intact.", "対象エンティティから有益でないエフェクトを除去します. 味方のバフを残したまま悪性効果を消したい時に使います.");
         addBookPage(root, "trick_cocytus.0",
                 "Takes no input. Blows a block-piercing blizzard ahead that deals no damage and freezes caught mobs' minds forever, stopping their AI, movement, and sounds inside ice.$(p)Spares players, pets, and allies. Works on bosses except a newly spawned Wither; frozen mobs thaw when an Ender Dragon is defeated or their AI is restored by other means.",
                 "入力はありません. 前方へ地形貫通の吹雪を放ち, 範囲内のモブの精神を永久に凍結させます (ダメージなし). 凍結したモブは AI が止まって氷に閉じ込められ, 動かず音も立てなくなります.$(p)プレイヤーと術者のペットや味方は凍りません. 召喚直後のウィザー以外のボスにも効き, エンダードラゴンを倒したときや他要因で AI が戻ったときは解凍されます.");
-        addBookPage(root, "trick_supply_fe", "Supplies FE to the target block. When CAD Efficiency is 100, it supplies 80 FE per Psi.", "対象ブロックへFEを供給します. 供給量はCADの効率が100のとき, 1psiあたり80FEです.");
+        addBookPage(root, "trick_supply_fe", "Supplies FE to the target block. When CAD Efficiency is 100, it supplies 80 FE per Psi.", "対象ブロックへFEを供給します. 供給量はCADの効率が100のとき, 1Psiあたり80FEです.");
         addBookPage(root, "trick_pull_item.0",
                 "Pulls up to one stack (capped by optional Max) from the specified face of the block into your inventory.$(p)Filter modes: String (ID, *, or # tag), Item, and data-matching Item (Strict). Item modes also accept an Item List.",
                 "位置のブロックの指定面から, 術者のインベントリへ最大1スタック (「最大」で変更可) を引き出します.$(p)フィルタは String (ID・*・# タグ), Item, データまで一致する Item (Strict) の3モードがあり, Item 系は Item List も使えます.");
-        addBookPage(root, "trick_send_item.0", "Moves items from the caster's inventory into the inventory of the block at the target position, through the specified face. Only one stack is moved per cast; if the destination cannot hold it all, only what fits is moved. CADs are never moved.", "術者のインベントリから, 入力位置のブロックのインベントリへ, 入力方向の面を経由してアイテムを移動させます. 1回の実行で移動できるのは1スタックまでで, 移動先に入りきらない場合は入る分だけ移動します. CADは移動対象から除外されます.");
+        addBookPage(root, "trick_send_item.0", "Moves items from the caster's inventory into the inventory of the block at the target position, through the specified face. Only one stack is moved per cast; if the destination cannot hold it all, only what fits is moved. CADs are never moved.", "術者のインベントリから, 位置のブロックの指定面へアイテムを移します. 1回で移せるのは1スタック, または「最大」で指定した個数までです. 移動先に入りきらない分は移しません. CADは移しません.");
         addBookPage(root, "trick_send_item.1", "The filter modes and the optional Max input behave like Trick: Pull Item, including Item Lists in both Item modes. Casting fails with an error if the block has no inventory, no matching item is held, or the block is protected.", "フィルタのモードと任意入力の最大は作動式: アイテム引き出しと同様で, Item と Item (Strict) モードでは Item List も接続できます. インベントリが無い, 対象アイテムを所持していない, 保護されている場合はエラーになります.");
         addBookPage(root, "trick_time_accelerate", "Multiplies the target block's tick progression by (2 ^ power). The upper limit is 512x speed.", "対象ブロックのtick進行を (2 ^ 威力) 倍にします. 上限は512倍速まで.");
         addBookPage(root, "trick_phonon_maser",
@@ -2376,15 +2376,15 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "位置から方向へ火の弾を放ち, $(thing)2 + 2×威力$(0) のダメージを与える序盤用の攻撃術式です.$(p)位置・方向は省略でき, 省くと術者から視線方向へ放ちます.");
         addBookPage(root, "trick_active_air_mine", "Creates a spherical shockwave at the specified coordinates and damages living beings within range.", "指定座標に球状の衝撃波を作り, 範囲内の生物にダメージを与えます.");
         addCircleBookPages(root);
-        addBookPage(root, "trick_die_flex", "Behaves similarly to Psi's Trick: Die and refunds the Psi cost of spell pieces that were not executed. With high-frequency casting, the client-side Psi display may temporarily desync.", "Psi本体の停止と同様の動作を行い, 未実行分のスペルピースのPsiコストを返還します. 高頻度詠唱ではクライアント側のPsi表示が一時的にずれることがあります.");
-        addBookPage(root, "trick_jump", "Jumps forward to the next Jump Anchor with the same label when the target number is unset, or when its absolute value is less than 1. The label input is optional, but if used it must be a String constant. Empty labels only match empty-label anchors. It cannot jump to Jump Anchors behind it.", "対象数値が未入力, または絶対値が1未満なら, 同じラベルを持つ次のジャンプアンカーまで前方にジャンプします. ラベル入力は任意ですが, 使う場合はString定数である必要があります. 空ラベルは空ラベルのアンカーにのみ一致します. 後方のジャンプアンカーには飛ぶことができません.");
-        addBookPage(root, "trick_jump_flex", "Uses the same conditions as Trick: Jump to jump to a Jump Anchor, then refunds the Psi cost of the spell pieces actually skipped by the jump. With high-frequency casting, the client-side Psi display may temporarily desync.", "作動式: ジャンプと同じ条件でジャンプアンカーまでジャンプし, ジャンプによって実際にスキップしたスペルピースのPsiコストを返却します. 高頻度詠唱ではクライアント側のPsi表示が一時的にずれることがあります.");
-        addBookPage(root, "trick_switch", "Evaluates the input String and jumps forward to the next Jump Anchor whose constant label is equal to it. If no matching anchor exists ahead, it does not error and simply continues to the next spell piece, so place the default branch immediately after the Switch. It cannot jump to Jump Anchors behind it.", "入力Stringを評価し, それと等しい定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします. 前方に一致するアンカーがない場合はエラーにならず, そのまま次のスペルピースへ進むため, default相当の処理はスイッチの直後に置いてください. 後方のジャンプアンカーには飛ぶことができません.");
-        addBookPage(root, "trick_switch_flex", "Uses the same conditions as Trick: Switch to jump to a Jump Anchor, then refunds the Psi cost of the spell pieces actually skipped by the jump. If no matching anchor exists, execution continues and no Psi is refunded. With high-frequency casting, the client-side Psi display may temporarily desync.", "作動式: スイッチと同じ条件でジャンプアンカーまでジャンプし, ジャンプによって実際にスキップしたスペルピースのPsiコストを返却します. 一致するアンカーがない場合はそのまま実行を続け, Psiを返却しません. 高頻度詠唱ではクライアント側のPsi表示が一時的にずれることがあります.");
-        addBookPage(root, "jump_anchor", "A marker used as the destination for Trick: Jump and Trick: Switch. This spell piece itself does nothing. You can input a constant String as its label.", "作動式: ジャンプと作動式: スイッチの到達点になる目印です. このスペルピース自体は何もしません. 定数文字列をラベルとして入力することができます.");
-        addBookPage(root, "safety", "It works effectively no matter where it is placed within the program. Immediately before Psi is consumed, it compares the spell’s actual Psi consumption with the total of the caster’s current Psi and the Psi in the CAD battery. If the caster’s Psi is insufficient, the spell is canceled without consuming any Psi.", "プログラム内のどこに配置しても効果を発揮します. Psi消費直前に, 術式の実際のPsi消費量と, 術者の現在PsiおよびCADバッテリー内Psiの合計を比較します. 術者のPsi量が不足している場合はPsiを消費せずに術式を中止します.");
+        addBookPage(root, "trick_die_flex", "Behaves similarly to Psi's Trick: Die and refunds the Psi cost of spell pieces that were not executed. With high-frequency casting, the Psi bar may briefly show the wrong amount.", "作動式: 終了と同じ条件で術式を止め, 未実行分のスペルピースのPsiコストを返却します. 高頻度で詠唱すると, Psiゲージの表示が一時的にずれることがあります.");
+        addBookPage(root, "trick_jump", "Jumps forward to the next Jump Anchor with the same label when the target number is unset, or when its absolute value is less than 1. The label input is optional, but if used it must be a String constant. Empty labels only match empty-label anchors. It cannot jump to Jump Anchors behind it.", "対象数値が未入力, または絶対値が1未満なら, 同じラベルを持つ次のジャンプアンカーまで前方にジャンプします. ラベル入力は任意ですが, 使う場合はString定数である必要があります. 空ラベルは空ラベルのアンカーにのみ一致します. 後方のジャンプアンカーには飛べません.");
+        addBookPage(root, "trick_jump_flex", "Uses the same conditions as Trick: Jump to jump to a Jump Anchor, then refunds the Psi cost of the spell pieces actually skipped by the jump. With high-frequency casting, the Psi bar may briefly show the wrong amount.", "作動式: ジャンプと同じ条件でジャンプアンカーまでジャンプし, ジャンプによって実際にスキップしたスペルピースのPsiコストを返却します. 高頻度で詠唱すると, Psiゲージの表示が一時的にずれることがあります.");
+        addBookPage(root, "trick_switch", "Evaluates the input String and jumps forward to the next Jump Anchor whose constant label is equal to it. If no matching anchor exists ahead, it does not error and simply continues to the next spell piece, so place the default branch immediately after the Switch. It cannot jump to Jump Anchors behind it.", "入力Stringを評価し, それと等しい定数ラベルを持つ次のジャンプアンカーまで前方にジャンプします. 前方に一致するアンカーがなければ, エラーにならず次のスペルピースへ進みます. どのラベルにも当てはまらないときの処理は, スイッチの直後に置いてください. 後方のジャンプアンカーには飛べません.");
+        addBookPage(root, "trick_switch_flex", "Uses the same conditions as Trick: Switch to jump to a Jump Anchor, then refunds the Psi cost of the spell pieces actually skipped by the jump. If no matching anchor exists, execution continues and no Psi is refunded. With high-frequency casting, the Psi bar may briefly show the wrong amount.", "作動式: スイッチと同じ条件でジャンプアンカーまでジャンプし, ジャンプによって実際にスキップしたスペルピースのPsiコストを返却します. 一致するアンカーがない場合はそのまま実行を続け, Psiを返却しません. 高頻度で詠唱すると, Psiゲージの表示が一時的にずれることがあります.");
+        addBookPage(root, "jump_anchor", "A marker used as the destination for Trick: Jump and Trick: Switch. This spell piece itself does nothing. You can input a constant String as its label.", "作動式: ジャンプと作動式: スイッチの到達点になる目印です. このスペルピース自体は何もしません. 定数の文字列をラベルとして入力できます.");
+        addBookPage(root, "safety", "It works effectively no matter where it is placed within the program. Immediately before Psi is consumed, it compares the spell's actual Psi consumption with the total of the caster's current Psi and the Psi in the CAD battery. If that total is not enough, the spell is canceled without consuming any Psi.", "プログラム内のどこに配置しても効果を発揮します. Psi消費直前に, 術式の実際のPsi消費量と, 術者の現在PsiおよびCADバッテリー内Psiの合計を比較します. 合計が足りない場合はPsiを消費せずに術式を中止します.");
         addBookPage(root, "trick_radiation_injection", "Applies Mekanism radiation exposure to the target.", "対象へMekanismの放射線被ばくを付与します. ");
-        addBookPage(root, "trick_radiation_filter", "Applies a radiation protection effect to the target.", "対象に放射線防護効果を付与します.");
+        addBookPage(root, "trick_radiation_filter", "Applies the Radiation Filter effect to the target.", "対象に放射線フィルタの効果を付与します.");
         addBookPage(root, "trick_cure_radiation", "Removes the target's radiation exposure.", "対象の被ばく量を除去します.");
         addBookPage(root, "trick_guillotine",
                 "Deals $(thing)24$(0) slash damage to the target and makes it drop a head when killed.",
@@ -2396,7 +2396,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "Deals $(thing)9 + 9 × Power$(0) on the first hit, 40%% on the first chain, and 20%% on the second; wet creatures take 1.25x damage.$(p)Set optional Indiscriminate to non-zero to also hit animals and villagers (sparing you, allies, and pets).",
                 "ダメージは初撃 $(thing)9 + 9×威力$(0), 1段目40%%, 2段目20%%です. 濡れている生物には与えるダメージが1.25倍になります.$(p)無差別 (省略可) に0以外を入れると動物や村人も対象になります (術者・味方・ペットは除く).");
         addBookPage(root, "trick_mine_genesis.0",
-                "Strikes the ground at the position so a shockwave ring spreads out to $(thing)Radius$(0) blocks (2 to 12). Everything standing on the ground when the ring passes takes damage and is thrown into the air; anything already in the air is unharmed. The position must be within 3 blocks above the ground.$(p)Damage is $(thing)16 + 12 × Power$(0) at the centre and falls to 40%% at the edge.",
+                "Strikes the ground at the position so a shockwave ring spreads out to $(thing)Radius$(0) blocks (2 to 12). Everything standing on the ground when the ring passes takes damage and is thrown into the air; anything already in the air is unharmed. The position must be within 3 blocks above the ground.$(p)Damage is $(thing)16 + 12 × Power$(0) at the center and falls to 40%% at the edge.",
                 "指定位置の地面を打ち, $(thing)半径$(0) ブロック (2〜12) まで広がる衝撃波の輪を起こします. 輪が通過したときに地面に立っている生物はダメージを受けて宙へ打ち上げられ, すでに空中にいるものは無傷です. 位置は地面から3ブロック以内の高さである必要があります.$(p)ダメージは中心で $(thing)16 + 12×威力$(0), 外縁では40%%まで下がります.");
         addBookPage(root, "trick_burst.0",
                 "Vaporizes the liquid inside the target, dealing $(thing)36 + 30 × Power$(0) damage that ignores armor and shields. Works on bosses too. Wet creatures take 1.25x damage.$(p)If the target dies from it, its body bursts and hits nearby hostile creatures for up to 40%% of the damage.",
@@ -2435,7 +2435,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "Explodes on impact for up to $(thing)25 + 20 × Power$(0) damage and 3 s of fire. Passes through terrain without breaking blocks and is reduced by Blast Protection.",
                 "着弾時に爆発し, 範囲内へ最大 $(thing)25 + 20×威力$(0) ダメージと3秒の炎上を与えます. 地形をすり抜けてブロックを壊さず, 爆発耐性で軽減できます.");
         addBookPage(root, "trick_micro_black_hole.0",
-                "Creates a micro black hole at the position. For 10 seconds it drags creatures within $(thing)Radius$(0) blocks (16 to 32) and swings them around its centre at speed; a creature whipping past the centre may be flung out of range. In the last 1.5 seconds it swallows them, then collapses and crushes everything within three tenths of $(thing)Radius$(0) of the centre.",
+                "Creates a micro black hole at the position. For 10 seconds it drags creatures within $(thing)Radius$(0) blocks (16 to 32) and swings them around its center at speed; a creature whipping past the center may be flung out of range. In the last 1.5 seconds it swallows them, then collapses and crushes everything within three tenths of $(thing)Radius$(0) of the center.",
                 "指定位置にマイクロブラックホールを生み出します. 10秒間, $(thing)半径$(0) ブロック (16〜32) 以内の生物を引き寄せ, 中心のまわりで勢いよく振り回します. 中心のそばを回り込んだ勢いで, 範囲の外へ投げ飛ばされることもあります. 最後の1.5秒で中心へ呑み込み, 崩壊して中心から $(thing)半径$(0) の3割以内のものを押し潰します.");
         addBookPage(root, "trick_micro_black_hole.1",
                 "The collapse deals $(thing)30 + 25 × Power$(0) damage that ignores armor and shields, falling to half at the edge.",
@@ -2450,8 +2450,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "operator_tanh", "Returns the hyperbolic tangent of the target number.", "対象数値のハイパボリックタンジェントを返します.");
         addBookPage(root, "operator_greater_than", "Compares Value 1 and Value 2 as Numbers. It outputs 1 when Value 1 is greater than Value 2, otherwise 0.", "値1と値2を Number として比較します. 値1が値2より大きいなら1, そうでなければ0を出力します.");
         addBookPage(root, "operator_greater_than_or_equal", "Compares Value 1 and Value 2 as Numbers. It outputs 1 when Value 1 is greater than or equal to Value 2, otherwise 0.", "値1と値2を Number として比較します. 値1が値2以上なら1, そうでなければ0を出力します.");
-        addBookPage(root, "operator_equal", "Compares Value 1 and Value 2 as Any inputs. It outputs 1 when both values are equal, otherwise 0. Numbers compare by numeric value, Vectors compare by coordinates, Item values compare their item data and source, and Block values compare dimension, position, and block state. A Block compared with a Vector uses coordinate comparison.", "値1と値2を Any 入力として比較します. 2つの値が等しいなら1, そうでなければ0を出力します. Number は数値, Vector は座標, Item はアイテムデータと source, Block はディメンション, 座標, ブロック状態を比較します. Block と Vector の比較は座標比較です.");
-        addBookPage(root, "operator_conditional_select", "Outputs the If True value when the absolute value of Condition is 1 or more, otherwise the If False value. The result of Operator: Greater Than and similar pieces works as the Condition directly. The mode selects the value type. Both If True and If False are evaluated first, so an error in the unused one still stops the spell. To choose between Lists, use Operator: List Conditional Select.", "条件の絶対値が1以上なら「真」の値を, そうでなければ「偽」の値を出力します. 演算子: ～より大きい などの結果をそのまま条件に使えます. 値の型はモードで選びます. 真と偽は両方とも先に計算されます. 使わない側でエラーが起きても魔法式は止まります. List を選ぶときは 演算子: リスト条件選択 を使います.");
+        addBookPage(root, "operator_equal", "Compares Value 1 and Value 2 as Any inputs. It outputs 1 when both values are equal, otherwise 0. Numbers compare by numeric value, Vectors compare by coordinates, Item values compare their item data and source, and Block values compare dimension, position, and block state. A Block compared with a Vector uses coordinate comparison.", "値1と値2を Any 入力として比較します. 2つの値が等しいなら1, そうでなければ0を出力します. Number は数値を, Vector は座標を比較します. Item はアイテムのデータと取得元 (どの手やスロットから得たか) を比較します. Block はディメンション・座標・ブロック状態を比較します. Block と Vector の比較は座標比較です.");
+        addBookPage(root, "operator_conditional_select", "Outputs the If True value when the absolute value of Condition is 1 or more, otherwise the If False value. The result of Operator: Greater Than and similar pieces works as the Condition directly. The mode selects the value type. Both If True and If False are evaluated first, so an error in the unused one still stops the spell. To choose between Lists, use Operator: List Conditional Select.", "条件の絶対値が1以上なら「真」の値を, そうでなければ「偽」の値を出力します. 演算子: 〜より大きい などの結果をそのまま条件に使えます. 値の型はモードで選びます. 真と偽は両方とも先に計算されます. 使わない側でエラーが起きても術式は止まります. List を選ぶときは 演算子: リスト条件選択 を使います.");
         addBookPage(root, "operator_list_conditional_select", "The List version of Operator: Conditional Select. Outputs the If True List when the absolute value of Condition is 1 or more, otherwise the If False List. The mode selects the List type.", "演算子: 条件選択 の List 版です. 条件の絶対値が1以上なら「真」の List を, そうでなければ「偽」の List を出力します. List の種類はモードで選びます.");
         addBookPage(root, "constant_string", "Outputs the entered string as a String value. The value is saved with the spell and is limited to 1024 characters.", "入力した文字列をString値として出力します. 値は術式に保存され, 最大1024文字です.");
         addBookPage(root, "constant_signed_wrapper.0",
@@ -2467,29 +2467,29 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "operator_vector_to_number_list", "Converts a Vector into a Number List with three elements in X, Y, Z order.", "Vector を X, Y, Z の順で3要素の Number List に変換します.");
         addBookPage(root, "operator_to_string", "Converts an Any input into a String using the same display-oriented text form as Trick: Debug. Contextual values such as Entity, Item, and Block therefore use their debug display text rather than registry IDs. String values are returned as-is. List values convert each element by the same rules and join them with commas.", "Any 入力を 作動式: デバッグ と同じ表示向けの文字列表現で String に変換します. Entity, Item, Block などの Contextual Value もレジストリIDではなくデバッグ表示相当の文字列になります. String はそのまま返します. List は各要素を同じ規則で変換し, コンマ区切りで結合します.");
         addBookPage(root, "operator_list_to_string_list", "Converts an Any input into a String List using the same display-oriented text form as Trick: Debug. Contextual values such as Entity, Item, and Block therefore use their debug display text rather than registry IDs. List inputs, including Block List, convert each element by the same rules while preserving order. Non-list inputs become a one-element String List.", "Any 入力を 作動式: デバッグ と同じ表示向けの文字列表現で String List に変換します. Entity, Item, Block などの Contextual Value もレジストリIDではなくデバッグ表示相当の文字列になります. Block List を含む List は入力順を維持して各要素を同じ規則で変換します. List 以外は1要素の String List になります.");
-        addBookPage(root, "operator_get_id", "Outputs the registry ID of a Contextual Value as a String. Entity inputs output the EntityType ID, Item inputs output the Item ID, and Block inputs output the Block ID. Unsupported contextual values output an empty String.", "Contextual Value のレジストリIDを String として出力します. Entity 入力は EntityType ID, Item 入力は Item ID, Block 入力は Block ID を出力します. 対応していない contextual value は空の String を出力します.");
+        addBookPage(root, "operator_get_id", "Outputs the registry ID of a Contextual Value as a String. Entity inputs output the entity type ID, Item inputs output the Item ID, and Block inputs output the Block ID. Unsupported contextual values output an empty String.", "Contextual Value のレジストリIDを String として出力します. Entity 入力はエンティティの種類の ID, Item 入力は Item ID, Block 入力は Block ID を出力します. 対応していない contextual value は空の String を出力します.");
         addBookPage(root, "operator_get_id_list", "Outputs registry IDs from a Contextual Value List as a String List. Entity List, Item List, and Block List preserve their input order. Vector List input is converted to Block List by reading the blocks at those world coordinates. Unsupported or empty elements become empty strings.", "Contextual Value List から各要素のレジストリIDを String List として出力します. Entity List, Item List, Block List は入力順を維持します. Vector List 入力はそのワールド座標のブロックを読む Block List として変換されます. 対応していない要素や空要素は空文字列になります.");
-        addBookPage(root, "selector_display_name", "Outputs the display name of a Contextual Value as a String in the caster's current language. Players and custom-named entities keep their visible names; other entities use their EntityType name, Items use their hover name, and Blocks use their block name. If the caster's language or a translation is missing, English is used, then the translation key itself.", "Contextual Value の表示名を, 術者の現在言語に応じた String として出力します. プレイヤーやカスタム名付き Entity は表示されている名前を返し, 通常の Entity は EntityType の名前, Item は hover name, Block はブロック名を返します. 術者の言語や翻訳が見つからなければ English, それもなければ翻訳キーを返します.");
-        addBookPage(root, "selector_display_name_list", "Outputs display names from a Contextual Value List as a String List while preserving input order. Entity List, Item List, and Block List are supported. Vector List input is converted to Block List by reading the blocks at those world coordinates. Each element uses the same language fallback as Selector: Display Name.", "Contextual Value List から各要素の表示名を String List として出力し, 入力順を維持します. Entity List, Item List, Block List に対応します. Vector List 入力はそのワールド座標のブロックを読む Block List として変換されます. 各要素は 取得子: 表示名 と同じ言語 fallback を使います.");
-        addBookPage(root, "selector_effect_list", "Outputs the registry ID of each active Mob Effect on the target Entity as a String List, including the namespace (for example, minecraft:speed). Non-living entities and living entities without active effects output an empty String List.", "対象 Entity に付与されている各 Mob Effect のレジストリ ID を, namespace を含む String List として出力します(例: minecraft:speed). LivingEntity ではない Entity と, 有効なエフェクトがない LivingEntity は空の String List を出力します.");
+        addBookPage(root, "selector_display_name", "Outputs the display name of a Contextual Value as a String in the caster's current language. Players and custom-named entities keep their visible names; other entities use their entity type name, Items use their item name, and Blocks use their block name. If the caster's language or a translation is missing, English is used, then the translation key itself.", "Contextual Value の表示名を, 術者の現在言語に応じた String として出力します. プレイヤーやカスタム名付き Entity は表示されている名前を返し, 通常の Entity は種類の名前, Item はアイテム名, Block はブロック名を返します. 術者の言語の翻訳がなければ英語, それもなければ翻訳キーを返します.");
+        addBookPage(root, "selector_display_name_list", "Outputs display names from a Contextual Value List as a String List while preserving input order. Entity List, Item List, and Block List are supported. Vector List input is converted to Block List by reading the blocks at those world coordinates. Each element uses the same language fallback as Selector: Display Name.", "Contextual Value List から各要素の表示名を String List として出力し, 入力順を維持します. Entity List, Item List, Block List に対応します. Vector List 入力はそのワールド座標のブロックを読む Block List として変換されます. 翻訳がないときの扱いは 取得子: 表示名 と同じです.");
+        addBookPage(root, "selector_effect_list", "Outputs the registry ID of each active effect on the target Entity as a String List, including the namespace (for example, minecraft:speed). Non-living entities and living entities without active effects output an empty String List.", "対象 Entity に付与されている各エフェクトのレジストリ ID を String List として出力します (例: minecraft:speed). 生物でない Entity と, エフェクトのない生物は空の String List を出力します.");
         addBookPage(root, "selector_block", "Outputs the block at the target position as a Block value. Block is a read-only snapshot containing the saved position, dimension, block state, registry ID, and block tags. Pieces that take a Block also accept a Vector directly, so this is mainly for viewing Block information with Trick: Debug.", "対象座標にあるブロックを Block 型として出力します. Block は保存座標, ディメンション, ブロック状態, レジストリID, ブロックタグを持つ読み取り用スナップショットです. Block を受け取るピースには Vector をそのまま接続できるので, 主に 作動式: デバッグ で Block の情報を見たいときに使います.");
         addBookPage(root, "selector_block_list", "Gets the blocks at the positions in a Vector List as a Block List. Use this when you want to handle positions as blocks, such as when searching a list by block type.", "Vector List の座標にあるブロックを Block List として取得します. ブロックの種類でリストを検索したいなど, 座標をブロックとして扱いたい場合に使います.");
         addBookPage(root, "operator_block_state", "Outputs the block state saved in a Block value as a String, using Minecraft's command-style form such as minecraft:oak_stairs[facing=north,half=bottom]. The value comes from the Block snapshot and does not change if the world changes later.", "Block 値に保存されたブロックステートを String として出力します. 出力は minecraft:oak_stairs[facing=north,half=bottom] のような Minecraft のコマンド風表記です. 値は Block のスナップショットから取得され, 後からワールドが変化しても変わりません.");
-        addBookPage(root, "operator_block_state_value", "Outputs one property value from the block state saved in a Block value. Use the String input to name a property such as facing or waterlogged. If the property does not exist, it outputs an empty String.", "Block 値に保存されたブロックステートから指定 property の値を1つ出力します. String 入力には facing や waterlogged などの property 名を指定します. property が存在しない場合は空の String を出力します.");
-        addBookPage(root, "operator_block_state_entries", "Outputs the properties saved in a Block value's block state as a String List. Each entry uses property:value form, such as facing:north or waterlogged:false. Blocks with no state properties output an empty String List.", "Block 値に保存されたブロックステートのプロパティを String List として出力します. 各要素は facing:north や waterlogged:false のような property:value 形式です. state property を持たないブロックは空の String List を出力します.");
-        addBookPage(root, "operator_tag_list", "Outputs registry tags from a Contextual Value as a String List. Entries use namespace:path form without #. Entity inputs return EntityType tags, not scoreboard tags.", "Contextual Value からレジストリタグを String List として出力します. 各要素は # を付けない namespace:path 形式です. Entity 入力は EntityType のタグを返し, スコアボードタグは含みません.");
+        addBookPage(root, "operator_block_state_value", "Outputs one property value from the block state saved in a Block value. Use the String input to name a property such as facing or waterlogged. If the property does not exist, it outputs an empty String.", "Block 値に保存されたブロックステートから, 指定したプロパティの値を1つ出力します. String 入力には facing や waterlogged などのプロパティ名を指定します. そのプロパティがない場合は空の String を出力します.");
+        addBookPage(root, "operator_block_state_entries", "Outputs the properties saved in a Block value's block state as a String List. Each entry uses property:value form, such as facing:north or waterlogged:false. Blocks with no state properties output an empty String List.", "Block 値に保存されたブロックステートのプロパティを String List として出力します. 各要素は facing:north や waterlogged:false のような「プロパティ名:値」の形です. プロパティを持たないブロックは空の String List を出力します.");
+        addBookPage(root, "operator_tag_list", "Outputs registry tags from a Contextual Value as a String List. Entries use namespace:path form without #. Entity inputs return entity type tags, not scoreboard tags.", "Contextual Value からレジストリタグを String List として出力します. 各要素は # を付けない minecraft:logs のような形です. Entity 入力はエンティティの種類のタグを返し, スコアボードタグは含みません.");
         addBookPage(root, "operator_block_position", "Outputs the position saved in a Block as a Vector. Pieces that take a Vector also accept a Block directly, so this is mainly for checking coordinates with Trick: Debug.", "Block に保存された座標を Vector として出力します. Vector を受け取るピースには Block をそのまま接続できるので, 主に 作動式: デバッグ で座標を見たいときに使います.");
         addBookPage(root, "operator_block_position_list", "Gets the positions saved in a Block List as a Vector List. A Block List can also be connected directly to Vector List inputs, which then use these positions.", "Block List に保存された座標を Vector List として取得します. Vector List の入力には Block List を直接つなぐこともでき, その場合も同じ座標が使われます.");
         addBookPage(root, "selector_online_players", "Outputs the names of all online players in the caster's current world as a String List.", "術者の現在ワールドにいるオンラインプレイヤー全員の名前を String List として出力します.");
-        addBookPage(root, "selector_held_item", "Outputs the target living entity's main-hand ItemStack as an Item value: a read-only snapshot of its kind, count, durability, name and so on. A dropped item, such as from Psi's Selector: Nearby Items, gives its own stack.", "対象 LivingEntity のメインハンドの ItemStack を Item 型として出力します. Item型は, アイテムの種類, 個数, 耐久値, 名前などを持つ読み取り用の値です. Psi の 取得子: 近くのアイテム などで得たドロップアイテムでは, そのスタックを出力します.");
-        addBookPage(root, "selector_selected_slot_item", "Outputs the ItemStack in the slot selected by the spell as an Item value. This is the same slot used by Psi pieces such as Trick: Place Block, and is affected by Trick: Switch Target Slot. Empty slots output an empty Item.", "術式で選択しているスロットにある ItemStack を Item 型として出力します. スロットは Psi の 作動式: ブロック設置 などで扱うものと同じであり, 作動式: 指定スロット切替 の影響を受けます. 空スロットは空の Item を出力します.");
-        addBookPage(root, "selector_entity_slot_item", "Outputs the Item in the target Entity's zero-based inventory slot. Players use their player inventory; other entities use their item handler when available. Unreadable, empty, negative, or out-of-range slots output an empty Item.", "対象 Entity の0始まりのインベントリスロットにある Item を出力します. Player はプレイヤーインベントリを使用し, その他の Entity は利用可能な ItemHandler を使用します. 読み取れないスロット, 空スロット, 負の番号, 範囲外の番号は空の Item を出力します.");
-        addBookPage(root, "selector_internal_slot_item", "Outputs the Item in the target block's zero-based internal inventory slot. Item handlers are used first, with Container as a fallback. Blocks without a readable inventory and empty, negative, or out-of-range slots output an empty Item.", "対象ブロックの0始まりの内部インベントリスロットにある Item を出力します. ItemHandler を優先して使用し, 利用できない場合は Container を使用します. 読み取り可能なインベントリがないブロック, 空スロット, 負の番号, 範囲外の番号は空の Item を出力します.");
+        addBookPage(root, "selector_held_item", "Outputs the item in the target creature's main hand as an Item value: a read-only snapshot of its kind, count, durability, name and so on. A dropped item, such as from Psi's Selector: Nearby Items, gives its own stack.", "対象の生物のメインハンドのアイテムを Item 型として出力します. Item 型はアイテムの種類・個数・耐久値・名前などを持つ読み取り用の値です. Psi の 取得子: 近くのアイテム などで得たドロップアイテムでは, そのスタックを出力します.");
+        addBookPage(root, "selector_selected_slot_item", "Outputs the item in the slot selected by the spell as an Item value. This is the same slot used by Psi pieces such as Trick: Place Block, and is affected by Trick: Switch Focus Slot (Hotbar). Empty slots output an empty Item.", "術式で選択しているスロットのアイテムを Item 型として出力します. スロットは Psi の 作動式: ブロック設置(単) などと同じで, 作動式: 指定スロット切替 の影響を受けます. 空スロットは空の Item を出力します.");
+        addBookPage(root, "selector_entity_slot_item", "Outputs the Item in the target Entity's zero-based inventory slot. Players use their player inventory; other entities use their own inventory when they have one. Unreadable, empty, negative, or out-of-range slots output an empty Item.", "対象 Entity の0始まりのインベントリスロットにある Item を出力します. プレイヤーはプレイヤーインベントリを読み取ります. その他の Entity はインベントリがあればそれを読み取ります. 読み取れないスロット, 空スロット, 負の番号, 範囲外の番号は空の Item を出力します.");
+        addBookPage(root, "selector_internal_slot_item", "Outputs the Item in the target block's zero-based internal inventory slot. Blocks without a readable inventory and empty, negative, or out-of-range slots output an empty Item.", "対象ブロックの0始まりの内部インベントリスロットにある Item を出力します. 読み取り可能なインベントリがないブロック, 空スロット, 負の番号, 範囲外の番号は空の Item を出力します.");
         addBookPage(root, "operator_item_count", "Outputs the stack count of an Item value as a Number. Empty Item values output 0.", "Item 値のスタック個数を Number として出力します. 空の Item は0を出力します.");
         addBookPage(root, "operator_item_slot", "Outputs the zero-based inventory slot number saved in an Item value. Items obtained from entity or block inventory slots retain this source slot. Items without an inventory-slot source, including empty Items, hand or equipment Items, and dropped item entities, output -1.", "Item 値に保存された0始まりのインベントリスロット番号を出力します. Entity またはブロックのインベントリスロットから取得した Item は取得元のスロット番号を保持します. 空の Item, 手や防具から取得した Item, ドロップアイテムなど, インベントリスロット由来でない Item は -1 を出力します.");
-        addBookPage(root, "operator_item_total_count", "Outputs the total stack count from an Item List. If the String input is empty or not connected, all Items are counted. Otherwise only Items whose registry ID exactly matches the String are counted. Invalid IDs simply match nothing and output 0.", "Item List からスタック個数の合計を Number として出力します. String 入力が空または未接続ならすべての Item を数えます. それ以外の場合は String と registry ID が完全一致する Item だけを数えます. 無効な ID は何にも一致せず0を出力します.");
-        addBookPage(root, "selector_held_items", "Outputs carried items from the target Entity as an Item List. Player inventories are read slot by slot; other entities use their item handler when available, or their hands and armor slots as a fallback. Empty inventories output an empty Item List, and a dropped item a list of its own stack.", "対象 Entity の所持アイテムを Item List として出力します. Player はインベントリをスロット単位で読み取り, その他の Entity は ItemHandler があればそれを使い, なければ手持ちと防具スロットを読み取ります. 空の場合は空の Item List を, ドロップアイテムの場合はそのスタックだけのリストを出力します.");
-        addBookPage(root, "selector_internal_items", "Outputs items from the target block's internal inventory as an Item List. Item handlers and containers are read slot by slot. Blocks without readable inventories output an empty Item List.", "対象ブロックの内部インベントリを Item List として出力します. ItemHandler と Container をスロット単位で読み取ります. 読み取り可能なインベントリがない場合は空の Item List を出力します.");
+        addBookPage(root, "operator_item_total_count", "Outputs the total stack count from an Item List. If the String input is empty or not connected, all Items are counted. Otherwise only Items whose registry ID exactly matches the String are counted. Invalid IDs simply match nothing and output 0.", "Item List からスタック個数の合計を Number として出力します. String 入力が空または未接続ならすべての Item を数えます. それ以外の場合は String とレジストリIDが完全一致する Item だけを数えます. 無効な ID は何にも一致せず0を出力します.");
+        addBookPage(root, "selector_held_items", "Outputs carried items from the target Entity as an Item List. Player inventories are read slot by slot; other entities use their own inventory when they have one, or else their hands and armor slots. Empty inventories output an empty Item List, and a dropped item a list of its own stack.", "対象 Entity の所持アイテムを Item List として出力します. プレイヤーはインベントリをスロット単位で読み取ります. その他の Entity はインベントリがあればそれを, なければ手持ちと防具スロットを読み取ります. 空の場合は空の Item List を, ドロップアイテムの場合はそのスタックだけのリストを出力します.");
+        addBookPage(root, "selector_internal_items", "Outputs items from the target block's internal inventory as an Item List. The inventory is read slot by slot. Blocks without readable inventories output an empty Item List.", "対象ブロックの内部インベントリを Item List として出力します. インベントリはスロット単位で読み取ります. 読み取り可能なインベントリがない場合は空の Item List を出力します.");
         addBookPage(root, "selector_indexed_element", "Outputs the element at a zero-based index from the input List. Negative indexes count back from the end: -1 returns the last element, and -2 returns the element before it. Out-of-range indexes produce the same out-of-bounds spell error as Psi's Indexed Element.", "入力された List から, 0始まりのインデックスにある要素を出力します. 負のインデックスは末尾から数え, -1 は末尾要素, -2 はその1つ前の要素を返します. 範囲外のインデックスは Psi 本体の Indexed Element と同じ範囲外エラーになります.");
         addBookPage(root, "selector_nbt", "Outputs the entries of the compound or list at the NBT Path as a String List: \"key:value\" for a compound, sorted by key, and \"index:value\" for a list, with values as SNBT. Unconnected or empty, the whole NBT is read. Any other value, a missing path or a target without NBT gives an empty List. Paths work as in Selector: NBT Value.", "NBTパスにある複合タグかリストの中身を String List で出力します. 複合タグは \"キー:値\" をキー順に, リストは \"番号:値\" を並べ, 値はSNBTです. NBTパスを接続しないか空文字にすると, NBT全体を読みます. それ以外の値, 存在しないパス, NBTのない対象は空のリストです. パスの書き方は 取得子: NBT値 と同じです.");
         addBookPage(root, "selector_nbt_keys", "Outputs the keys of the compound at the NBT Path, sorted, or the indexes \"0\", \"1\", ... of a list, as a String List. Unconnected or empty, the top-level keys are given. Any other value or a missing path gives an empty List. Paths work as in Selector: NBT Value.", "NBTパスにある複合タグのキーをキー順に, リストなら番号 \"0\", \"1\", ... を String List で出力します. NBTパスを接続しないか空文字にすると, 一番上のキーを出力します. それ以外の値や存在しないパスは空のリストです. パスの書き方は 取得子: NBT値 と同じです.");
@@ -2502,7 +2502,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "operator_string_ends_with", "Outputs 1 if String 1 ends with String 2, otherwise outputs 0. The comparison is case-sensitive.", "文字列1が文字列2で終わるなら1, そうでなければ0を出力します. 比較は大文字小文字を区別します.");
         addBookPage(root, "operator_string_concat", "Concatenates String 1, String 2, and optional String 3 in that order.", "文字列1, 文字列2, 任意の文字列3をこの順に結合します.");
         addBookPage(root, "operator_string_split", "Splits String 1 with String 2 as the delimiter and outputs a String List. If String 2 is not connected, a comma is used. Empty fields are preserved.", "文字列1を文字列2の区切り文字で分割し, String List を出力します. 文字列2が未接続の場合はカンマを使います. 空要素は保持されます.");
-        addBookPage(root, "operator_string_slice", "Returns a selected range of characters from the input String as a new String. If A or B is not connected, the beginning or end is used. Negative numbers count from the end, out-of-range values are clamped to the valid range, and an end position at or before the start returns an empty String. Decimal values are truncated toward zero.", "入力文字列の文字数を指定して範囲を切り出して新しい文字列として返します. AまたはBが未接続なら先頭または末尾を使います. 負数は末尾から数え, 範囲外は有効範囲に収め, 終了位置が開始位置以下なら空文字列を返します. 小数部分は0方向へ切り捨てます.");
+        addBookPage(root, "operator_string_slice", "Returns a selected range of characters from the input String as a new String. If A or B is not connected, the beginning or end is used. Negative numbers count from the end, out-of-range values are clamped to the valid range, and an end position at or before the start returns an empty String. Decimal values are truncated toward zero.", "入力文字列の開始位置Aから終了位置Bの手前までを切り出して返します. AまたはBが未接続なら先頭または末尾を使います. 負数は末尾から数え, 範囲外は有効範囲に収め, 終了位置が開始位置以下なら空文字列を返します. 小数部分は0方向へ切り捨てます.");
         addBookPage(root, "operator_string_length", "Returns the number of characters in the input String.", "入力した String の文字数を Number として返します.");
         addBookPage(root, "operator_string_replace", "Replaces every literal, case-sensitive occurrence of String 2 in String 1 with String 3. String 2 is evaluated only as an exact match. If String 2 is empty, String 1 is returned unchanged. The result is limited by the runtime String length limit.", "文字列1のうち, 文字列2と大文字小文字を区別してリテラル一致するすべての部分を文字列3へ置換します. 文字列2は完全一致のみ判定します. 文字列2が空の場合は文字列1をそのまま返します. 結果は実行時のString文字数上限に従います.");
         addBookPage(root, "operator_string_trim", "Removes whitespace characters (such as spaces, tabs, and line breaks) from the beginning and end of the input String. Whitespace inside the String is preserved.", "入力した文字列の先頭と末尾にある空白(スペース, タブ, 改行など)を削除します. 文字列の途中にある空白は残ります.");
@@ -2579,14 +2579,14 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "operator_matrix_cuboid_corners.0",
                 "Builds an axis-aligned 4×4 cuboid matrix from opposite corners Vector A and Vector B. Default Block mode includes both corner blocks; Vector mode uses the raw points.$(p)Pass to zone tricks, Operator: Inside Region, or Operator: Region Vector List.",
                 "「ベクトル A」「ベクトル B」を向かい合う角とする軸平行直方体の 4×4 行列を作ります. 既定の Block モードは両角のブロックを含み, Vector モードは2点をそのまま角にします.$(p)領域魔法の「行列」や演算子: 領域内, 演算子: 領域ベクトルリスト化に渡して使えます.");
-        addBookPage(root, "operator_region_vector_list", "Returns all block position vectors inside a 3D parallelepiped defined by a 3x4 or 4x4 matrix. The first three columns are the edge vectors and the fourth column is the start point. Vectors are returned in fixed local u, v, and w order. The operator does not inspect the world, so air, unloaded chunks, and unbreakable blocks are not filtered. The returned Vector List can be passed to Trick: Mass Block Break. Regions above the shared internal limit raise an error.", "3×4 または 4×4 の行列で定義された平行六面体の内部にあるすべてのブロック座標を Vector List として返します. 最初の3列は辺ベクトル, 第4列は開始点です. Vector は局所u, v, w軸の固定順序で返されます. ワールド状態は確認しないため, 空気, 未読み込みチャンク, 破壊不能ブロックも除外されません. 返した Vector List は作動式: 大規模ブロック破壊へ渡せます. 領域が共通の内部上限を超える場合はエラーになります.");
+        addBookPage(root, "operator_region_vector_list", "Returns all block position vectors inside a 3D parallelepiped defined by a 3x4 or 4x4 matrix. The first three columns are the edge vectors and the fourth column is the start point. Vectors are returned in fixed local u, v, and w order. The operator does not inspect the world, so air, unloaded chunks, and unbreakable blocks are not filtered. The returned Vector List can be passed to Trick: Mass Block Break. Regions larger than 4096 blocks raise an error.", "3×4 または 4×4 の行列で定義された平行六面体の内部にあるすべてのブロック座標を Vector List として返します. 最初の3列は辺ベクトル, 第4列は開始点です. Vector は局所u, v, w軸の固定順序で返されます. ワールド状態は確認しないため, 空気, 未読み込みチャンク, 破壊不能ブロックも除外されません. 返した Vector List は作動式: 大規模ブロック破壊へ渡せます. 領域が4096ブロックを超える場合はエラーになります.");
         String regionModesEn = "Choose the list type in the mode menu. Entity (default) tests the center of each bounding box, Vector tests each vector as given, and Block tests block positions, the same points Operator: Region Vector List returns.";
         String regionModesJa = "リストの種類はモードで選びます. Entity(既定)は当たり判定の中心, Vector はそのベクトル, Block はブロックの座標で判定します. Block の判定は 演算子: 領域ベクトルリスト化 が返す座標と同じ基準です.";
         addBookPage(root, "operator_inside_region.0", "Filters a list and returns only the elements inside the parallelepiped defined by a 3x4 or 4x4 matrix. The first three columns are the edge vectors and the fourth column is the start point. Points exactly on the boundary are counted as inside.", "3×4 または 4×4 の行列で定義された平行六面体の内部にある要素だけを残したリストを返します. 最初の3列は辺ベクトル, 第4列は開始点です. 境界面上にあるものも内部とみなします.");
         addBookPage(root, "operator_inside_region.1", regionModesEn, regionModesJa);
         addBookPage(root, "operator_outside_region.0", "Filters a list and returns only the elements outside the parallelepiped defined by a 3x4 or 4x4 matrix. The first three columns are the edge vectors and the fourth column is the start point. Points exactly on the boundary are counted as inside, so they are excluded.", "3×4 または 4×4 の行列で定義された平行六面体の外部にある要素だけを残したリストを返します. 最初の3列は辺ベクトル, 第4列は開始点です. 境界面上にあるものは内部とみなすため, 結果から除外されます.");
         addBookPage(root, "operator_outside_region.1", regionModesEn, regionModesJa);
-        addBookPage(root, "operator_alive", "Filters the input Entity List and returns only LivingEntity instances that are currently alive.", "入力した Entity List をフィルターし, 現在生存中の LivingEntity のみを返します.");
+        addBookPage(root, "operator_alive", "Filters the input Entity List and returns only the creatures that are still alive.", "入力した Entity List から, 生きている生物だけを返します.");
         addBookPage(root, "operator_matrix_transform_vector.0", "Transforms a vector with a 3x3 or 4x4 matrix. A 3x3 matrix multiplies [x,y,z]. A 4x4 matrix treats the vector as a homogeneous point [x,y,z,1] and divides the result by w.", "3×3 または 4×4 行列でベクトルを変換します. 3×3 行列では [x,y,z] の列ベクトルとして扱います. 4×4 行列では入力された Vector を列ベクトル [x,y,z,1] として行列との積を計算し, 結果 [x',y',z',w'] の各成分を w' で除算した Vector を返します.");
         addBookPage(root, "operator_matrix_transform_vector.1",
                 "Modes: Vector transforms one vector. Vector List transforms each vector of a Vector List and returns them in the same order;"
@@ -2594,7 +2594,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + " A Block List also works; its block positions are used.",
                 "モード: Vector は1つのベクトルを変換します. Vector List は Vector List の各要素を変換し, 同じ順序で返します."
                         + " w が0になるなど, 変換できない要素が1つでもあるとエラーです."
-                        + " Block List もつなぐことができ, ブロックの座標が使われます.");
+                        + " Block List もつなげます. そのときはブロックの座標を使います.");
         addBookPage(root, "operator_matrix_linear_part", "Extracts the top-left 3x3 part of the matrix. Matrices smaller than 3x3 cause an error.", "行列の左上 3×3 部分を取り出します. 3×3 より小さい行列ではエラーになります.");
         addBookPage(root, "operator_matrix_affine.0", "Makes a 4x4 matrix from the top-left 3x3 of the matrix and a position. It is the reverse of Operator: Matrix Linear Part. The position goes in the 4th column. The 4th row becomes 0, 0, 0, 1. Without a position, the 4th column of the matrix is used. Without a 4th column, the origin is used.", "行列の左上 3×3 と位置から 4×4 行列を作ります. 演算子: 行列線形部分 の逆の操作です. 位置は4列目に入ります. 4行目は 0, 0, 0, 1 になります. 位置を省略すると元の行列の4列目を使います. 4列目がなければ原点になります.");
         addBookPage(root, "operator_matrix_affine.1", "In a region matrix, the position is the start corner. The result can go straight into Operator: Matrix Multiply and Operator: Matrix Transform Vector. Matrices smaller than 3x3 cause an error.", "領域行列では位置が始点になります. 結果は 演算子: 行列積 や 演算子: 行列でベクトル変換 にそのまま使えます. 3×3 より小さい行列ではエラーになります.");
@@ -2617,7 +2617,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "術者のレイキャストが命中したブロック面を基準に位置ベクトルを移動します. 「位置」を省くと命中ブロックの座標を使います.$(p)正の値は面から見て右・内側・上へ動き, ベクトル入力モードでは X=右・Y=上・Z=内側の1ベクトルで指定できます.");
         addBookPage(root, "macro_face_axial_offset.1",
                 "When a spell uses multiple Face Axial Offset or Rotation pieces, only the first executed performs the raycast and shares its hit block and face with the rest, even if the block breaks mid-spell.",
-                "同じプログラム内に面基準平行移動や面基準回転が複数ある場合, 最初の1回だけレイキャストを行い, 命中ブロックと面を後続ピースで共有します. 途中でブロックを壊しても影響ありません.");
+                "同じプログラムに面基準平行移動や面基準回転が複数あるときは, 最初の1回だけレイキャストします. 命中したブロックと面は後のピースで共有します. 途中でブロックを壊しても影響ありません.");
         addBookPage(root, "macro_face_axial_rotation.0", "Rotates the specified direction vector according to the orientation of the block face hit by a raycast from the caster. X points right as the face is viewed, Y points toward the top as the face is viewed, and Z points inward into the block. On the top and bottom faces, the caster's horizontal facing determines the rotation within the face. The vector's magnitude is preserved. If the raycast misses, a null-vector error is raised.", "術者からのレイキャストが命中したブロック面の向きに応じて, 指定した方向ベクトルを回転します. Xは面を見た時の右, Yは面を見た時の上, Zはブロック内側方向です. 上面と下面では, 術者の水平向きによって面内の回転を決めます. ベクトルの大きさは保存されます. レイキャストが命中しなかった場合は null vector エラーになります.");
         addBookPage(root, "macro_face_axial_rotation.1", "Face Axial Offset and Face Axial Rotation in the same program share the raycast result of the first one executed. See page 2 of $(l:psitweaks_spell_pieces/macro_face_axial_offset)$(o)Macro: Face Axial Offset$(0)$(/l) for details.", "同じプログラムにある 面基準平行移動 と 面基準回転 は, 最初に実行されたピースのレイキャスト結果を共有します. 詳しくは $(l:psitweaks_spell_pieces/macro_face_axial_offset)$(o)マクロ: 面基準平行移動$(0)$(/l) の2ページ目を参照してください.");
         addBookPage(root, "trick_mass_block_break",
@@ -2661,7 +2661,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Failed to safely disassemble this TiCCAD.";
         });
         root.addProperty("psi.book.page.psitweaks_machine.cad_disassembler", switch (locale) {
-            case "ja_jp" -> "CADを解体して部品を回収するための作業台です. CADを持ってスニーク右クリックすると, 装着されている構成部品と装填済みの術式弾を取り出してCADを分解します.";
+            case "ja_jp" -> "CADを解体して部品を回収するブロックです. CADを持ってスニーク右クリックすると, 装着されている構成部品と装填済みの術式弾を取り出してCADを分解します.";
             default -> "A workbench for disassembling CADs and recovering their parts. Sneak-right-click it with a CAD to break the CAD into its installed components and loaded spell bullets.";
         });
     }
@@ -2704,7 +2704,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "A %s formed from your spell.";
         });
         root.addProperty("psi.book.page.psitweaks_item.portable_spell_programmer.0", switch (locale) {
-            case "ja_jp" -> "手持ちで使える魔法構築機です. 右クリックすると, 魔法構築機と同じスペルプログラム画面を開くことができます.";
+            case "ja_jp" -> "手持ちで使える魔法構築機です. 右クリックで魔法構築機と同じ画面を開けます.";
             default -> "A handheld Spell Programmer. Right-click to open the same spell programming screen as the Spell Programmer.";
         });
         root.addProperty("psi.book.page.psitweaks_item.portable_spell_programmer.1", switch (locale) {
@@ -2712,7 +2712,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Hold the Portable Spell Programmer in your main hand and a spell bullet or CAD in your offhand, then sneak-right-click to register the spell you are editing. For a CAD or another socketable device, this writes to its currently selected spell bullet.";
         });
         root.addProperty("psi.book.page.psitweaks_item.auto_casters.0", switch (locale) {
-            case "ja_jp" -> "術式自動詠唱デバイスは, Curiosスロットに装備して自動で術式を詠唱する装備です.$(p)術式弾は キュリオスコントローラ で変更できます.";
+            case "ja_jp" -> "術式自動詠唱デバイスはCuriosスロットに装備すると, 自動で術式を詠唱します.$(p)術式弾は$(l:items/psitweaks_curios_controller)$(o)$(item)キュリオスコントローラ$(0)$(/l)で切り替えます.";
             default -> "Auto Casters are worn in Curios slots and cast spells automatically.$(p)Change their spell bullets with the Curios Controller.";
         });
         root.addProperty("psi.book.page.psitweaks_item.auto_casters.1", switch (locale) {
@@ -2720,7 +2720,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "The tick model fires every tick. The custom tick model lets you set an interval from 1 to 1200 ticks by using the item.";
         });
         root.addProperty("psi.book.page.psitweaks_item.curios_controller", switch (locale) {
-            case "ja_jp" -> "魔法演算領域スロットに装備した術式自動詠唱デバイスなどの選択術式弾スロットを, 外装コントローラと同じ要領で切り替えます.";
+            case "ja_jp" -> "魔法演算領域スロットに装備した術式自動詠唱デバイスなどの選択術式弾スロットを, 外装コントローラーと同じ要領で切り替えます.";
             default -> "Switches the selected bullet slot of Auto Casters and other socketable items in Magic Calculation Area slots, the same way the Exosuit Controller does.";
         });
         root.addProperty("psi.book.page.psitweaks_item.flash_charm", switch (locale) {
@@ -2740,7 +2740,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Equips in the Magic Calculation Area slot and increases Phenomenon Interference by 30%%. Only one can be equipped at a time.$(p)It is made from a $(item)Magician's Head$(0).";
         });
         root.addProperty("psi.book.page.psitweaks_item.gravstringer.0", switch (locale) {
-            case "ja_jp" -> "$(item)グラヴストリンガー$(0) は, サイメタルの弓の上位互換となる弓です. 矢のダメージと引き絞り速度が大幅に強化され, 耐久値を持たず, 11個の術式弾ソケットを備えます.$(p)専用弾の $(item)トンネラー$(0) を射出することが可能です.";
+            case "ja_jp" -> "$(item)グラヴストリンガー$(0) は, サイメタルの弓の上位互換となる弓です. 矢のダメージと引き絞り速度が大幅に強化され, 耐久値を持たず, 11個の術式弾ソケットを備えます.$(p)専用弾の $(item)トンネラー$(0) を射出できます.";
             default -> "The $(item)Gravstringer$(0) is an upgraded version of the Psimetal Bow. Arrow damage and draw speed are greatly improved, it has no durability, and it provides 11 spell bullet sockets.$(p)It can fire its dedicated $(item)Tunneler$(0) ammunition.";
         });
         root.addProperty("psi.book.page.psitweaks_item.gravstringer.1", switch (locale) {
@@ -2787,7 +2787,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "The $(item)M.O.V.A.L. Suit$(0) is a high-grade Psi armor set crafted with $(l:components/psitweaks_heavy_psimetal)$(o)$(item)Heavy Psimetal$(0)$(/l) and $(item)Ebony Psimetal$(0).";
         });
         root.addProperty("psi.book.page.psitweaks_item.moval_suit.1", switch (locale) {
-            case "ja_jp" -> "ヘルメットは外装センサーに対応し, チェストプレートはダメージ時, レギンスはtick時, ブーツはジャンプ時に詠唱します.$(p)各部位は事象干渉力+10%%, Psi回復量+5, 最大Psi量+500を付与します.";
+            case "ja_jp" -> "ヘルメットは外装センサーに対応し, チェストプレートはダメージ時, レギンスはtick時, ブーツはジャンプ時に詠唱します.$(p)各部位は事象干渉力+10%%, Psi再生速度+5, 最大Psi+500を付与します.";
             default -> "The helmet accepts exosuit sensors, the chestplate casts on damage, the leggings cast on tick, and the boots cast on jump.$(p)Each piece grants +10%% Phenomenon Interference, +5 Psi regeneration, and +500 maximum Psi.";
         });
     }
@@ -2810,12 +2810,12 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "$(thing)Magian Panoply$(0) ties $(thing)Psi$(0) into $(thing)Mekanism$(0) progression. Its integration covers Metallurgic Infusing recipes for Psi materials, MekaSuit modules that improve caster stats, and machines that exchange Psi, FE, and psionic resources.$(p)See JEI for exact recipes.";
         });
         root.addProperty("psi.book.page.psitweaks_mekanism_integration.1", switch (locale) {
-            case "ja_jp" -> "$(item)冶金吹き込み機$(0) では, Magian Panoply の注入タイプを使って主要なPsi素材を作れます. サイジェム注入はレッドストーンを$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)に, 金インゴットを$(item)サイメタル$(0)に変換します.$(p)エボニー注入とアイボリー注入では, $(item)エボニー実体$(0), $(item)アイボリー実体$(0), それぞれのサイメタル派生素材を作れます. さらに$(l:components/psitweaks_chaotic_factor)サイオニック因子$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l), $(l:components/psitweaks_psionic_echo)サイオニックエコー素材$(/l), $(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)へ発展します.";
+            case "ja_jp" -> "$(item)冶金吹込機$(0) では, Magian Panoply の注入タイプを使って主要なPsi素材を作れます. サイジェム注入はレッドストーンを$(l:components/psidust)$(o)$(item)サイダスト$(0)$(/l)に, 金インゴットを$(item)サイメタル$(0)に変換します.$(p)エボニー注入とアイボリー注入では, $(item)エボニー実体$(0), $(item)アイボリー実体$(0), それぞれのサイメタル派生素材を作れます. さらに$(l:components/psitweaks_chaotic_factor)サイオニック因子$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)カオティックサイメタル$(0)$(/l), $(l:components/psitweaks_psionic_echo)サイオニックエコー素材$(/l), $(l:components/psitweaks_alloy_hypostasis)位格合金$(/l)へ発展します.";
             default -> "The $(item)Metallurgic Infuser$(0) can produce core Psi materials with Magian Panoply infuse types. Psigem infusion turns redstone into $(l:components/psidust)$(o)$(item)Psidust$(0)$(/l) and gold into $(item)Psimetal$(0).$(p)Ebony and Ivory infusion can make $(item)Ebony Substance$(0), $(item)Ivory Substance$(0), and their Psimetal variants. Later recipes extend this chain into $(l:components/psitweaks_chaotic_factor)psionic factors$(/l), $(l:components/psitweaks_chaotic_psimetal)$(o)$(item)Chaotic Psimetal$(0)$(/l), $(l:components/psitweaks_psionic_echo)Psionic Echo materials$(/l), and $(l:components/psitweaks_alloy_hypostasis)Hypostasis-tier metal$(/l).";
         });
         root.addProperty("psi.book.page.psitweaks_mekanism_integration.2", switch (locale) {
-            case "ja_jp" -> "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuit胴体に装着し, Psi回復速度と最大Psi保有量を強化します. これらはPsi本体のAttributeを使用します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます.";
-            default -> "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit body armor and improve Psi regeneration and maximum Psi. These bonuses use Psi's own attributes.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference.";
+            case "ja_jp" -> "Magian Panoply は魔法師向けのMekaSuitモジュールを3種類追加します. $(item)サイオン供給ユニット$(0) と $(item)サイオン容量ユニット$(0) はMekaSuitボディアーマーに装着し, Psi再生速度と最大Psiを強化します. これらはPsi本体のAttributeを使用します.$(p)$(item)事象干渉力増大ユニット$(0) はMekaSuitヘルメットに装着し, 事象干渉力を高めます.";
+            default -> "Magian Panoply adds three MekaSuit modules for spellcasters. The $(item)Psyon Supplying Unit$(0) and $(item)Psyon Capacity Unit$(0) install in the MekaSuit Bodyarmor and improve Psi regeneration and maximum Psi. These bonuses use Psi's own attributes.$(p)The $(item)Phenomenon Interference Enhancement Unit$(0) installs in the MekaSuit helmet and increases Phenomenon Interference.";
         });
     }
 
@@ -2832,7 +2832,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Upgraded Spell Bullets";
         });
         root.addProperty("psi.book.page.psitweaks_spell_bullets.0", switch (locale) {
-            case "ja_jp" -> "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位Tierが用意されています.";
+            case "ja_jp" -> "$(thing)Magian Panoply$(0) は通常の$(l:items/spell_bullet)$(o)$(item)術式弾$(0)$(/l)より上位の強化ティアとして, 改良, 共鳴, 昇華, 覚醒, 超越を追加します.$(p)Psiの術式弾のバリエーション全てにそれぞれ上位ティアが用意されています.";
             default -> "$(thing)Magian Panoply$(0) adds upgraded tiers above the ordinary $(l:items/spell_bullet)$(o)$(item)Spell Bullet$(0)$(/l): Advanced, Resonant, Sublimated, Awakened, and Transcendent.$(p)Every Psi spell bullet variant has upgraded tiers available.";
         });
         root.addProperty("psi.book.page.psitweaks_spell_bullets.1", switch (locale) {
@@ -2840,7 +2840,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
             default -> "Upgrading a spell bullet requires four bullets from the previous tier, making it very expensive.";
         });
         root.addProperty("psi.book.page.psitweaks_spell_bullets.2", switch (locale) {
-            case "ja_jp" -> "上位のTierになるほどコスト効率が著しく改善し, 強力な魔法を簡単に発動できるようになります.";
+            case "ja_jp" -> "上位のティアになるほどコスト効率が著しく改善し, 強力な魔法を簡単に発動できるようになります.";
             default -> "Higher tiers greatly improve cost efficiency, making powerful spells easier to cast.";
         });
     }
@@ -2855,10 +2855,10 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 {"export_common_title", "搬出量・間隔(共通)", "Export rate (Shared)"},
                 {"export_slot_title", "搬出量・間隔(枠 %s)", "Export rate (Slot %s)"},
                 {"export_amount", "1回の量", "Amount"},
-                {"export_interval", "間隔 (tick)", "Interval (tick)"},
+                {"export_interval", "間隔 (tick)", "Interval (ticks)"},
                 {"export_tick_hint", "20 tick = 1秒", "20 ticks = 1 second"},
-                {"export_amount_hint", "設定範囲: 1 ～ %s", "Range: 1 - %s"},
-                {"export_interval_hint", "設定範囲: 1 ～ %s", "Range: 1 - %s"},
+                {"export_amount_hint", "設定範囲: 1 〜 %s", "Range: 1 - %s"},
+                {"export_interval_hint", "設定範囲: 1 〜 %s", "Range: 1 - %s"},
                 {"export_type.0", "アイテム", "Items"},
                 {"export_type.1", "液体 (mB)", "Fluid (mB)"},
                 {"export_type.2", "化学物質 (mB)", "Chem. (mB)"},
@@ -2918,9 +2918,9 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 {"stock_hint", "目標在庫: 空欄で無効", "Target stock: blank = off"},
                 {"copy", "コピー", "Copy"},
                 {"paste", "貼り付け", "Paste"},
-                {"copy_hint", "イデアコネクターの設定をクリップボードにコピーします. Ctrl+Cでも操作可能です.",
+                {"copy_hint", "イデアコネクターの設定をクリップボードにコピーします. Ctrl+Cでもコピーできます.",
                         "Copies this connector's settings to the clipboard. Ctrl+C also works."},
-                {"paste_hint", "クリップボードからイデアコネクターの設定を貼り付けます. Ctrl+Vでも操作可能です.",
+                {"paste_hint", "クリップボードからイデアコネクターの設定を貼り付けます. Ctrl+Vでも貼り付けられます.",
                         "Pastes connector settings from the clipboard. Ctrl+V also works."},
                 {"clipboard.copied", "設定をクリップボードにコピーしました", "Copied the settings to the clipboard"},
                 {"clipboard.copy_too_large", "設定データが大きすぎるためコピーできません", "The settings are too large to copy"},
@@ -2929,15 +2929,15 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 {"clipboard.empty", "クリップボードが空です", "The clipboard is empty"},
                 {"clipboard.too_large", "クリップボードのデータが大きすぎます", "The clipboard content is too large"},
                 {"clipboard.invalid_json", "クリップボードの内容をJSONとして読み込めません", "The clipboard does not contain valid JSON"},
-                {"clipboard.not_connector", "イデアコネクターの設定ではありません", "This is not Ideaspace Connector settings"},
+                {"clipboard.not_connector", "イデアコネクターの設定ではありません", "These are not Ideaspace Connector settings"},
                 {"clipboard.newer_version", "新しい形式の設定のため読み込めません", "These settings use a newer format"},
                 {"clipboard.invalid_value", "設定値が正しくないため何も変更していません: %s", "Nothing changed because of an invalid value: %s"},
                 {"clipboard.no_settings", "貼り付ける設定がありません", "There are no settings to paste"}
         };
         for (String[] label : labels) root.addProperty("gui.psitweaks.connector." + label[0], label[japanese ? 1 : 2]);
         addSpellPiece(root, "trick_ideaspace_connector", "Trick: Ideaspace Connector",
-                "Places an Ideaspace Connector linked to your Ideaspace Storage at the specified position.",
-                "作動式: イデアコネクター", "指定位置に, 自分のイデアストレージへ接続するイデアコネクターを設置します.");
+                "Places an Ideaspace Connector linked to your Ideaspace Storage at the specified position",
+                "作動式: イデアコネクター", "指定位置に、自分のイデアストレージへ接続するイデアコネクターを設置します。");
         addBookPage(root, "trick_ideaspace_connector.0",
                 "Places an Ideaspace Connector linked to your Ideaspace Storage. It never expires, and breaking it keeps storage intact.$(p)Incoming resources go straight to storage; right-click to publish up to 9 resources for extraction. Works offline while chunk-loaded.",
                 "指定位置に自分のイデアストレージと直結するイデアコネクターを設置します. 時間経過では消えず, 壊しても在庫は失われません.$(p)搬入された資源は直接ストレージに入り, 右クリックで最大9種類を公開して外部機器から搬出できます. チャンク読込中ならオフラインでも稼働します.");
@@ -2954,7 +2954,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "Returns the amount actually moved by the most recent Ideaspace transfer trick earlier in the same cast, or 0 if none ran or moved nothing.$(p)Because tricks run from top left, connect this selector to tricks placed after the transfer.",
                 "同じ詠唱内で直前に実行されたイデア転送作動式が実際に移した量を Number で取得します. 未実行や移動量0のときは0を返します.$(p)作動式は左上から順に実行されるため, 転送より後ろの作動式へ接続して使います.");
         addBookPage(root, "selector_idea_storage_amount.0",
-                "Returns how much of a resource your Ideaspace Storage holds as a Number (count for items, mB for fluids and chemicals, FE for FE).$(p)Takes an ID String or Item for items, an ID String for fluids and chemicals, and no input for FE. Items and fluids with the same ID are summed across data components.",
+                "Returns how much of a resource your Ideaspace Storage holds as a Number (count for items, mB for fluids and chemicals, FE for FE).$(p)Takes an ID String or Item for items, an ID String for fluids and chemicals, and no input for FE. Items and fluids with the same ID are summed even when their data differs.",
                 "自分のイデアストレージにある資源量を Number で取得します. アイテムは個数, 液体・化学物質は mB, FE は FE です.$(p)アイテムは ID の String か Item, 液体・化学物質は ID の String を入力し, FE は入力不要です. 同じ ID のアイテムや液体はデータ違いも合算します.");
         addBookPage(root, "selector_idea_storage_free_capacity.0",
                 "Returns how much more of a resource your Ideaspace Storage can accept as a Number, returning 0 for a new type when the type limit is full.$(p)Takes an ID String or Item (including data) for items, an ID String for fluids and chemicals, and no input for FE.",
@@ -2962,10 +2962,10 @@ public class PsitweaksLanguageProvider implements DataProvider {
         addBookPage(root, "selector_idea_storage_type_count",
                 "Returns the number of types of one resource kind currently stored in your Ideaspace Storage, as a Number."
                         + " The mode picks Item (I), Fluid (F) or Chemical (C)."
-                        + " Items and fluids with different data components count as separate types, as in the storage's type limit.",
+                        + " Items and fluids with different data count as separate types, as in the storage's type limit.",
                 "自分のイデアストレージに現在格納されている, ある種類の資源の種類数をNumberとして取得します. "
                         + "モードでアイテム(I)・液体(F)・化学物質(C)を選びます. "
-                        + "アイテムと液体は, ストレージの種類数上限と同じく, データコンポーネントが異なるものを別の種類として数えます.");
+                        + "アイテムと液体はストレージの種類数上限と同じく, データが違うものを別の種類として数えます.");
     }
 
     private void addIdeaResourceLogistics(JsonObject root) {
@@ -2984,27 +2984,27 @@ public class PsitweaksLanguageProvider implements DataProvider {
         for (boolean deposit : new boolean[] {true, false}) {
             String id = deposit ? "trick_idea_storage_deposit" : "trick_idea_storage_withdraw";
             String en = deposit
-                    ? "Deposits the resource chosen by the mode (items, fluids, chemicals or FE) from the specified face of the block at Position into your Ideaspace Storage."
-                    : "Withdraws the resource chosen by the mode (items, fluids, chemicals or FE) from your Ideaspace Storage into the specified face of the block at Position.";
+                    ? "Deposits the resource chosen by the mode (items, fluids, chemicals or FE) from the specified face of the block at Position into your Ideaspace Storage"
+                    : "Withdraws the resource chosen by the mode (items, fluids, chemicals or FE) from your Ideaspace Storage into the specified face of the block at Position";
             String jp = deposit
-                    ? "位置のブロックの指定面から, モードで選んだ資源(アイテム・液体・化学物質・FE)を自分のイデアストレージへ格納します."
-                    : "自分のイデアストレージから, モードで選んだ資源(アイテム・液体・化学物質・FE)を位置のブロックの指定面へ取り出します.";
+                    ? "位置のブロックの指定面から、モードで選んだ資源(アイテム・液体・化学物質・FE)を自分のイデアストレージへ格納します。"
+                    : "自分のイデアストレージから、モードで選んだ資源(アイテム・液体・化学物質・FE)を位置のブロックの指定面へ取り出します。";
             addSpellPiece(root, id, "Trick: Ideaspace Storage - " + (deposit ? "Deposit" : "Withdraw"), en,
                     "作動式: イデアストレージ-" + (deposit ? "格納" : "取出"), jp);
             if (!deposit) {
                 addBookPage(root, id + ".0",
-                        "Withdraws the chosen resource (Item, Fluid, Chemical, or FE) from your Ideaspace Storage into the specified block face, up to Number items, Power * 1000 mB, or Power * 4000 FE.$(p)Filters and Exact Transfer match $(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)Trick: Ideaspace Storage - Deposit$(0)$(/l); multiple matches are withdrawn in turn up to the limit.",
+                        "Withdraws the chosen resource (Item, Fluid, Chemical, or FE) from your Ideaspace Storage into the specified block face, up to Number items, Power × 1000 mB, or Power × 4000 FE.$(p)Filters and Exact Transfer match $(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)Trick: Ideaspace Storage - Deposit$(0)$(/l); multiple matches are withdrawn in turn up to the limit.",
                         "自分のイデアストレージから位置のブロックの指定面へ, 選んだモードの資源 (アイテム・液体・化学物質・FE) を取り出します. 上限はアイテムが「数値」個, 液体・化学物質が威力×1000 mB, FE が威力×4000 FE です.$(p)フィルタ・完全転送の仕様は$(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)作動式: イデアストレージ-格納$(0)$(/l)と同じで, 複数種類が一致すると上限まで順に取り出します.");
                 continue;
             }
             addBookPage(root, id + ".0",
-                    "Deposits the chosen resource (Item, Fluid, Chemical, or FE) from the specified block face into your Ideaspace Storage, up to Number items, Power * 1000 mB, or Power * 4000 FE.$(p)Follows face I/O rules and errors on protected blocks; skips your own Ideaspace Connector except for FE.",
+                    "Deposits the chosen resource (Item, Fluid, Chemical, or FE) from the specified block face into your Ideaspace Storage, up to Number items, Power × 1000 mB, or Power × 4000 FE.$(p)Follows face I/O rules and errors on protected blocks; skips your own Ideaspace Connector except for FE.",
                     "位置のブロックの指定面から, 選んだモードの資源 (アイテム・液体・化学物質・FE) を自分のイデアストレージへ格納します. 上限はアイテムが「数値」個, 液体・化学物質が威力×1000 mB, FE が威力×4000 FE です.$(p)ブロックの面設定に従い, 保護ブロックではエラーになります. 自分のイデアコネクターには FE 以外作用しません.");
             addBookPage(root, id + ".1",
                     "The filter is optional and absent in FE mode. Fluid and Chemical modes match ID Strings with *, ?, and # tags.$(p)Item mode matches by ID or # tag via String, by type via Item or Item List, or by exact data via Operator: Strict Item.",
                     "フィルタは省略可能で, FE モードにはありません. 液体・化学物質は資源 ID を String で照合し, *・?・# タグが使えます.$(p)アイテムモードは String で ID や # タグ, Item や Item List でアイテム種, 演算子: 厳密一致アイテムでデータまで一致するものを照合します.");
             addBookPage(root, id + ".2",
-                    "Exact Transfer modes (I=, F=, C=) move the exact full amount of one resource type, or nothing at all without raising an error.$(p)Different types or data components are never combined; the first qualifying type is moved.",
+                    "Exact Transfer modes (I=, F=, C=) move the exact full amount of one resource type, or nothing at all without raising an error.$(p)Different types, or the same type with different data, are never combined; the first qualifying type is moved.",
                     "FE 以外は完全転送モード (I=・F=・C=) も選べます. 1種類の資源を指定量ちょうど移せる場合のみ実行し, 足りないときは何も移さず終了します.$(p)別の種類やデータ違いは合算せず, 条件を満たす最初の1種類を転送します.");
         }
     }
@@ -3019,8 +3019,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
 
         String depositEn = "Deposits the item in the spell's target slot into your Ideaspace Storage, up to the count given by Number.";
         String depositJp = "術式の指定スロットにあるアイテムを, 自分のイデアストレージへ格納します. 上限は「数値」で指定した個数です.";
-        addSpellPiece(root, "trick_idea_storage_deposit_slot", "Trick: Ideaspace Storage - Slot Deposit", depositEn,
-                "作動式: イデアストレージ-スロット格納", depositJp);
+        addSpellPiece(root, "trick_idea_storage_deposit_slot", "Trick: Ideaspace Storage - Slot Deposit", "Deposits the item in the spell's target slot into your Ideaspace Storage, up to the count given by Number",
+                "作動式: イデアストレージ-スロット格納", "術式の指定スロットにあるアイテムを、自分のイデアストレージへ格納します。上限は「数値」で指定した個数です。");
         addBookPage(root, "trick_idea_storage_deposit_slot.0",
                 depositEn + " Moves as much as fits.$(p)The filter is optional and uses the same matching rules as $(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)Trick: Ideaspace Storage - Deposit$(0)$(/l).",
                 depositJp + " 空きが足りない場合は移せる分だけ移します.$(p)フィルタは省略可能で, 照合方法は$(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)作動式: イデアストレージ-格納$(0)$(/l)と同じです.");
@@ -3028,8 +3028,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
 
         String withdrawEn = "Withdraws items from your Ideaspace Storage into the spell's target slot, up to the count given by Number.";
         String withdrawJp = "自分のイデアストレージから, 術式の指定スロットへアイテムを取り出します. 上限は「数値」で指定した個数です.";
-        addSpellPiece(root, "trick_idea_storage_withdraw_slot", "Trick: Ideaspace Storage - Slot Withdraw", withdrawEn,
-                "作動式: イデアストレージ-スロット取出", withdrawJp);
+        addSpellPiece(root, "trick_idea_storage_withdraw_slot", "Trick: Ideaspace Storage - Slot Withdraw", "Withdraws items from your Ideaspace Storage into the spell's target slot, up to the count given by Number",
+                "作動式: イデアストレージ-スロット取出", "自分のイデアストレージから、術式の指定スロットへアイテムを取り出します。上限は「数値」で指定した個数です。");
         addBookPage(root, "trick_idea_storage_withdraw_slot.0",
                 withdrawEn + " Fills up to the item's max stack size.$(p)Occupied slots only top up with identical data; empty slots take the first type matching the filter. Filter rules match $(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)Trick: Ideaspace Storage - Deposit$(0)$(/l).",
                 withdrawJp + " 最大スタック数まで入ります.$(p)既存アイテムがあるスロットにはデータまで同一のものを補充し, 空スロットにはフィルタに一致する最初の種類を取り出します. フィルタ照合は$(l:psitweaks_spell_pieces/trick_idea_storage_deposit)$(o)作動式: イデアストレージ-格納$(0)$(/l)と同じです.");
@@ -3056,20 +3056,20 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "エラー: ブロックの資源の読み取りに失敗しました. 詳細はサーバーログを確認してください.");
 
         addSpellPiece(root, "operator_strict_item", "Operator: Strict Item",
-                "Turns an Item or Item List into a filter that also compares data components.",
-                "演算子: 厳密一致アイテム", "Item または Item List を, データコンポーネントまで比べるフィルタに変えます.");
+                "Turns an Item or Item List into a filter that also compares enchantments, names and other data",
+                "演算子: 厳密一致アイテム", "Item または Item List を、エンチャントや名前まで比べるフィルタに変えます。");
         addBookPage(root, "operator_strict_item",
                 "Turns an Item, or every item of an Item List, into a strict Item. Connect it to an item filter, such as the filter of"
                         + " Trick: Ideaspace Storage - Deposit/Withdraw, the Slot tricks, or the Item modes of"
-                        + " Trick: Pull Item and Trick: Send Item, to match only items with the same data components, such as enchantments, durability and names."
+                        + " Trick: Pull Item and Trick: Send Item, to match only items with the same data, such as enchantments, durability and names."
                         + " The count is never compared. An empty Item is an error; empty elements of a list are skipped.",
                 "Item, または Item List の各アイテムを, 厳密一致の Item に変えます. 作動式: イデアストレージ-格納・取出のフィルタ, スロット系, "
                         + "作動式: アイテム引き出し・アイテム転送のItemモードなどのフィルタにつなぐと, "
-                        + "エンチャント・耐久値・名前などのデータコンポーネントまで一致するものだけが対象になります. "
+                        + "エンチャント・耐久値・名前などのデータまで一致するものだけが対象になります. "
                         + "個数は比べません. 空のItemはエラーで, リストの空の要素は無視します.");
         addSpellPiece(root, "operator_block_item", "Operator: Block Item",
-                "Gets the item that Pick Block gives for the block, as an Item.",
-                "演算子: ブロックのアイテム化", "ブロックをブロック選択した時のアイテムを, Item として取得します.");
+                "Gets the item that Pick Block gives for the block, as an Item",
+                "演算子: ブロックのアイテム化", "ブロックをブロック選択した時のアイテムを、Item として取得します。");
         addBookPage(root, "operator_block_item",
                 "Outputs the item that Pick Block gives for the block, as an Item: wheat seeds for a wheat crop, and an empty Item for air."
                         + " It works as an Item filter, for example in Trick: Ideaspace Storage - Slot Withdraw.",
@@ -3078,8 +3078,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "Item フィルタとして作動式: イデアストレージ-スロット取出などに使えます.");
 
         addSpellPiece(root, "operator_block_resource_amount", "Operator: Block Resource Amount",
-                "Outputs the items, fluids, chemicals or FE stored in a block, chosen by the mode. String narrows it down by ID, or by tag when it starts with #.",
-                "演算子: ブロック資源量", "ブロック内のアイテム・液体・化学物質・FEの量を, モードに応じて出力します. 「文字列」でID(#で始めるとタグ)を絞り込めます.");
+                "Outputs the items, fluids, chemicals or FE stored in a block, chosen by the mode. String narrows it down by ID, or by tag when it starts with #",
+                "演算子: ブロック資源量", "ブロック内のアイテム・液体・化学物質・FEの量を、モードに応じて出力します。「文字列」でID(#で始めるとタグ)を絞り込めます。");
         addBookPage(root, "operator_block_resource_amount.0",
                 "Outputs how much a block holds of the kind chosen in the mode menu: items (count), fluids or chemicals (mB), or FE."
                         + " Direction picks the face to read, following the block's per-face input and output; unconnected, the whole block is read.",
@@ -3100,8 +3100,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "保護されたブロックはエラーになります.");
 
         addSpellPiece(root, "operator_block_free_capacity", "Operator: Block Free Capacity",
-                "Outputs how much more of one item, fluid or chemical ID, or FE, a block can accept now.",
-                "演算子: ブロック空き容量", "指定IDのアイテム・液体・化学物質, またはFEを, ブロックがあとどれだけ受け入れられるかを出力します.");
+                "Outputs how much more of one item, fluid or chemical ID, or FE, a block can accept now",
+                "演算子: ブロック空き容量", "指定IDのアイテム・液体・化学物質、またはFEを、ブロックがあとどれだけ受け入れられるかを出力します。");
         addBookPage(root, "operator_block_free_capacity.0",
                 "Outputs how much more a block accepts right now, by simulating an insertion; nothing moves."
                         + " Everything but String works as in Operator: Block Resource Amount."
@@ -3119,23 +3119,23 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "例えば, かまどに空きがある時だけイデアストレージから燃料を取り出すといった, 機械への補充に使えます.");
 
         addSpellPiece(root, "operator_dropped_items", "Operator: Dropped Items",
-                "Turns the dropped items in an Entity List into an Item List. Other entities are skipped.",
-                "演算子: ドロップアイテム", "Entity List のドロップアイテムを Item List に変換します. 他のエンティティは除外します.");
+                "Turns the dropped items in an Entity List into an Item List. Other entities are skipped",
+                "演算子: ドロップアイテム", "Entity List のドロップアイテムを Item List に変換します。他のエンティティは除外します。");
         addBookPage(root, "operator_dropped_items",
                 "Turns the dropped items in an Entity List, such as from Selector: Nearby Items, into an Item List, keeping their order and skipping other entities.",
                 "取得子: 近くのアイテムなどの Entity List から, ドロップアイテムを同じ順序で Item List に変換します. "
                         + "他のエンティティは除外します.");
 
         addSpellPiece(root, "operator_matrix_caster_basis", "Operator: Caster Basis Matrix",
-                "Builds a 4x4 matrix from the caster's axis-rounded facing (columns: right, up, forward, origin), so regions can follow the caster.",
-                "演算子: 術者基準行列", "術者の向きを軸に丸めた 4×4 行列(列: 右・上・前・原点)を作ります. 領域を術者の向きに合わせるのに使います.");
+                "Builds a 4x4 matrix from the caster's axis-rounded facing (columns: right, up, forward, origin), so regions can follow the caster",
+                "演算子: 術者基準行列", "術者の向きを軸に丸めた 4×4 行列(列: 右・上・前・原点)を作ります。領域を術者の向きに合わせるのに使います。");
         addBookPage(root, "operator_matrix_caster_basis.0",
                 "Builds a 4×4 matrix from the caster's axis-rounded right, up, and forward directions plus an origin (the caster's block if omitted), in 2D, 3D, or Face mode.$(p)Left-multiply a region around (0, 0, 0) via Operator: Matrix Multiply to orient it with the caster.",
                 "術者の右・上・前をブロック軸に丸めて列に並べ, 原点 (省略時は術者のブロック) を加えた 4×4 行列を作ります. モードは 2D・3D・面基準の3種です.$(p)(0, 0, 0) 基準の領域に左から演算子: 行列積で掛けると, 領域を術者の向きへ追従させられます.");
 
         addSpellPiece(root, "operator_matrix_rotation", "Operator: Rotation Matrix",
-                "Builds a 4x4 matrix that rotates around Axis by Angle in radians, like Operator: Rotate Vector.",
-                "演算子: 回転行列", "Axis(軸)の周りに Angle(ラジアン)だけ回す 4×4 行列を作ります. Operator: Rotate Vector と同じ回転です.");
+                "Builds a 4x4 matrix that rotates around Axis by Angle in radians, like Operator: Rotate Vector",
+                "演算子: 回転行列", "Axis(軸)の周りに Angle(ラジアン)だけ回す 4×4 行列を作ります。Operator: Rotate Vector と同じ回転です。");
         addBookPage(root, "operator_matrix_rotation.0",
                 "Builds a 4x4 matrix that rotates around Axis, through the origin, by Angle in radians, the same rotation as Operator: Rotate Vector."
                         + " Quarter turns come out exact, so rotated regions keep their block positions."
@@ -3148,8 +3148,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "点Pの周りで回すには, 演算子: 平行移動行列と2つの演算子: 行列積で (Pの平行移動) × (この行列) × (-Pの平行移動) を作ります.");
 
         addSpellPiece(root, "operator_matrix_translation", "Operator: Translation Matrix",
-                "Builds a 4x4 matrix that moves points by Offset.",
-                "演算子: 平行移動行列", "点を「オフセット」だけ移動させる 4×4 行列を作ります.");
+                "Builds a 4x4 matrix that moves points by Offset",
+                "演算子: 平行移動行列", "点を「オフセット」だけ移動させる 4×4 行列を作ります。");
         addBookPage(root, "operator_matrix_translation",
                 "Builds a 4x4 matrix that moves points by Offset."
                         + " Put it to the left of a region matrix in Operator: Matrix Multiply to move the region, or apply it with Operator: Matrix Transform Vector to move a position."
@@ -3159,30 +3159,30 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "演算子: 回転行列と組み合わせると, 任意の点の周りで領域を回転できます.");
 
         addSpellPiece(root, "operator_matrix_set_y_axis", "Operator: Matrix Set Y Axis",
-                "Turns a region matrix around its center so that its Y axis points along Direction.",
-                "演算子: Y軸方向指定", "領域行列をその中心のまわりに回し, Y 軸を「方向」へ向けます.");
+                "Turns a region matrix around its center so that its Y axis points along Direction",
+                "演算子: Y軸方向指定", "領域行列をその中心のまわりに回し、Y 軸を「方向」へ向けます。");
         addBookPage(root, "operator_matrix_set_y_axis.0",
                 "Rotates a region matrix around its center so its Y axis points along Direction.$(p)Useful for aiming Trick: Gravity Zone in Matrix mode.",
                 "領域行列を中心のまわりに回転させ, Y 軸を「方向」へ向けます.$(p)作動式: 加重領域の行列モードなどで任意の向きへ押す領域を作るときに使います.");
 
         addSpellPiece(root, "trick_soak_zone", "Trick: Soak Zone",
                 "Places a Resident SpellGram zone that keeps living beings inside it soaked",
-                "作動式: 湿潤領域", "範囲の中の生物を濡らし続ける常駐魔法式を置く");
+                "作動式: 湿潤領域", "範囲の中の生物を濡らし続ける常駐魔法式を置きます。");
         addSpellPiece(root, "trick_gravity_zone", "Trick: Gravity Zone",
                 "Places a Resident SpellGram zone that keeps pushing entities inside it in the given direction",
-                "作動式: 加重領域", "範囲の中のエンティティを指定した向きへ押し続ける常駐魔法式を置く");
+                "作動式: 加重領域", "範囲の中のエンティティを指定した向きへ押し続ける常駐魔法式を置きます。");
         addSpellPiece(root, "trick_heat_zone", "Trick: Heat Zone",
                 "Places a Resident SpellGram zone that sets living beings inside it on fire and melts ice",
-                "作動式: 加熱領域", "範囲の中の生物に火をつけ, 氷を溶かす常駐魔法式を置く");
+                "作動式: 加熱領域", "範囲の中の生物に火をつけ、氷を溶かす常駐魔法式を置きます。");
         addSpellPiece(root, "trick_freeze_zone", "Trick: Freeze Zone",
                 "Places a Resident SpellGram zone that freezes living beings inside it and turns open water into ice",
-                "作動式: 凍結領域", "範囲の中の生物を凍えさせ, 水を氷にする常駐魔法式を置く");
+                "作動式: 凍結領域", "範囲の中の生物を凍えさせ、水を氷にする常駐魔法式を置きます。");
         addSpellPiece(root, "trick_turbulence_zone", "Trick: Turbulence Zone",
                 "Places a Resident SpellGram zone where a gale turns projectiles aside and strengthens your other zones",
-                "作動式: 乱流領域", "暴風で飛び道具をそらし, 重ねた自分の領域を強める常駐魔法式を置く");
+                "作動式: 乱流領域", "暴風で飛び道具をそらし、重ねた自分の領域を強める常駐魔法式を置きます。");
         addSpellPiece(root, "selector_own_spellgrams", "Selector: Own Resident SpellGrams",
                 "Lists your own Resident SpellGrams (circles, zones, etc.) in this dimension, in the order you placed them",
-                "取得子: 自分の常駐魔法式", "このディメンションにある自分の常駐魔法式(サークルと領域など)を, 置いた順のリストで返す");
+                "取得子: 自分の常駐魔法式", "このディメンションにある自分の常駐魔法式(サークルと領域など)を、置いた順のリストで返します。");
         addBookPage(root, "selector_own_spellgrams",
                 "Lists the Resident SpellGrams (circles, zones, etc.) you placed in this dimension, however far away they are, oldest first."
                         + " An Autonomous Caster gets only the ones it placed itself. A Meteor Line is not a Resident SpellGram and is not included.",
@@ -3190,7 +3190,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "自律詠唱機は, その機械が置いたものだけを返します. 流星群は常駐魔法式ではないので含みません.");
         addSpellPiece(root, "trick_recall_spellgram", "Trick: Recall SpellGram",
                 "Takes back your own Resident SpellGrams",
-                "作動式: 魔法式回収", "自分の常駐魔法式を消す");
+                "作動式: 魔法式回収", "自分の常駐魔法式を消します。");
         addBookPage(root, "trick_recall_spellgram",
                 "Ends your own Resident SpellGrams given as the Target (an entity or a list, such as Selector: Own Resident SpellGrams), however far away they are."
                         + " If anything else is in the target, nothing is ended and the spell errors. Psi is not refunded.",
@@ -3198,25 +3198,25 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + "自分のもの以外や常駐魔法式でないもの(流星群など)が混ざっているとエラーになり, 何も消しません. Psi は戻りません.");
         addSpellPiece(root, "selector_spellgram_integrity", "Selector: SpellGram Integrity",
                 "Returns the current integrity of a SpellGram object",
-                "取得子: 魔法式耐久値", "魔法式オブジェクトの今の耐久値を返す");
+                "取得子: 魔法式耐久値", "魔法式オブジェクトの今の耐久値を返します。");
         addBookPage(root, "selector_spellgram_integrity",
                 "Returns the current integrity of a SpellGram object (Resident SpellGram, Meteor Line, or Micro Black Hole) as a Number.$(p)Matches the integrity shown when aiming at the core, useful before Trick: Extend SpellGram.",
                 "「対象」に入れた魔法式オブジェクト (常駐魔法式・流星群・マイクロブラックホール) の今の耐久値を数値で返します.$(p)核に照準を合わせたときに表示される耐久値と同じ値で, 作動式: 魔法式延長を使う前などに残りを確かめられます.");
         addSpellPiece(root, "selector_spellgram_integrity_list", "Selector: SpellGram Integrity List",
                 "Returns the current integrity of each SpellGram object in the List, as a Number List in the same order",
-                "取得子: 魔法式耐久値リスト", "リストの魔法式オブジェクトそれぞれの今の耐久値を, 同じ順の Number List で返す");
+                "取得子: 魔法式耐久値リスト", "リストの魔法式オブジェクトそれぞれの今の耐久値を、同じ順の Number List で返します。");
         addBookPage(root, "selector_spellgram_integrity_list",
                 "Returns the current integrity of each SpellGram object in the List as a Number List in the same order (errors if any element is not a SpellGram object).$(p)Example: pass Selector: Own Resident SpellGrams and this piece to Operator: Value-Ranked Element (0) to pick your Resident SpellGram with the least integrity.",
                 "リスト内の魔法式オブジェクトそれぞれの耐久値を, 同じ順の Number List で返します (魔法式オブジェクト以外が混ざるとエラー).$(p)例: 取得子: 自分の常駐魔法式と本ピースを演算子: 基準値順要素 (0) へ渡すと, 最も耐久値が少ない常駐魔法式を取り出せます.");
         addSpellPiece(root, "trick_extend_spellgram", "Trick: Extend SpellGram",
                 "Restores the integrity of your own Resident SpellGram, so it lasts longer",
-                "作動式: 魔法式延長", "自分の常駐魔法式の耐久値を回復し, 長く残す");
+                "作動式: 魔法式延長", "自分の常駐魔法式の耐久値を回復し、長く残します。");
         addBookPage(root, "trick_extend_spellgram",
                 "Restores integrity to your own Resident SpellGrams in Target from any distance. Costs $(thing)Power × 100$(0) (constant up to 100), restoring integrity and extending duration based on the placement cost and this spell's cost. Maximum integrity depends on each Resident SpellGram.",
                 "「対象」の自分の常駐魔法式の耐久値を, 距離に関係なく回復します. コストは $(thing)威力×100$(0) (最大100の定数) で, 設置時のコストと魔法式延長のコストに応じて耐久値を回復させ, 継続時間を延長します. 回復上限は各常駐魔法式ごとに決まっています.");
         addSpellPiece(root, "trick_circle_follow", "Trick: Circle Follow",
                 "Makes your own circles follow you or an entity that is not a living being; without a Follow Target, lets them go",
-                "作動式: サークル追従", "自分のサークルを, 術者か生き物でないエンティティに追従させる. 追従先を入れなければ放す");
+                "作動式: サークル追従", "自分のサークルを、術者か生き物でないエンティティに追従させます。追従先を入れなければ放します。");
         addLocalized(root, "psitweaks.spellparam.follow_target", "Follow Target", "追従先");
         addLocalized(root, "psitweaks.spellerror.not_circle",
                 "ERROR: The target is not a circle.", "エラー: 対象がサークルではありません.");
@@ -3228,28 +3228,28 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "エラー: 追従先に術者以外の生き物が乗っています.");
         addSpellPiece(root, "trick_interference_zone", "Trick: Interference Zone",
                 "Places a Resident SpellGram zone that keeps weaker casters' Psi spells out of it and stops others' ender teleports",
-                "作動式: 領域干渉", "自分より事象干渉力の低い他者の魔法と, 術者以外のエンダー系のテレポートを, 範囲の中で止める常駐魔法式を置く");
+                "作動式: 領域干渉", "自分より事象干渉力の低い他者の魔法と、術者以外のエンダー系のテレポートを、範囲の中で止める常駐魔法式を置きます。");
         addSpellPiece(root, "trick_charged_zone", "Trick: Charged Zone",
                 "Places a Resident SpellGram zone that sends FE to the blocks, items and carried things inside it",
-                "作動式: 荷電領域", "範囲の中のブロック・持ち物・アイテムに FE を送る常駐魔法式を置く");
+                "作動式: 荷電領域", "範囲の中のブロック・持ち物・アイテムに FE を送る常駐魔法式を置きます。");
         addSpellPiece(root, "trick_silence_zone", "Trick: Silence Zone",
                 "Places a Resident SpellGram zone where no sound is heard and no vibration gets through",
-                "作動式: 遮音領域", "範囲の中の音を消し, 振動を通さない常駐魔法式を置く");
+                "作動式: 遮音領域", "範囲の中の音を消し、振動を通さない常駐魔法式を置きます。");
         addSpellPiece(root, "trick_acceleration_zone", "Trick: Acceleration Zone",
                 "Places a Resident SpellGram zone that speeds up the random ticks of growing things inside it",
-                "作動式: 加速領域", "範囲の中の育つもののランダムティックを速める常駐魔法式を置く");
+                "作動式: 加速領域", "範囲の中の育つもののランダムティックを速める常駐魔法式を置きます。");
         addSpellPiece(root, "trick_deceleration_zone", "Trick: Deceleration Zone",
                 "Places a Resident SpellGram zone that slows the living beings and projectiles inside it",
-                "作動式: 減速領域", "範囲の中の生き物と飛び道具を遅くする常駐魔法式を置く");
+                "作動式: 減速領域", "範囲の中の生き物と飛び道具を遅くする常駐魔法式を置きます。");
         addSpellPiece(root, "trick_decontamination", "Trick: Decontamination",
                 "Places a Resident SpellGram core that clears the radiation sources within 32 blocks of it",
-                "作動式: 除染", "周り32ブロックの放射線源を取り除く常駐魔法式の核を置く");
+                "作動式: 除染", "周り32ブロックの放射線源を取り除く常駐魔法式の核を置きます。");
         addSpellPiece(root, "trick_contamination_zone", "Trick: Contamination Zone",
                 "Places a Resident SpellGram zone that exposes the living beings inside it to radiation",
-                "作動式: 汚染領域", "範囲の中の生き物を放射線にさらす常駐魔法式を置く");
+                "作動式: 汚染領域", "範囲の中の生き物を放射線にさらす常駐魔法式を置きます。");
         addSpellPiece(root, "trick_show_region", "Trick: Show Region",
-                "Draws the 12 edges of a region matrix with particles in your CAD's color.",
-                "作動式: 領域表示", "領域行列の12本の辺を, CADの色のパーティクルで描きます.");
+                "Draws the 12 edges of a region matrix with particles in your CAD's color",
+                "作動式: 領域表示", "領域行列の12本の辺を、CADの色のパーティクルで描きます。");
         addBookPage(root, "trick_show_region.0",
                 "Draws the outline of a region defined by a 3x4 or 4x4 matrix with particle trails in your CAD's color, to check it before working on it."
                         + " Block mode (default) wraps the blocks that Operator: Region Vector List picks from the region; Vector mode draws the parallelepiped exactly as defined.",
@@ -3278,11 +3278,11 @@ public class PsitweaksLanguageProvider implements DataProvider {
         root.addProperty("psitweaks.spellerror.required_item_empty",
                 japanese ? "エラー: %sに術式で使えるものが入っていません." : "ERROR: The %s holds nothing the spell can use.");
         root.addProperty("psi.book.page.psitweaks_item.blade_pouch.0", japanese
-                ? "剣を5本まで入れておけるポーチです. 使うとGUIが開き, $(thing)#minecraft:swords$(0) の剣だけを入れられます.$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)作動式: ダンシングブレイズ$(0)$(/l) は, このポーチの剣をすべて展開して斬りつけます. 刃を展開している間は, ポーチの剣を出し入れできません."
-                : "A pouch that holds up to 5 swords. Using it opens a GUI that only accepts items in $(thing)#minecraft:swords$(0).$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)Trick: Dancing Blades$(0)$(/l) deploys every sword in it. While the blades are out, swords cannot be put in or taken out.");
+                ? "剣を5本まで入れておけるポーチです. 使うとGUIが開き, 剣だけを入れられます.$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)作動式: ダンシングブレイズ$(0)$(/l) は, このポーチの剣をすべて展開して斬りつけます. 刃を展開している間は, ポーチの剣を出し入れできません."
+                : "A pouch that holds up to 5 swords. Using it opens a GUI that only accepts swords.$(p)$(l:psitweaks_spell_pieces/trick_dancing_blades)$(o)Trick: Dancing Blades$(0)$(/l) deploys every sword in it. While the blades are out, swords cannot be put in or taken out.");
         root.addProperty("psi.book.page.psitweaks_item.blade_pouch.1", japanese
-                ? "使われるポーチは1つだけです. フィルタカードと同じく, Curiosのスロット(どのスロットにも装備できます)を先に, 次にメインハンド, オフハンド, ホットバー, インベントリの順で探し, 最初に見つかったポーチを使います."
-                : "Only one pouch is used at a time. As with the Filter Card, the Curios slots (it fits any slot) are searched first, then the main hand, the offhand, the hotbar and the inventory, and the first pouch found is used.");
+                ? "インベントリにあるポーチは1つだけが使われ, Curiosスロットに装備されたものが優先されます. 使われないブレードポーチは消灯されます."
+                : "Only one pouch in your inventory is used, and one equipped in a Curios slot takes priority. Blade Pouches that are not in use go dark.");
     }
 
     /**
@@ -3325,7 +3325,7 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "多は異なり", "ヘビーサイメタルのCAD素体を α型か β型で作る");
         addAdvancement(root, "antinite_pickup", "Antithesis", "Mine Antinite Ore on the outer End islands",
                 "アンチテーゼ", "ジ・エンドの外側の島でアンティナイト鉱石を掘る");
-        addAdvancement(root, "hypostasis_gem_pickup", "Tabula Rasa", "Research Trick: Material Mutation and use it on a Block of Antinite",
+        addAdvancement(root, "hypostasis_gem_pickup", "Tabula Rasa", "Research Trick: Material Mutation and use it on an Antinite Block",
                 "タブラ・ラーサ", "研究で作動式: 物質変成を解禁し, アンティナイトブロックに使う");
         addAdvancement(root, "alloy_hypostasis_pickup", "Alignment Pending", "Infuse Echo Alloy with Hypostasis",
                 "アライメント未完了", "感応合金にヒュポスタシスを注入する");
@@ -3376,23 +3376,23 @@ public class PsitweaksLanguageProvider implements DataProvider {
     private void addUtilitySpellPieces(JsonObject root) {
         addLocalized(root, "psitweaks.datatype.entity_or_entity_list", "Entity/Entity List", "Entity/Entity List");
         addLocalized(root, "psitweaks.spellerror.mass_harvest_too_many_pending", "ERROR: Too many pending mass-harvest blocks.",
-                "エラー: 保留中の一括収穫ブロック数が上限を超えています.");
+                "エラー: 大規模収穫の処理待ちのブロックが上限を超えています.");
 
-        addSpellPiece(root, "trick_ender_chest", "Trick: Ender Chest", "Opens the caster's ender chest.",
-                "作動式: エンダーチェスト", "術者のエンダーチェストを開きます.");
+        addSpellPiece(root, "trick_ender_chest", "Trick: Ender Chest", "Opens the caster's ender chest",
+                "作動式: エンダーチェスト", "術者のエンダーチェストを開きます。");
         addBookPage(root, "trick_ender_chest",
                 "Opens the caster's ender chest, with no ender chest block needed.",
                 "エンダーチェストがなくても, 術者のエンダーチェストを開きます.");
 
-        addSpellPiece(root, "trick_crafting_table", "Trick: Crafting Table", "Opens a 3x3 crafting grid.",
-                "作動式: 作業台", "3×3のクラフト画面を開きます.");
+        addSpellPiece(root, "trick_crafting_table", "Trick: Crafting Table", "Opens a 3x3 crafting grid",
+                "作動式: 作業台", "3×3のクラフト画面を開きます。");
         addBookPage(root, "trick_crafting_table",
                 "Opens a 3x3 crafting grid, as if the caster had used a crafting table, with no crafting table needed.",
                 "作業台がなくても, 作業台と同じ3×3のクラフト画面を開きます.");
 
         addSpellPiece(root, "trick_harvest", "Trick: Harvest",
-                "Harvests the ripe crop at the position and replants it. The harvest goes into the caster's inventory.",
-                "作動式: 収穫", "指定位置の熟した作物を収穫して植え直します. 収穫物は術者のインベントリに入ります.");
+                "Harvests the ripe crop at the position and replants it. The harvest goes into the caster's inventory",
+                "作動式: 収穫", "指定位置の熟した作物を収穫して植え直します。収穫物は術者のインベントリに入ります。");
         addBookPage(root, "trick_harvest.0",
                 "Harvests the ripe crop at the position and replants it with one of its seeds. The harvest goes into the"
                         + " caster's inventory. Cast from a Psimetal tool, the tool's Fortune applies.",
@@ -3406,16 +3406,16 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + " 熟していない作物はそのままです.");
 
         addSpellPiece(root, "trick_harvest_sequence", "Trick: Harvest Sequence",
-                "Harvests and replants the ripe crops in a line from the position in the direction of the target.",
-                "作動式: 収穫(列)", "指定位置から対象の方向へ並ぶ熟した作物を収穫して植え直します.");
+                "Harvests and replants the ripe crops in a line from the position in the direction of the target",
+                "作動式: 収穫(列)", "指定位置から対象の方向へ並ぶ熟した作物を収穫して植え直します。");
         addBookPage(root, "trick_harvest_sequence",
                 "Harvests the crops in a line that starts at the position and runs $(thing)Max$(0) blocks in the direction of"
                         + " the target, the same way as $(thing)Trick: Harvest$(0).",
                 "指定位置から対象の方向へ $(thing)最大$(0) ブロック並ぶ作物を, $(thing)作動式: 収穫$(0) と同じように収穫します.");
 
         addSpellPiece(root, "trick_mass_harvest", "Trick: Mass Harvest",
-                "Harvests and replants the ripe crops at the coordinates in a Vector List (a Block List also works). The harvest goes into the caster's inventory.",
-                "作動式: 大規模収穫", "Vector List(Block List も可)の座標にある熟した作物を収穫して植え直します. 収穫物は術者のインベントリに入ります.");
+                "Harvests and replants the ripe crops at the coordinates in a Vector List (a Block List also works). The harvest goes into the caster's inventory",
+                "作動式: 大規模収穫", "Vector List(Block List も可)の座標にある熟した作物を収穫して植え直します。収穫物は術者のインベントリに入ります。");
         addBookPage(root, "trick_mass_harvest.0",
                 "Harvests the crops at the first $(thing)Max$(0) coordinates (at most 4096) in a Vector List (a Block List also"
                         + " works), the same way as $(thing)Trick: Harvest$(0).",
@@ -3427,8 +3427,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + " 収穫は少しずつ進み, 収穫物は終わったときにまとめて術者に届きます.");
 
         addSpellPiece(root, "trick_shear", "Trick: Shear",
-                "Shears the target as shears would. What comes off goes into the caster's inventory.",
-                "作動式: 毛刈り", "対象をハサミで刈ったときと同じように刈ります. 刈り取ったものは術者のインベントリに入ります.");
+                "Shears the target as shears would. What comes off goes into the caster's inventory",
+                "作動式: 毛刈り", "対象をハサミで刈ったときと同じように刈ります。刈り取ったものは術者のインベントリに入ります。");
         addBookPage(root, "trick_shear.0",
                 "Shears the target, an Entity or every entity of an Entity List, as if the caster had used shears on it. Mobs"
                         + " from other mods that shears work on are sheared too.",
@@ -3440,8 +3440,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                 "刈り取ったものは術者のインベントリに入ります. 今は刈れない対象は飛ばし, 対象が1体でも射程外にいるとエラーになります.");
 
         addSpellPiece(root, "trick_breed", "Trick: Breed",
-                "Feeds the target animals from the caster's inventory so that they fall in love.",
-                "作動式: 繁殖", "術者のインベントリにある餌を対象の動物に与えて, 繁殖モードにします.");
+                "Feeds the target animals from the caster's inventory so that they fall in love",
+                "作動式: 繁殖", "術者のインベントリにある餌を対象の動物に与えて、繁殖モードにします。");
         addBookPage(root, "trick_breed.0",
                 "Feeds each target animal (an Entity, or every entity of an Entity List) a breeding food from the caster's"
                         + " inventory so that it falls in love. A warning names an animal the caster has no food for.",
@@ -3454,8 +3454,8 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         + " 対象が1体でも射程外にいるとエラーになります.");
 
         addSpellPiece(root, "operator_connected_blocks", "Operator: Connected Blocks",
-                "Lists the positions of the blocks of the same kind connected to the block at the position.",
-                "演算子: 連結ブロック", "指定位置のブロックとつながっている同じ種類のブロックの座標を Vector List で返します.");
+                "Lists the positions of the blocks of the same kind connected to the block at the position",
+                "演算子: 連結ブロック", "指定位置のブロックとつながっている同じ種類のブロックの座標を Vector List で返します。");
         addBookPage(root, "operator_connected_blocks.0",
                 "Returns the coordinates of the blocks of the same kind connected to the block at the position (diagonally too)"
                         + " as a Vector List, nearest first, up to $(thing)Max$(0) blocks (at most 4096).",
@@ -3485,15 +3485,15 @@ public class PsitweaksLanguageProvider implements DataProvider {
                         : "ERROR: The Filter Card slot must be an integer from 1 to 9.");
         addSpellPiece(root, "selector_filter_card", "Selector: Filter Card",
                 "Gets the item registered in the given slot (1-9) of the Filter Card in use",
-                "取得子: フィルタカード", "使用中のフィルタカードの指定した番号(1〜9)に登録したアイテムを取得する");
+                "取得子: フィルタカード", "使用中のフィルタカードの指定した番号(1〜9)に登録したアイテムを取得します。");
         addBookPage(root, "selector_filter_card",
                 "Outputs the item registered in the given slot (1 to 9) of the caster's Filter Card in use, as an Item value with a count of 1. Connect it to Operator: Strict Item to also match data such as enchantments and names.$(p)If the caster has no Filter Card, or the slot is empty, the spell stops with an error.",
                 "術者が使用中のフィルタカードの, 指定した番号(1〜9)に登録したアイテムを, 個数1の Item として出力します. エンチャントや名前などのデータまで一致させるには, 演算子: 厳密一致アイテム につなぎます.$(p)フィルタカードを持っていないときや, 指定した枠が空のときはエラーで止まります.");
         root.addProperty("psi.book.page.psitweaks_item.filter_card.0", japanese
-                ? "術式のフィルタに使う見本アイテムを, 9枠まで登録できるカードです. 使うとGUIが開き, 枠をアイテムでクリックすると個数1の写しを登録します. 元のアイテムは消費しません. 空の手でクリックするかシフトクリックで枠を空にします.$(p)取得子: フィルタカード に番号(1〜9)を入力すると, その枠のアイテムを取得できます."
+                ? "術式のフィルタに使う見本アイテムを, 9枠まで登録できるカードです. 使うとGUIが開き, 枠をアイテムでクリックすると個数1の写しを登録します. 元のアイテムは消費しません. 空の手でクリックするかシフトクリックで枠を空にします.$(p)$(l:psitweaks_spell_pieces/selector_filter_card)$(o)取得子: フィルタカード$(0)$(/l)に番号(1〜9)を入力すると, その枠のアイテムを取得できます."
                 : "A card that holds up to 9 sample items for spell filters. Using it opens a GUI; clicking a slot with an item registers a copy with a count of 1 without using up the item. Click with an empty hand or shift-click to clear a slot.$(p)Selector: Filter Card reads the item in the slot whose number (1 to 9) you give it.");
         root.addProperty("psi.book.page.psitweaks_item.filter_card.1", japanese
-                ? "使われるカードは1枚だけです. Curiosのスロット(どのスロットにも装備できます)を先に, 次にメインハンド, オフハンド, ホットバー, インベントリの順で探し, 最初に見つかったカードを使います.$(p)2枚以上持っているとき, 使われていないカードは見た目が変わります."
-                : "Only one card is used at a time. The Curios slots (it fits any slot) are searched first, then the main hand, the offhand, the hotbar and the inventory, and the first card found is used.$(p)When you carry two or more cards, the unused ones look different.");
+                ? "インベントリにあるカードは1つだけが使われ, Curiosスロットに装備されたものが優先されます. 使われないフィルタカードは消灯されます."
+                : "Only one card in your inventory is used, and one equipped in a Curios slot takes priority. Filter Cards that are not in use go dark.");
     }
 }
