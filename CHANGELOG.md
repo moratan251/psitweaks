@@ -77,6 +77,8 @@
   + Models and audio: remade models for the Program Research Table, Sculk Eroder, Psi-Link Generator, and Heavy Psimetal CAD Assembly α/β CADs; updated the Program Research Table's working sound
   + Magician villager and Magician's Head: gave Magician villagers (including zombie villagers) a white-coat researcher look, and replaced Magician's Brain with the placeable, wearable, note-block-compatible Magician's Head (existing items convert automatically)
   + Guide book: added entries for Psimetal Bow, Absorptive CAD Core, Ultraclocked CAD Core, Reactive CAD Battery, and Quantum CAD Battery, and refined descriptions and layout across existing pages
+  + Changed the Psionic Alloy ingredient to Reinforced Alloy and the Psionic Control Circuit ingredient to Elite Control Circuit
+  + Material Mutator: changed Psionic Echo consumption to 2000 mB and matched FE consumption to 1.20.1 (16000 FE/t)
 
 ##### Removed
 - Removed Trick: Set SpellGram Follow Target (replaced for circles by Trick: Circle Follow)
@@ -106,6 +108,7 @@
 - Fixed Trick: Show Region outlines being invisible with pure-colored CADs such as white or red
 - Fixed attack spell aiming and Macro: Face Axial Offset / Face Axial Rotation not reaching the extended range of the Interference Range Extender
 - Fixed the Transcendent Energy Cube's hitbox and made it render its inner core when FE is stored
+- Fixed the Transcendent Universal Cable so its interior renders green when FE is stored
 - Fixed missing translations and text typos
 
 
