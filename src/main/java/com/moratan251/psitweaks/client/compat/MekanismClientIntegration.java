@@ -20,6 +20,7 @@ import mekanism.client.render.item.TransmitterTypeDecorator;
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.render.MekanismRenderer;
+import mekanism.client.render.transmitter.RenderUniversalCable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -84,6 +85,8 @@ public final class MekanismClientIntegration {
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.AUTONOMOUS_CASTER.get(), RenderAutonomousCaster::new);
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.PROGRAM_RESEARCHER.get(), RenderProgramResearcher::new);
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.TRANSCENDENT_ENERGY_CUBE.get(), RenderTranscendentEnergyCube::new);
+        // Mekanism はケーブルの中身（エネルギー）の描画を tier ごとの型に登録するので、超越ケーブルの型にも登録する。
+        event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.TRANSCENDENT_CABLE.get(), RenderUniversalCable::new);
     }
 
     private static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
