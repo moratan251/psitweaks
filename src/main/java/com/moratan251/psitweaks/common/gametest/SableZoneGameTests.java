@@ -10,6 +10,8 @@ import com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex;
 import com.moratan251.psitweaks.common.entities.SpellGram.zone.EntityTurbulenceZone;
 import com.moratan251.psitweaks.common.entities.SpellGram.SpellGramObject;
 import com.moratan251.psitweaks.common.entities.SpellGram.zone.SpellGramZone;
+import com.moratan251.psitweaks.common.entities.combat.EntityMicroBlackHole;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickHeatZone;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickSoakZone;
@@ -416,6 +418,46 @@ public final class SableZoneGameTests {
         });
     }
 
+    /**
+     * 機体の床の少し上に置いたマイクロブラックホールも、横にいるハスクを中心へ引き寄せる。穴の真下の地面を探す線が機体に当たると、
+     * 当たった位置は機体の座標（世界とは高さもずれる）で返る。世界の座標に直さないと穴のずっと上を狙い、生物はゆっくり浮くだけになる。
+     * 1 ブロックの機体を区画の角に組み、その 1.5 ブロック上に半径 16 の穴を置く。ほかのテストの生物を引き寄せないように 1 つだけの
+     * バッチで流す。
+     */
+    @GameTest(template = TEMPLATE, batch = "psitweaks_black_hole_sable", skyAccess = true, timeoutTicks = 100)
+    public static void microBlackHoleAboveShipPullsCreaturesToItsCentre(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("sable")) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        boolean coarse = beyondSablePrecision(helper, "microBlackHoleAboveShipPullsCreaturesToItsCentre");
+        try {
+            assembleTurnedFloor(helper, level, new BlockPos(1, 1, 1), new BlockPos(1, 1, 1), 0.0, Map.of());
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Could not assemble a Sable sub-level for the test", e);
+        }
+        ServerPlayer caster = GameTestPlayers.inLevel(helper, "black_hole_sable_caster", new Vec3(0.5, 1.0, 4.5));
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4.5, 1.0, 4.5));
+        Vec3 center = helper.absoluteVec(new Vec3(1.5, 3.5, 1.5));
+        EntityMicroBlackHole well = new EntityMicroBlackHole(level, center, 16.0F);
+        well.configure(caster, AttackRules.Options.DEFAULT, 1.0F, 0xFFFFFF);
+        double[] closest = {Double.MAX_VALUE};
+        helper.runAtTickTime(5, () -> level.addFreshEntity(well));
+        helper.onEachTick(() -> {
+            Vec3 body = husk.getBoundingBox().getCenter();
+            closest[0] = Math.min(closest[0], Math.hypot(body.x - center.x, body.z - center.z));
+        });
+        helper.runAtTickTime(50, () -> {
+            well.discard();
+            husk.discard();
+            GameTestPlayers.remove(helper, caster);
+            helper.assertTrue(coarse || closest[0] <= 2.5, "A black hole just above a ship must pull the husk beside it to its"
+                    + " centre, it came " + closest[0] + " blocks (horizontally) from the centre at best");
+            helper.succeed();
+        });
+    }
+
     /** 機体用の空間の中心のブロック（組むとき、床の角（テストの場所の (1, 1, 1)）が向きを変えずにここへ移る）。 */
     private static BlockPos plotAnchorOf(Object ship) throws ReflectiveOperationException {
         return ((BlockPos) call(call(ship, "getPlot"), "getCenterBlock")).immutable();
@@ -450,8 +492,18 @@ public final class SableZoneGameTests {
      */
     private static Object assembleTurnedPlatform(GameTestHelper helper, ServerLevel level, double yawDegrees,
                                                  Map<BlockPos, BlockState> extra) throws ReflectiveOperationException {
-        BlockPos min = helper.absolutePos(new BlockPos(1, 1, 1));
-        BlockPos floorMax = helper.absolutePos(new BlockPos(3, 1, 3));
+        return assembleTurnedFloor(helper, level, new BlockPos(1, 1, 1), new BlockPos(3, 1, 3), yawDegrees, extra);
+    }
+
+    /**
+     * テストの場所の {@code from}..{@code to}（同じ高さ）に石の床を並べ、{@code extra} を足して機体に組み、床の中心を回転の中心にして
+     * {@code yawDegrees} 度回す。
+     */
+    private static Object assembleTurnedFloor(GameTestHelper helper, ServerLevel level, BlockPos from, BlockPos to,
+                                              double yawDegrees, Map<BlockPos, BlockState> extra)
+            throws ReflectiveOperationException {
+        BlockPos min = helper.absolutePos(from);
+        BlockPos floorMax = helper.absolutePos(to);
         List<BlockPos> blocks = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(min, floorMax)) {
             level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
@@ -479,7 +531,8 @@ public final class SableZoneGameTests {
         Object pipeline = call(physics, "getPipeline");
         for (Method method : pipeline.getClass().getMethods()) {
             if (method.getName().equals("teleport") && method.getParameterCount() == 3) {
-                method.invoke(pipeline, ship, new Vector3d(min.getX() + 1.5, min.getY() + 0.5, min.getZ() + 1.5),
+                method.invoke(pipeline, ship, new Vector3d((min.getX() + floorMax.getX() + 1) * 0.5, min.getY() + 0.5,
+                                (min.getZ() + floorMax.getZ() + 1) * 0.5),
                         new Quaterniond().rotateY(Math.toRadians(yawDegrees)));
                 return ship;
             }
