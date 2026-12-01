@@ -73,8 +73,8 @@ final class AutonomousCasterTranslations {
         put(GUI + "memory.clear", "Clear", "消去");
         put(GUI + "memory.clear.tooltip",
                 "Clear all values in internal CAD memory (kept when broken)",
-                "内部 CAD のメモリをすべて消去します(回収しても保持されます)");
-        put(GUI + "memory.clear.confirm", "Clear the internal CAD's memory?", "内蔵CADのメモリを消去しますか？");
+                "内部CADのメモリをすべて消去します(回収しても保持されます)");
+        put(GUI + "memory.clear.confirm", "Clear the internal CAD's memory?", "内部CADのメモリを消去しますか？");
         put(GUI + "trigger.pulse", "Pulse", "パルス");
         put(GUI + "trigger.level", "Level", "レベル");
         put(GUI + "trigger.tooltip",
@@ -165,7 +165,7 @@ final class AutonomousCasterTranslations {
                 "Not enough internal Psi (needs %s, has %s)",
                 "内部Psiが足りません(必要 %s / 残り %s)");
         put(ERROR + "no_cad", "The internal CAD could not be assembled", "内部CADを組み立てられません");
-        put(ERROR + "no_caster", "The caster is not ready", "詠唱主体の準備ができていません");
+        put(ERROR + "no_caster", "The caster is not ready", "詠唱の準備ができていません");
         put(ERROR + "cast_failed", "The spell was not cast", "術式を詠唱できませんでした");
         put("psitweaks.autonomous_caster.owner_only",
                 "Only the owner and their team can cast or change settings",
@@ -230,16 +230,16 @@ final class AutonomousCasterTranslations {
                 "アップグレードで増える内部Psi容量です.");
         configValue("upgrade_conversion_speed", "Psyon Conversion Speed Upgrade", "サイオン変換速度アップグレード",
                 "Psi per tick the upgrade adds to the recovery.",
-                "アップグレードで増える, 1tickに回復するPsiです.");
+                "アップグレードで1 tickあたりのPsi回復量に足す値です.");
         configValue("upgrade_conversion_efficiency", "Psyon Conversion Efficiency Upgrade", "サイオン変換効率アップグレード",
                 "Share of the Psionic Echo Gas per Psi the upgrade saves (0.3 is -30%%). Up to 0.9.",
-                "アップグレードで減る, Psi 1あたりの気化サイオニックエコーの割合です(0.3で-30%%). 0.9まで設定できます.");
+                "アップグレードで Psi 1あたりの気化サイオニックエコーの消費を減らす割合です (0.3で30%%減). 0.9まで設定できます.");
         configValue("upgrade_interference", "Phenomenon Interference Upgrade", "事象干渉力アップグレード",
-                "Phenomenon Interference the upgrade adds to the machine's caster (0.3 is +30%%).",
-                "アップグレードで詠唱主体の事象干渉力に足す値です(0.3で+30%%).");
+                "Phenomenon Interference the upgrade adds to the Autonomous Caster (0.3 is +30%%).",
+                "アップグレードで自律詠唱機の事象干渉力に足す値です(0.3で+30%%).");
         configValue("upgrade_range", "Interference Range Upgrade", "干渉距離アップグレード",
                 "Spell range (blocks) the upgrade adds to spells the machine casts. The base range is 32.",
-                "アップグレードで延びる, 機械が詠唱する術式の射程(ブロック)です. 基本の射程は32です.");
+                "アップグレードで術式の射程に足すブロック数です. 基本の射程は32ブロックです.");
     }
 
     private void configValue(String id, String enUs, String jaJp, String enUsTooltip, String jaJpTooltip) {
@@ -269,15 +269,15 @@ final class AutonomousCasterTranslations {
                         + "Install up to 3 upgrades in the right $(item)Upgrades$(0) tab, and place a Colorizer below the gauges.$(p)"
                         + "The 36 lower slots act as the caster's inventory, with the bottom row as the hotbar. "
                         + "The slot chosen in $(item)Config$(0) counts as right of the CAD, and overflow drops in front.",
-                baseStats("内部 CAD の基本性能は, 効率 %d・規模 %d・複雑性 %d・作動量 %d・帯域幅 %d・メモリ %d です. ")
+                baseStats("内部CADの基本性能は, 効率 %d・規模 %d・複雑性 %d・作動量 %d・帯域幅 %d・メモリ %d です. ")
                         + "右の$(item)アップグレード$(0)タブに専用アップグレードを3つまで搭載でき, 着色器はゲージ右下のスロットに入れます.$(p)"
                         + "下段36スロットは術者のインベントリで, 最下段がホットバーです. $(item)設定$(0)で選んだスロットを CAD の右隣として扱い, 入りきらないアイテムは機械の前に落ちます.");
         put(BOOK + ".3",
                 "By default, converts 1 mB of $(item)Psionic Echo Gas$(0) per Psi (up to 25 Psi/t, max 10,000 Psi). "
-                        + "Feed gas from any side or the upper gauge slot, supply bullets via an input side, and read internal Psi with a Comparator.$(p)"
+                        + "Feed gas from any side or the upper gauge slot, supply bullets via an input side, and read internal Psi with a Redstone Comparator.$(p)"
                         + "Debug output and errors go to the $(item)Activity Log$(0). Breaking the machine keeps everything except the log and loop counter.",
                 "初期設定では$(item)気化サイオニックエコー$(0) 1 mB で 1 Psi を回復します (最大 25 Psi/t, 上限 10,000 Psi). "
-                        + "気体はどの面やゲージ右上のスロットからも搬入でき, 搬入設定面から術式弾を補充できます. 内部 Psi はコンパレーターで読めます.$(p)"
+                        + "気体はどの面やゲージ右上のスロットからも搬入でき, 搬入設定面から術式弾を補充できます. 内部 Psi はレッドストーンコンパレーターで読めます.$(p)"
                         + "デバッグ出力やエラーは$(item)作動ログ$(0)に記録されます. 壊して回収してもログとループ回数以外はすべて保持されます.");
         put(BOOK + ".4",
                 "Ideaspace Storage spells access the owner's storage. "
@@ -286,7 +286,7 @@ final class AutonomousCasterTranslations {
                         + "Spells that open GUIs or use the Eidos Changelog have no effect.",
                 "イデアストレージ系術式は機械の所有者のストレージを使用します. "
                         + "$(item)Trick: Spin Chamber$(0)・$(item)Trick: Russian Roulette$(0)はループ回数を保ったまま術式弾を切り替えます.$(p)"
-                        + "$(item)作動式: サイ・ブリット$(0)・$(item)術式解体$(0)は自身や所有者側の魔法式オブジェクトを削りません. "
+                        + "$(item)作動式: サイ・ブリット$(0)・$(item)作動式: 術式解体$(0)は自身や所有者側の魔法式オブジェクトを削りません. "
                         + "GUI を開く術式やエイドス履歴系の術式は効果がありません.");
     }
 
