@@ -15,7 +15,7 @@
       }
     },
     {
-      "count": 8,
+      "count": 32,
       "ingredient": {
         "item": "mekanism:pellet_antimatter"
       }
@@ -33,7 +33,7 @@
       }
     },
     {
-      "count": 4,
+      "count": 32,
       "ingredient": {
         "item": "minecraft:heart_of_the_sea"
       }

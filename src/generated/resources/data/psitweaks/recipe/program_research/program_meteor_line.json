@@ -15,19 +15,19 @@
       }
     },
     {
-      "count": 24,
+      "count": 64,
       "ingredient": {
         "item": "minecraft:nether_star"
       }
     },
     {
-      "count": 16,
+      "count": 64,
       "ingredient": {
         "item": "mekanism:pellet_antimatter"
       }
     },
     {
-      "count": 32,
+      "count": 64,
       "ingredient": {
         "item": "psitweaks:photon_glitter"
       }

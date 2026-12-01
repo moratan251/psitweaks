@@ -24,10 +24,10 @@ public final class ProgramResearchRecipeProvider {
         // FE/t は加速した倍率を掛けても発電で賄える低さにする（段 2 = 2,000、段 3 = 4,000、段 4 = 10,000、段 5 = 40,000）。
         research(recipes, "program_cocytus", List.of(
                 input(PsitweaksItems.PROGRAM_BLANK, 1),
-                inputId(mekanism("pellet_antimatter"), 8),
+                inputId(mekanism("pellet_antimatter"), 32),
                 input(Items.BLUE_ICE, 64),
                 input(PsitweaksItems.ALLOY_HYPOSTASIS, 64),
-                input(Items.HEART_OF_THE_SEA, 4),
+                input(Items.HEART_OF_THE_SEA, 32),
                 input(PsitweaksItems.PSYCHEONIC_METAL_INGOT, 64)
         ), PsitweaksItems.PROGRAM_COCYTUS, 40_000L, 144_000);
 
@@ -57,9 +57,9 @@ public final class ProgramResearchRecipeProvider {
 
         research(recipes, "program_meteor_line", List.of(
                 input(PsitweaksItems.PROGRAM_BLANK, 1),
-                input(Items.NETHER_STAR, 24),
-                inputId(mekanism("pellet_antimatter"), 16),
-                input(PsitweaksItems.PHOTON_GLITTER, 32),
+                input(Items.NETHER_STAR, 64),
+                inputId(mekanism("pellet_antimatter"), 64),
+                input(PsitweaksItems.PHOTON_GLITTER, 64),
                 input(PsitweaksItems.PSYCHEONIC_METAL_INGOT, 64),
                 input(PsitweaksItems.PSYCHEONIC_METAL_INGOT, 64)
         ), PsitweaksItems.PROGRAM_METEOR_LINE, 40_000L, 288_000);
