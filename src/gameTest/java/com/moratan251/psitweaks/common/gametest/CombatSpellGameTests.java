@@ -2597,6 +2597,7 @@ public final class CombatSpellGameTests {
      */
     @GameTest(template = TEMPLATE, batch = BLACK_HOLE_BATCH + "_integrity", timeoutTicks = 120)
     public static void microBlackHoleIsASpellGramObjectWithIntegrity(GameTestHelper helper) throws Exception {
+        wallIn(helper);
         // 魔法式オブジェクトは術者を ID で引き直すので、ワールドにいるプレイヤーで唱える（FakePlayer だとすぐ消える）。
         ServerPlayer player = GameTestPlayers.inLevel(helper, "black_hole_integrity_caster", new Vec3(0.5, 0.0, 4.5));
         var husk = tough(husk(helper, new BlockPos(2, 0, 2), true));

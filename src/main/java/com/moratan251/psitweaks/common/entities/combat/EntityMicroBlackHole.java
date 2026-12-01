@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.entities.combat;
 
+import com.moratan251.psitweaks.common.compat.SableRangeCompat;
 import com.moratan251.psitweaks.common.entities.PsitweaksEntities;
 import com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIntegrity;
 import com.moratan251.psitweaks.common.entities.SpellGram.marker.SpellGramMarker;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * 端からゆっくり引き寄せられて中心のそばで速さが乗り、回り込んで離れていく（スイングバイ）。振り回す分の速度と勢い（エネルギー）は
  * 生物ごとに覚えておき、速さは勢いから決める（1 tick ずつの計算のずれで中心を通るたびに勢いが減らないように）。中心のそばを
  * 回り込むたびに速さと向きがランダムに少し変わり、端から落ちてきて勢いの付いた生物は、そのまま範囲の外へ投げ飛ばされることがある。
+ * 振り回しは上下も含めた 3 次元で、穴が生物より高い所（機体の下など）にあっても、生物は中心へ落ちてきて上下にも振れる。
  * 勢いの小さい生物には、届く距離の {@link #SWING_FLOOR} まで振れるまで少しずつ勢いを足す。最後の {@link #SWALLOW_TICKS} tick で
  * 中心に呑み込んでから崩壊する。
  * <p>
@@ -82,10 +84,10 @@ public class EntityMicroBlackHole extends SpellGramMarker {
     private static final double MIN_FLING_SPEED = 0.3;
     /** 折り返すところでも、振り回す分の速さをこれより下げない（向きを失わないように）。 */
     private static final double MIN_SWING_SPEED = 0.02;
-    /** バニラの空中の空気抵抗（1 tick 後に残る速度の割合）。振り回す分の速度ではこれを打ち消す。 */
+    /** バニラの空中の横の空気抵抗（1 tick 後に残る速度の割合）。振り回す分の速度ではこれを打ち消す。 */
     private static final double VANILLA_AIR_KEEP = 0.91;
-    /** 縦の揺れを毎 tick この割合だけ抑え、ほぼ水平な輪で回らせる。 */
-    private static final double VERTICAL_DAMPING = 0.15;
+    /** バニラの空中の縦の空気抵抗（重力を引いたあと、1 tick 後に残る速度の割合）。振り回す分の速度ではこれも打ち消す。 */
+    private static final double VANILLA_VERTICAL_KEEP = 0.98;
     /** 範囲内の生物の最高速（ブロック/tick）。 */
     private static final double MAX_SPEED = 2.6;
     /** 地面にいる生物を浮かせる上向きの速度。地面の摩擦で止まらないように、空中を引きずる。 */
@@ -93,6 +95,8 @@ public class EntityMicroBlackHole extends SpellGramMarker {
     /** 穴の下にある地面を探す深さ（ブロック）。地面に近い穴では、生物の体を地面から {@link #HOVER} だけ浮いた高さで回す。 */
     private static final double FLOOR_SCAN = 4.0;
     private static final double HOVER = 0.3;
+    /** 地面とみなす位置が、穴の真下の線から外れてよい距離（ブロック）。遠い座標では機体の位置の精度が落ちる分の余裕。 */
+    private static final double FLOOR_SLACK = 1.0;
     private static final double MIN_COLLAPSE_RADIUS = 3.0;
     private static final double COLLAPSE_RADIUS_FACTOR = 0.3;
     private static final double EDGE_DAMAGE_FACTOR = 0.5;
@@ -109,7 +113,7 @@ public class EntityMicroBlackHole extends SpellGramMarker {
     private float damage;
     /** 中心を回り込む向き（1 か -1）。穴ごとにランダム。 */
     private final int spin = random.nextBoolean() ? 1 : -1;
-    /** 振り回す分の水平の速度と勢い（サーバー側、エンティティ ID ごと）。生物が自分で歩く分やほかの攻撃で飛ばされた分とは分けて持つ。 */
+    /** 振り回す分の速度と勢い（サーバー側、エンティティ ID ごと）。生物が自分で歩く分やほかの攻撃で飛ばされた分とは分けて持つ。 */
     private final Int2ObjectOpenHashMap<Swing> swings = new Int2ObjectOpenHashMap<>();
 
     public EntityMicroBlackHole(EntityType<? extends EntityMicroBlackHole> type, Level level) {
@@ -216,42 +220,46 @@ public class EntityMicroBlackHole extends SpellGramMarker {
             Vec3 offset = new Vec3(center.x - body.x, aimY - body.y, center.z - body.z);
             Vec3 velocity = living.getDeltaMovement();
             double distance = offset.length();
+            // 水や溶岩の中では重力を打ち消さない（流体の中の動きはバニラに任せる）。
+            double antigravity = living.isInWater() || living.isInLava() ? 0.0 : gravityToCancel(living);
             // 振り回す分の速度と勢い。初めてのときや、地面にいるとき・壁に当たったときは、今の速度に合わせ直す。
+            // 縦は、前の tick の終わりにバニラが引いた重力と掛けた空気抵抗の前の値に戻す。
             Swing swing = swings.get(living.getId());
             if (swing == null || living.onGround() || living.horizontalCollision) {
                 double scale = living.onGround() ? 1.0 : 1.0 / VANILLA_AIR_KEEP;
-                swing = new Swing(velocity.x * scale, velocity.z * scale);
+                double rise = (velocity.y + antigravity) / VANILLA_VERTICAL_KEEP;
+                swing = new Swing(velocity.x * scale, living.onGround() ? Math.max(0.0, rise) : rise, velocity.z * scale);
                 swing.energy = energy(swing, distance, reach);
             }
             double lastX = swing.x;
+            double lastY = swing.y;
             double lastZ = swing.z;
             advance(swing, offset, reach, tick, spin, random);
-            double vertical = distance < 1.0E-4 ? 0.0 : offset.y * pullAcceleration(distance, reach, tick) / distance;
-            double speed = Math.sqrt(swing.x * swing.x + swing.z * swing.z);
-            boolean leaving = !swallowing && speed >= MIN_FLING_SPEED
-                    && body.add(swing.x, 0.0, swing.z).distanceToSqr(center) > reach * reach;
+            boolean leaving = !swallowing && swing.speed() >= MIN_FLING_SPEED
+                    && body.add(swing.x, swing.y, swing.z).distanceToSqr(center) > reach * reach;
+            // 振り回す分の速度は、空気抵抗で減る分と重力（次の tick の移動から効く）を足し戻してから次の値にする。
+            double vertical = swing.y - VANILLA_VERTICAL_KEEP * lastY + antigravity;
             if (leaving) {
                 // 範囲の外へ飛び出す生物は、少し跳ね上げて放り出す（次の tick からは重力が戻る）。
-                vertical = Math.max(0.0, Math.min(MAX_FLING_LIFT, FLING_LIFT * speed) - velocity.y);
+                double horizontal = Math.sqrt(swing.x * swing.x + swing.z * swing.z);
+                vertical = Math.max(swing.y, Math.min(MAX_FLING_LIFT, FLING_LIFT * horizontal)) - velocity.y;
             } else if (living.onGround()) {
-                vertical += GROUND_LIFT;
-            } else if (!living.isInWater() && !living.isInLava()) {
-                // 重力を打ち消し（次の tick の移動から効く）、縦の揺れは抑える。
-                vertical += gravityToCancel(living) - velocity.y * VERTICAL_DAMPING;
+                vertical = Math.max(0.0, vertical) + GROUND_LIFT;
             }
-            // 振り回す分の速度は、空気抵抗で減る分を足し戻してから次の値にする。
             Vec3 change = new Vec3(swing.x - VANILLA_AIR_KEEP * lastX, vertical, swing.z - VANILLA_AIR_KEEP * lastZ).scale(give);
             Vec3 moved = velocity.add(change);
             swing.x = VANILLA_AIR_KEEP * lastX + change.x;
+            swing.y = VANILLA_VERTICAL_KEEP * lastY - antigravity + change.y;
             swing.z = VANILLA_AIR_KEEP * lastZ + change.z;
             if (moved.lengthSqr() > MAX_SPEED * MAX_SPEED) {
                 double slow = MAX_SPEED / moved.length();
                 moved = moved.scale(slow);
                 swing.x *= slow;
+                swing.y *= slow;
                 swing.z *= slow;
             }
             // 勢いは、実際に動かす速度と次の tick の位置から決め直す（ノックバック耐性や最高速で減った分、スイングバイで変わった分）。
-            swing.energy = energy(swing, nextDistance(offset, swing.x, swing.z), reach);
+            swing.energy = energy(swing, nextDistance(offset, swing.x, swing.y, swing.z), reach);
             living.setDeltaMovement(moved);
             living.hasImpulse = true;
             living.hurtMarked = true;
@@ -263,26 +271,30 @@ public class EntityMicroBlackHole extends SpellGramMarker {
     }
 
     /**
-     * 振り回す分の水平の速度を 1 tick 進める。{@code offset} は体の中心から狙う点（穴の中心）まで。吸引と、中心のまわりの勢い
+     * 振り回す分の速度を 1 tick 進める。{@code offset} は体の中心から狙う点（穴の中心）まで。吸引と、縦の軸のまわりの勢い
      * （角運動量）を {@link #PERICENTRE} の近さで回り込む値に寄せる横向きの力で向きを変え、速さは勢いと次の tick の位置から決める。
-     * 中心から {@link #SLINGSHOT_RANGE} より内側でいちばん近づいたら、スイングバイで速さと向きをランダムに変える。
+     * 中心から {@link #SLINGSHOT_RANGE} より内側でいちばん近づいたら、スイングバイで速さと水平の向きをランダムに変える。
      * 呑み込むときは勢いを使わず、吸引を強めて速度を落とす。
      */
     private static void advance(Swing swing, Vec3 offset, double reach, int tick, int spin, RandomSource random) {
         double distance = offset.length();
         double pull = pullAcceleration(distance, reach, tick);
         double ax = 0.0;
+        double ay = 0.0;
         double az = 0.0;
         if (distance > 1.0E-4) {
             ax = offset.x * pull / distance;
+            ay = offset.y * pull / distance;
             az = offset.z * pull / distance;
         }
         if (isSwallowing(tick)) {
             swing.x = swing.x * SWALLOW_KEEP + ax;
+            swing.y = swing.y * SWALLOW_KEEP + ay;
             swing.z = swing.z * SWALLOW_KEEP + az;
             return;
         }
         double x = swing.x + ax;
+        double y = swing.y + ay;
         double z = swing.z + az;
         double rx = -offset.x;
         double rz = -offset.z;
@@ -299,19 +311,20 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         if (swing.energy < lowest) {
             swing.energy = Math.min(lowest, swing.energy + PUMP_RATE * depth(0.0, reach));
         }
-        double speed = Math.sqrt(x * x + z * z);
+        double speed = Math.sqrt(x * x + y * y + z * z);
         double wanted = Math.max(MIN_SWING_SPEED,
-                Math.sqrt(Math.max(0.0, 2.0 * (swing.energy + depth(nextDistance(offset, x, z), reach)))));
+                Math.sqrt(Math.max(0.0, 2.0 * (swing.energy + depth(nextDistance(offset, x, y, z), reach)))));
         if (speed > 1.0E-6) {
             x *= wanted / speed;
+            y *= wanted / speed;
             z *= wanted / speed;
         } else {
             double angle = random.nextDouble() * Math.PI * 2.0;
             x = Math.cos(angle) * wanted;
             z = Math.sin(angle) * wanted;
         }
-        boolean approaching = (offset.x - x) * x + (offset.z - z) * z > 0.0;
-        if (swing.approaching && !approaching && nextDistance(offset, x, z) < SLINGSHOT_RANGE) {
+        boolean approaching = (offset.x - x) * x + (offset.y - y) * y + (offset.z - z) * z > 0.0;
+        if (swing.approaching && !approaching && nextDistance(offset, x, y, z) < SLINGSHOT_RANGE) {
             double factor = 1.0 + Math.pow(SLINGSHOT_FADE, swing.passes++)
                     * Mth.lerp(random.nextDouble(), SLINGSHOT_MIN, SLINGSHOT_MAX);
             double turn = (random.nextDouble() * 2.0 - 1.0) * SLINGSHOT_TURN;
@@ -320,22 +333,26 @@ public class EntityMicroBlackHole extends SpellGramMarker {
             double turnedX = x * cos - z * sin;
             z = x * sin + z * cos;
             x = turnedX;
+            y *= factor;
         }
         swing.approaching = approaching;
         swing.x = x;
+        swing.y = y;
         swing.z = z;
     }
 
     /** 振り回す分の速度で 1 tick 動いたあとの、体の中心から狙う点までの距離。 */
-    private static double nextDistance(Vec3 offset, double x, double z) {
+    private static double nextDistance(Vec3 offset, double x, double y, double z) {
         double dx = offset.x - x;
+        double dy = offset.y - y;
         double dz = offset.z - z;
-        return Math.sqrt(dx * dx + offset.y * offset.y + dz * dz);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     /** 中心から {@code distance} の位置で振り回す分の速度を持つ生物の勢い。0 以上なら、届く距離の外まで出ていく。 */
     private static double energy(Swing swing, double distance, double reach) {
-        return 0.5 * (swing.x * swing.x + swing.z * swing.z) - depth(distance, reach);
+        double speed = swing.speed();
+        return 0.5 * speed * speed - depth(distance, reach);
     }
 
     /**
@@ -378,11 +395,19 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         return gravity * 0.98;
     }
 
-    /** 穴の真下 {@link #FLOOR_SCAN} ブロック以内にある地面の高さ。なければ負の無限大。 */
+    /**
+     * 穴の真下 {@link #FLOOR_SCAN} ブロック以内にある地面の高さ。なければ負の無限大。機体（Sable のサブレベル）の床に当たると、
+     * 当たった位置は機体の座標で返る（機体の座標は世界と高さもずれる）。世界の座標に直し、それでも穴の真下から外れていれば地面とみなさない。
+     */
     private double floorBelow(Level level, Vec3 center) {
         HitResult hit = level.clip(new ClipContext(center, center.subtract(0.0, FLOOR_SCAN, 0.0),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        return hit.getType() == HitResult.Type.MISS ? Double.NEGATIVE_INFINITY : hit.getLocation().y;
+        if (hit.getType() == HitResult.Type.MISS) {
+            return Double.NEGATIVE_INFINITY;
+        }
+        Vec3 floor = SableRangeCompat.projectForEffect(level, hit.getLocation());
+        AABB scan = new AABB(center, center.subtract(0.0, FLOOR_SCAN, 0.0)).inflate(FLOOR_SLACK);
+        return scan.contains(floor) ? floor.y : Double.NEGATIVE_INFINITY;
     }
 
     private void collapse(ServerLevel level, LivingEntity caster) {
@@ -431,9 +456,10 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         }
     }
 
-    /** 振り回している生物 1 体分の、振り回す分の水平の速度と勢い。 */
+    /** 振り回している生物 1 体分の、振り回す分の速度と勢い。 */
     private static final class Swing {
         private double x;
+        private double y;
         private double z;
         /** 勢い（質量あたり）。速さの 2 乗の半分から、今の位置から届く距離の端まで登るのに要る仕事を引いたもの。 */
         private double energy;
@@ -442,9 +468,14 @@ public class EntityMicroBlackHole extends SpellGramMarker {
         /** スイングバイした回数。 */
         private int passes;
 
-        private Swing(double x, double z) {
+        private Swing(double x, double y, double z) {
             this.x = x;
+            this.y = y;
             this.z = z;
+        }
+
+        private double speed() {
+            return Math.sqrt(x * x + y * y + z * z);
         }
     }
 }
