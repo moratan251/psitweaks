@@ -1,8 +1,7 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
-import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 
-import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.registries.PsitweaksVillagers;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Creeper;
@@ -69,9 +69,10 @@ public class PieceTrickGuillotine extends PieceTrick {
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
         Entity targetVal = getParamValue(context, target);
-        context.verifyEntity(targetVal);
+        AttackRules.verifyTarget(context, targetVal);
 
-        if (!(targetVal instanceof LivingEntity livingEntity)) {
+        // 生物とエンドクリスタル。エンダードラゴンの部位など、生物の一部には今までどおり当てない。
+        if (!(targetVal instanceof LivingEntity) && !(targetVal instanceof EndCrystal)) {
             throw new SpellRuntimeException("psi.spellerror.nulltarget");
         }
         if (!context.isInRadius(targetVal)) {
@@ -81,24 +82,22 @@ public class PieceTrickGuillotine extends PieceTrick {
             return null;
         }
 
-        if (livingEntity instanceof Player && SpellSafetyUtils.hasSafeToPlayers(context)) {
+        // 攻撃術式で共通の命中判定（術者側・防具立て・プレイヤーに安全・受ける側の PvP）。
+        AttackRules.Options options = AttackRules.Options.from(context);
+        if (!AttackRules.canHarm(context.caster, targetVal, options)) {
             return null;
         }
 
-        double perSpellDamageMultiplier = PsitweaksConfig.COMMON.guillotineDamageMultiplier.get();
-        double globalDamageMultiplier = PsitweaksConfig.COMMON.globalSpellPowerMultiplier.get();
-        double spellDamageFactor = context.caster.getAttributeValue(PsitweaksAttributes.SPELL_DAMAGE_FACTOR);
-        float damage = (float) (BASE_DAMAGE * perSpellDamageMultiplier * globalDamageMultiplier * spellDamageFactor);
-        playSlashEffect(livingEntity);
-        boolean wasAlive = livingEntity.isAlive();
-        boolean damaged = livingEntity.hurt(context.caster.damageSources().indirectMagic(context.caster, context.caster), damage);
-        if (damaged && wasAlive && !livingEntity.isAlive()) {
+        float damage = AttackRules.scale(BASE_DAMAGE, PsitweaksConfig.COMMON.guillotineDamageMultiplier.get(), context.caster);
+        playSlashEffect(targetVal);
+        boolean wasAlive = targetVal.isAlive();
+        boolean damaged = AttackRules.harm(context.caster, targetVal, options,
+                context.caster.damageSources().indirectMagic(context.caster, context.caster), damage);
+        // 首が落ちるのは生物だけ（エンドクリスタルは壊れて爆発するだけ）。
+        if (damaged && wasAlive && !targetVal.isAlive() && targetVal instanceof LivingEntity livingEntity) {
             ItemStack headStack = resolveHeadDrop(livingEntity);
             if (!headStack.isEmpty()) {
                 livingEntity.spawnAtLocation(headStack);
-            }
-            if (livingEntity instanceof Villager villager && isSpellcasterVillager(villager)) {
-                villager.spawnAtLocation(new ItemStack(PsitweaksItems.MAGICIANS_BRAIN.get()));
             }
         }
 
@@ -108,6 +107,9 @@ public class PieceTrickGuillotine extends PieceTrick {
     private ItemStack resolveHeadDrop(LivingEntity livingEntity) {
         if (livingEntity instanceof Player player) {
             return createPlayerHead(player);
+        }
+        if (livingEntity instanceof Villager villager && isSpellcasterVillager(villager)) {
+            return new ItemStack(PsitweaksItems.MAGICIANS_HEAD.get());
         }
         if (livingEntity instanceof Mob mob) {
             Item headItem = resolveMobHeadItem(mob);
@@ -124,7 +126,7 @@ public class PieceTrickGuillotine extends PieceTrick {
         return playerHead;
     }
 
-    private void playSlashEffect(LivingEntity target) {
+    private void playSlashEffect(Entity target) {
         if (target.level() instanceof ServerLevel serverLevel) {
             double x = target.getX();
             double y = target.getY() + target.getBbHeight() * 0.6;

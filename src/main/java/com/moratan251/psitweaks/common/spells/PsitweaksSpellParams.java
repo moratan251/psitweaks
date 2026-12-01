@@ -28,10 +28,22 @@ public final class PsitweaksSpellParams {
     public static final String UP_DOWN = PREFIX + "updown";
     public static final String OFFSET = PREFIX + "offset";
     public static final String MAX = PREFIX + "max";
+    /** Path input of the NBT pieces. */
+    public static final String NBT_PATH = PREFIX + "nbt_path";
+    /** Optional input given when a selector finds nothing usable. */
+    public static final String FALLBACK = PREFIX + "fallback";
+    /** Number List input of the value-ranked list operators, one value per List element. */
+    public static final String VALUES = PREFIX + "values";
+    /** Optional input of the auto-targeting combat tricks: non-zero aims at every creature, not only hostile ones. */
+    public static final String INDISCRIMINATE = PREFIX + "indiscriminate";
     /** Search input of the ideaspace logistics tricks (String, Item, Item List or a strict Item). */
     public static final String FILTER = PREFIX + "filter";
     /** Resource input of the ideaspace selectors (an ID String, or an Item in Item mode). */
     public static final String RESOURCE = PREFIX + "resource";
+    /** Number input of Operator: Conditional Select; an absolute value of 1 or more picks the If True input. */
+    public static final String CONDITION = PREFIX + "condition";
+    public static final String IF_TRUE = PREFIX + "if_true";
+    public static final String IF_FALSE = PREFIX + "if_false";
 
     public static final int STRING_COLOR = 0xE0A030;
     public static final int STRING_LIST_COLOR = 0xD2D22A;

@@ -21,9 +21,14 @@ import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitBoots;
 import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitChestplate;
 import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitHelmet;
 import com.moratan251.psitweaks.common.items.armor.ItemMovalSuitLeggings;
+import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -265,7 +270,7 @@ public final class PsitweaksItems {
     );
     public static final DeferredItem<Item> DIMENSIONAL_CRYSTAL = ITEMS.registerSimpleItem(
             "dimensional_crystal",
-            new Item.Properties()
+            new Item.Properties().component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
     );
     public static final DeferredItem<Item> HYPOSTASIS_GEM = ITEMS.registerSimpleItem(
             "hypostasis_gem",
@@ -275,9 +280,16 @@ public final class PsitweaksItems {
             "echo_sheet",
             new Item.Properties().rarity(Rarity.UNCOMMON)
     );
-    public static final DeferredItem<Item> MAGICIANS_BRAIN = ITEMS.registerSimpleItem(
-            "magicians_brain",
-            new Item.Properties().rarity(Rarity.UNCOMMON)
+    // ほかのモブの頭と同じく床にも壁にも置け、かぶれる。音符ブロックの上では村人の声で鳴る。
+    public static final DeferredItem<StandingAndWallBlockItem> MAGICIANS_HEAD = ITEMS.register(
+            "magicians_head",
+            () -> new StandingAndWallBlockItem(
+                    PsitweaksBlocks.MAGICIANS_HEAD.get(),
+                    PsitweaksBlocks.MAGICIANS_WALL_HEAD.get(),
+                    new Item.Properties()
+                            .rarity(Rarity.UNCOMMON)
+                            .component(DataComponents.NOTE_BLOCK_SOUND, SoundEvents.VILLAGER_AMBIENT.getLocation()),
+                    Direction.DOWN)
     );
     public static final DeferredItem<Item> AQUA_CUTTER_PROJECTILE = ITEMS.registerSimpleItem(
             "aqua_cutter_projectile",
@@ -297,7 +309,7 @@ public final class PsitweaksItems {
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_SUPREME_INFUSION = registerProgram("program_supreme_infusion", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MOLECULAR_DIVIDER = registerProgram("program_molecular_divider", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_RADIATION_INJECTION =
-            registerMekanismProgram("program_radiation_injection");
+            MekanismCompat.isRadiationInjectionEnabled() ? registerMekanismProgram("program_radiation_injection") : null;
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_RADIATION_FILTER =
             registerMekanismProgram("program_radiation_filter");
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_CURE_RADIATION =
@@ -309,7 +321,22 @@ public final class PsitweaksItems {
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_SWITCH_FLEX = registerProgram("program_switch_flex", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MATERIAL_MUTATION = registerProgram("program_material_mutation", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MASS_BLOCK_BREAK = registerProgram("program_mass_block_break", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MASS_HARVEST = registerProgram("program_mass_harvest", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ENDER_CHEST = registerProgram("program_ender_chest", false);
     public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_IDEA_STORAGE = registerProgram("program_idea_storage", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ZONE_MAGIC = registerProgram("program_zone_magic", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_ACCELERATION_ZONE = registerProgram("program_acceleration_zone", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_DECELERATION_ZONE = registerProgram("program_deceleration_zone", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_DECONTAMINATION = registerMekanismProgram("program_decontamination");
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_CONTAMINATION_ZONE = registerMekanismProgram("program_contamination_zone");
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_CHAIN_LIGHTNING = registerProgram("program_chain_lightning", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MINE_GENESIS = registerProgram("program_mine_genesis", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_DANCING_BLADES = registerProgram("program_dancing_blades", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_PSEUDO_METEOR = registerProgram("program_pseudo_meteor", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_BURST = registerProgram("program_burst", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_MICRO_BLACK_HOLE = registerProgram("program_micro_black_hole", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_PARADE = registerProgram("program_parade", false);
+    public static final DeferredItem<ItemPsitweaksProgram> PROGRAM_GRAM_DEMOLITION = registerProgram("program_gram_demolition", false);
     public static final DeferredItem<ItemPhilosophersStone> PHILOSOPHERS_STONE = ITEMS.register(
             "philosophers_stone",
             () -> new ItemPhilosophersStone(new Item.Properties().rarity(Rarity.RARE))
@@ -351,6 +378,10 @@ public final class PsitweaksItems {
             "filter_card",
             () -> new ItemFilterCard(new Item.Properties())
     );
+    public static final DeferredItem<ItemBladePouch> BLADE_POUCH = ITEMS.register(
+            "blade_pouch",
+            () -> new ItemBladePouch(new Item.Properties())
+    );
     public static final DeferredItem<ItemFlashCharm> FLASH_CHARM = ITEMS.register(
             "flash_charm",
             () -> new ItemFlashCharm(new Item.Properties())
@@ -362,6 +393,15 @@ public final class PsitweaksItems {
     public static final DeferredItem<ItemThirdEyeDevice> THIRD_EYE_DEVICE = ITEMS.register(
             "third_eye_device",
             () -> new ItemThirdEyeDevice(new Item.Properties())
+    );
+    public static final DeferredItem<ItemZoneReceiver> ZONE_RECEIVER = ITEMS.register(
+            "zone_receiver",
+            () -> new ItemZoneReceiver(new Item.Properties().stacksTo(1))
+    );
+    /** デバッグ用: 見ている魔法式オブジェクトの耐久値を減らす。レシピはなく、クリエイティブのタブにも出さない（/give で取る）。 */
+    public static final DeferredItem<ItemSpellGramIntegrityDebugger> SPELLGRAM_INTEGRITY_DEBUGGER = ITEMS.register(
+            "spellgram_integrity_debugger",
+            () -> new ItemSpellGramIntegrityDebugger(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
     );
     public static final DeferredItem<ItemSorceryBooster> SORCERY_BOOSTER = ITEMS.register(
             "sorcery_booster",
@@ -590,6 +630,12 @@ public final class PsitweaksItems {
     }
 
     public static void register(IEventBus eventBus) {
+        // 古いワールドの「魔法師の脳」（magicians_brain）は「魔法師の頭」として読み込む。
+        ITEMS.addAlias(Psitweaks.location("magicians_brain"), Psitweaks.location("magicians_head"));
+        // 浄化領域のプログラム（program_purification_zone）は「プログラム: 除染」として読み込む。
+        if (PROGRAM_DECONTAMINATION != null) {
+            ITEMS.addAlias(Psitweaks.location("program_purification_zone"), PROGRAM_DECONTAMINATION.getId());
+        }
         ITEMS.register(eventBus);
     }
 

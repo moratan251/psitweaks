@@ -14,8 +14,14 @@ import vazkii.psi.api.spell.SpellPiece;
 public abstract class SpellPieceOptionalCompatMixin {
     @Inject(method = "createFromNBT", at = @At("HEAD"), cancellable = true)
     private static void psitweaks$handleOptionalSpellPieceCompat(Spell spell, CompoundTag cmp, CallbackInfoReturnable<SpellPiece> cir) {
-        if (OptionalSpellPieceCompat.shouldRemoveMissingPhysicalPropulsion(cmp)) {
+        if (OptionalSpellPieceCompat.shouldRemoveMissingOptionalPiece(cmp)) {
             cir.setReturnValue(OptionalSpellPieceCompat.createRemovalMarker(spell));
+            return;
+        }
+        // Pieces renamed during 1.0.0 development load under their new ID (the copy has the new ID, so this ends).
+        CompoundTag renamed = OptionalSpellPieceCompat.renamedCopy(cmp);
+        if (renamed != null) {
+            cir.setReturnValue(SpellPiece.createFromNBT(spell, renamed));
             return;
         }
         // Ideaspace pieces saved before the merge load from a migrated copy; the copy no longer matches, so this

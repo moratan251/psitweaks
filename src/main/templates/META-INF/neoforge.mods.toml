@@ -128,6 +128,35 @@ versionRange = "[8.0.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Optional integrations. The lower bounds are the versions the integration code is built and tested against.
+[[dependencies."${mod_id}"]]
+modId = "create"
+type = "optional"
+versionRange = "[6.0.10,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0.6,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "immersiveengineering"
+type = "optional"
+versionRange = "[12.4.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "jade"
+type = "optional"
+versionRange = "[15.10.5,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.

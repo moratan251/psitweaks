@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 4000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "mekanism:ingot_lead"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "mekanism:dust_fluorite"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "mekanism:hdpe_sheet"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "psitweaks:flashmetal"
+      }
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "psitweaks:program_decontamination"
+  },
+  "time": 36000
+}

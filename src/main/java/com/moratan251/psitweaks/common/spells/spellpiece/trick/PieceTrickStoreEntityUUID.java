@@ -1,6 +1,9 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
+import com.moratan251.psitweaks.common.caster.CasterIds;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 import com.moratan251.psitweaks.common.spells.memory.CadPlainMemory;
+import com.moratan251.psitweaks.common.spells.util.ReadOnlyTargets;
 import net.minecraft.world.entity.Entity;
 import vazkii.psi.api.spell.*;
 import vazkii.psi.api.spell.param.ParamEntity;
@@ -14,6 +17,7 @@ public class PieceTrickStoreEntityUUID extends PieceTrick {
 
     public PieceTrickStoreEntityUUID(Spell spell) {
         super(spell);
+        setStatLabel(EnumSpellStat.PROJECTION, new StatLabel(0.0D));
     }
 
 
@@ -26,7 +30,7 @@ public class PieceTrickStoreEntityUUID extends PieceTrick {
         meta.addStat(EnumSpellStat.COMPLEXITY, 1);
         Double numberVal = (Double)this.getParamEvaluation(this.number);
         if (numberVal != null && !(numberVal <= (double)0.0F) && numberVal == (double)numberVal.intValue()) {
-            meta.addStat(EnumSpellStat.POTENCY, numberVal.intValue() * 8);
+            meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(numberVal * 8.0));
         } else {
             throw new SpellCompilationException("psi.spellerror.nonpositiveinteger", this.x, this.y);
         }
@@ -35,17 +39,15 @@ public class PieceTrickStoreEntityUUID extends PieceTrick {
     public Object execute(SpellContext context) throws SpellRuntimeException {
         int internalSlot = CadPlainMemory.internalSlot(this.getParamValue(context, this.number));
         Entity target = this.getParamValue(context, this.target);
-        context.verifyEntity(target);
-
-        if (target == null) {
-            throw new SpellRuntimeException("psi.spellerror.nulltarget");
-        }
+        // Only remembers which entity it was, so bosses and riders may be stored too.
+        ReadOnlyTargets.verify(context, target);
 
         if (CadPlainMemory.isSlotLocked(context, internalSlot)) {
             return null;
         }
 
-        CadPlainMemory.store(context, internalSlot, target.getUUID().toString());
+        // Selector: Stored Entity finds an autonomous caster by its machine key, not by its owner's UUID.
+        CadPlainMemory.store(context, internalSlot, CasterIds.idOf(target).toString());
         CadPlainMemory.markSlotLocked(context, internalSlot);
         return null;
     }

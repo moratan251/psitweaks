@@ -1,0 +1,35 @@
+{
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 2000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 64,
+      "ingredient": {
+        "item": "minecraft:glass"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "psitweaks:chaotic_psimetal"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "psi:psigem"
+      }
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "psitweaks:program_zone_magic"
+  },
+  "time": 2400
+}

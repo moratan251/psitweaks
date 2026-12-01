@@ -1,6 +1,6 @@
 {
   "type": "psitweaks:program_research",
-  "energy_per_tick": 6000,
+  "energy_per_tick": 1000,
   "inputs": [
     {
       "count": 1,
@@ -9,7 +9,7 @@
       }
     },
     {
-      "count": 16,
+      "count": 4,
       "ingredient": {
         "item": "psitweaks:psionic_control_circuit"
       }
@@ -17,13 +17,13 @@
     {
       "count": 16,
       "ingredient": {
-        "item": "psitweaks:chaotic_psimetal"
+        "item": "psi:psimetal"
       }
     },
     {
-      "count": 16,
+      "count": 4,
       "ingredient": {
-        "item": "psitweaks:chaotic_factor"
+        "item": "psi:psigem"
       }
     }
   ],
@@ -31,5 +31,5 @@
     "count": 1,
     "id": "psitweaks:program_die_flex"
   },
-  "time": 600
+  "time": 1200
 }

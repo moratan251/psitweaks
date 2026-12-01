@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "psitweaks:hypostasis_control_circuit"
+    },
+    "B": {
+      "item": "psitweaks:cad_assembly_psycheonic_metal"
+    },
+    "C": {
+      "item": "psitweaks:nano_reactor"
+    },
+    "D": {
+      "item": "psitweaks:spellmachinery_casing"
+    },
+    "E": {
+      "item": "mekanism:robit"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "psitweaks:autonomous_caster"
+  }
+}

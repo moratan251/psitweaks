@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,11 +20,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -34,7 +36,16 @@ public final class MaterialMutationRecipeHandler {
     private static final String TRICK_RECIPE_DIRECTORY = "material_mutation/trick";
     private static final TrickRecipeReloadListener TRICK_RELOAD_LISTENER = new TrickRecipeReloadListener();
 
+    /**
+     * サーバーのデータパックから読む表。クライアントの資源の再読み込み（F3+T、資源パック・言語の切り替え）には登録しない。
+     * 同じ表を使っていたため、シングルプレイでは資源の再読み込みでサーバー側の表まで空になっていた（資源側にファイルはない）。
+     */
     private static volatile Map<Block, ItemStack> trickRecipesByInputBlock = Map.of();
+    /**
+     * サーバーから送られた表（クライアント側。JEI・EMI が読む）。専用サーバーではクライアントにデータパックがないので、
+     * 参加したときと /reload のときにサーバーが送る（{@link #onDatapackSync}）。切断したら空にする。
+     */
+    private static volatile Map<Block, ItemStack> clientRecipesByInputBlock = Map.of();
 
     private MaterialMutationRecipeHandler() {
     }
@@ -44,16 +55,6 @@ public final class MaterialMutationRecipeHandler {
         event.addListener(TRICK_RELOAD_LISTENER);
     }
 
-    public static void registerClientReloadListeners(IEventBus modEventBus) {
-        modEventBus.addListener(ClientReloadEvents::onRegisterClientReloadListeners);
-    }
-
-    private static final class ClientReloadEvents {
-        private static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
-            event.registerReloadListener(TRICK_RELOAD_LISTENER);
-        }
-    }
-
     public static ItemStack getMutationOutput(Block inputBlock) {
         ItemStack output = trickRecipesByInputBlock.get(inputBlock);
         return output == null ? ItemStack.EMPTY : output.copy();
@@ -61,6 +62,42 @@ public final class MaterialMutationRecipeHandler {
 
     public static Map<Block, ItemStack> getAllMutationOutputs() {
         return trickRecipesByInputBlock;
+    }
+
+    /**
+     * 表をクライアントへ送る。レシピの送信（JEI・EMI の読み直しのきっかけ）より前に呼ばれるので、JEI・EMI は届いた表を読む。
+     */
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        MessageMaterialMutationSync message = MessageMaterialMutationSync.of(trickRecipesByInputBlock);
+        event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, message));
+    }
+
+    /** サーバーから送られた表（クライアント側）。JEI・EMI 用。 */
+    public static Map<Block, ItemStack> getClientMutationOutputs() {
+        return clientRecipesByInputBlock;
+    }
+
+    /** サーバーから送られた表を、クライアント側の表にする。 */
+    public static void applyClientRecipes(Map<Block, ItemStack> recipes) {
+        clientRecipesByInputBlock = Map.copyOf(recipes);
+    }
+
+    /** 切断したとき、接続先のサーバーから送られた表を捨てる。 */
+    public static void clearClientRecipes() {
+        clientRecipesByInputBlock = Map.of();
+    }
+
+    /**
+     * ブロックやアイテムが見つからず項目を飛ばすときのログ。ID の名前空間の mod が入っていないとき（Mekanism Generators の
+     * 発電機など、任意の mod 向けの項目）は想定どおりなので DEBUG にし、入っているのに見つからないとき（書き間違いなど）だけ WARN にする。
+     */
+    static void logMissing(ResourceLocation missingId, String message, Object... args) {
+        if (ModList.get().isLoaded(missingId.getNamespace())) {
+            LOGGER.warn(message, args);
+        } else {
+            LOGGER.debug(message, args);
+        }
     }
 
 
@@ -124,7 +161,7 @@ public final class MaterialMutationRecipeHandler {
 
         Block inputBlock = BuiltInRegistries.BLOCK.get(inputBlockId);
         if (inputBlock == Blocks.AIR && !ResourceLocation.withDefaultNamespace("air").equals(inputBlockId)) {
-            LOGGER.warn("Skipping mutation entry in {} because input block '{}' was not found", fileId, inputBlockId);
+            logMissing(inputBlockId, "Skipping mutation entry in {} because input block '{}' was not found", fileId, inputBlockId);
             return null;
         }
         return inputBlock;
@@ -152,7 +189,8 @@ public final class MaterialMutationRecipeHandler {
             Block outputBlock = BuiltInRegistries.BLOCK.get(outputBlockId);
             Item outputItem = outputBlock.asItem();
             if (outputBlock == Blocks.AIR || outputItem == Items.AIR) {
-                LOGGER.warn("Skipping mutation entry in {} because output block '{}' was not found or has no item", fileId, outputBlockId);
+                logMissing(outputBlockId, "Skipping mutation entry in {} because output block '{}' was not found or has no item",
+                        fileId, outputBlockId);
                 return null;
             }
             return new ItemStack(outputItem, count);
@@ -171,7 +209,7 @@ public final class MaterialMutationRecipeHandler {
         }
         Item outputItem = BuiltInRegistries.ITEM.get(outputItemId);
         if (outputItem == Items.AIR && !ResourceLocation.withDefaultNamespace("air").equals(outputItemId)) {
-            LOGGER.warn("Skipping mutation entry in {} because output item '{}' was not found", fileId, outputItemId);
+            logMissing(outputItemId, "Skipping mutation entry in {} because output item '{}' was not found", fileId, outputItemId);
             return null;
         }
         return new ItemStack(outputItem, count);

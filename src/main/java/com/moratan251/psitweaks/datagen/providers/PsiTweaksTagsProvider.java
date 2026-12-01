@@ -83,11 +83,13 @@ public class PsiTweaksTagsProvider implements DataProvider {
                 block(PsitweaksBlocks.SPELLMACHINERY_CASING.get()),
                 block(PsitweaksBlocks.PSYCHEONIC_METAL_BLOCK.get()),
                 block(PsitweaksBlocks.HYPOSTASIS_GEM_BLOCK.get()),
-                block(PsitweaksBlocks.PSYCHEONIC_METAL_CRUX.get())),
+                block(PsitweaksBlocks.PSYCHEONIC_METAL_CRUX.get()),
+                block(PsitweaksBlocks.ZONE_FEEDER.get())),
                 "psitweaks:program_researcher",
                 "psitweaks:sculk_eroder",
                 "psitweaks:material_mutator",
                 "psitweaks:psionic_generator",
+                "psitweaks:autonomous_caster",
                 "psitweaks:transcendent_energy_cube");
         tag(tags, "minecraft", "needs_diamond_tool",
                 block(PsitweaksBlocks.HEAVY_PSIMETAL_BLOCK.get()),
@@ -103,7 +105,8 @@ public class PsiTweaksTagsProvider implements DataProvider {
                 "psitweaks:program_researcher",
                 "psitweaks:sculk_eroder",
                 "psitweaks:material_mutator",
-                "psitweaks:psionic_generator");
+                "psitweaks:psionic_generator",
+                "psitweaks:autonomous_caster");
         tag(tags, "neoforge", "needs_netherite_tool",
                 block(PsitweaksBlocks.ORE_ANTINITE.get()),
                 block(PsitweaksBlocks.ANTINITE_BLOCK.get()),
@@ -130,6 +133,24 @@ public class PsiTweaksTagsProvider implements DataProvider {
         tag(tags, "c", "storage_blocks/plutonium", block(PsitweaksBlocks.PLUTONIUM_BLOCK.get()));
         tag(tags, "c", "storage_blocks/polonium", block(PsitweaksBlocks.POLONIUM_BLOCK.get()));
         tag(tags, "c", "storage_blocks/raw_antinite", block(PsitweaksBlocks.RAW_ANTINITE_BLOCK.get()));
+        tag(tags, "c", "skulls", block(PsitweaksBlocks.MAGICIANS_HEAD.get()), block(PsitweaksBlocks.MAGICIANS_WALL_HEAD.get()));
+        // 加速領域が速めるブロック（AE2 の ae2:growth_acceleratable と同じ並び）。植物の胴の部分（kelp_plant など）は
+        // ランダムティックしないので入れない。
+        tag(tags, "psitweaks", "zone_acceleratable",
+                tagRef("minecraft:crops"),
+                tagRef("minecraft:saplings"),
+                tagRef("c:budding_blocks"),
+                "minecraft:bamboo_sapling",
+                "minecraft:bamboo",
+                "minecraft:sugar_cane",
+                "minecraft:vine",
+                "minecraft:twisting_vines",
+                "minecraft:weeping_vines",
+                "minecraft:cave_vines",
+                "minecraft:sweet_berry_bush",
+                "minecraft:nether_wart",
+                "minecraft:kelp",
+                "minecraft:cocoa");
     }
 
     private static void addChemicalTags(Map<ResourceLocation, JsonObject> tags) {
@@ -143,15 +164,59 @@ public class PsiTweaksTagsProvider implements DataProvider {
         String dryMeteor = damageType("dry_meteor");
         String carbonPoisoning = damageType("carbon_poisoning");
         String tunneler = damageType("tunneler");
-        tag(tags, "minecraft", "bypasses_armor", meteorLine, tunneler);
-        tag(tags, "minecraft", "bypasses_cooldown", meteorLine, dryMeteor, carbonPoisoning, tunneler);
+        String mineGenesis = damageType("mine_genesis");
+        String burst = damageType("burst");
+        String airBullet = damageType("air_bullet");
+        String dancingBlades = damageType("dancing_blades");
+        String pseudoMeteor = damageType("pseudo_meteor");
+        String microBlackHole = damageType("micro_black_hole");
+        String activeAirMine = damageType("active_air_mine");
+        String flareCircle = damageType("flare_circle");
+        String iceCircle = damageType("ice_circle");
+        String heatStorm = damageType("heat_storm");
+        String blizzard = damageType("blizzard");
+        String rainstorm = damageType("rainstorm");
+        String thundercloud = damageType("thundercloud");
+        String contaminatedStream = damageType("contaminated_stream");
+        // Active Air Mine keeps what it had as a sonic boom: armour and protection enchantments do not help.
+        tag(tags, "minecraft", "bypasses_armor", meteorLine, tunneler, burst, microBlackHole, activeAirMine);
+        // Meteors and blades are separate hits, so each one counts even right after the previous.
+        tag(tags, "minecraft", "bypasses_cooldown", meteorLine, dryMeteor, carbonPoisoning, tunneler, dancingBlades, pseudoMeteor);
         tag(tags, "minecraft", "bypasses_effects", meteorLine, tunneler);
-        tag(tags, "minecraft", "bypasses_enchantments", meteorLine, tunneler);
+        tag(tags, "minecraft", "bypasses_enchantments", meteorLine, tunneler, activeAirMine);
         tag(tags, "minecraft", "bypasses_invulnerability", meteorLine);
         tag(tags, "minecraft", "bypasses_resistance", meteorLine);
-        tag(tags, "minecraft", "bypasses_shield", meteorLine, tunneler);
-        tag(tags, "minecraft", "is_freezing", dryMeteor);
-        tag(tags, "minecraft", "no_knockback", meteorLine, carbonPoisoning);
+        tag(tags, "minecraft", "bypasses_shield", meteorLine, tunneler, mineGenesis, burst, microBlackHole);
+        tag(tags, "minecraft", "is_explosion", pseudoMeteor);
+        tag(tags, "minecraft", "is_fire", flareCircle, heatStorm);
+        tag(tags, "minecraft", "is_freezing", dryMeteor, iceCircle, blizzard);
+        // These tricks push their targets themselves.
+        tag(tags, "minecraft", "no_knockback", meteorLine, carbonPoisoning, mineGenesis, burst, airBullet, dancingBlades,
+                pseudoMeteor, microBlackHole, flareCircle, iceCircle, heatStorm, blizzard, rainstorm,
+                thundercloud, contaminatedStream);
+        // Trick: Barrier does not absorb these: damage from inside the body or the world, not from an attack.
+        // Psi's overload is the price of casting beyond one's Psi, so a shield does not pay it either.
+        tag(tags, "psitweaks", "bypasses_barrier",
+                tagRef("minecraft:bypasses_invulnerability"),
+                "minecraft:starve",
+                "minecraft:drown",
+                "minecraft:in_wall",
+                "minecraft:cramming",
+                "minecraft:fall",
+                "minecraft:stalagmite",
+                "minecraft:fly_into_wall",
+                "minecraft:outside_border",
+                "minecraft:freeze",
+                "minecraft:wither",
+                tagRef("neoforge:is_poison"),
+                "minecraft:on_fire",
+                "minecraft:dry_out",
+                carbonPoisoning,
+                "psi:psi_overload");
+        // Trick: Hardening caps damage that armor reduces, and these even though they bypass armor.
+        tag(tags, "psitweaks", "hardening_reduces",
+                "minecraft:fall",
+                "minecraft:fly_into_wall");
     }
 
     private static void addEntityTypeTags(Map<ResourceLocation, JsonObject> tags) {
@@ -159,6 +224,8 @@ public class PsiTweaksTagsProvider implements DataProvider {
     }
 
     private static void addItemTags(Map<ResourceLocation, JsonObject> tags) {
+        tag(tags, "minecraft", "skulls", item(PsitweaksItems.MAGICIANS_HEAD));
+        tag(tags, "minecraft", "noteblock_top_instruments", item(PsitweaksItems.MAGICIANS_HEAD));
         tag(tags, "c", "alloys", item(PsitweaksItems.ALLOY_PSION), item(PsitweaksItems.ALLOY_PSIONIC_ECHO), item(PsitweaksItems.ALLOY_HYPOSTASIS));
         tag(tags, "c", "circuits", item(PsitweaksItems.PSIONIC_CONTROL_CIRCUIT), item(PsitweaksItems.ECHO_CONTROL_CIRCUIT), item(PsitweaksItems.HYPOSTASIS_CONTROL_CIRCUIT));
         tag(tags, "c", "dusts", tagRef("c:dusts/antinite"));
@@ -232,8 +299,9 @@ public class PsiTweaksTagsProvider implements DataProvider {
         tag(tags, "minecraft", "enchantable/foot_armor", item(PsitweaksItems.MOVAL_SUIT_BOOTS));
         tag(tags, "minecraft", "enchantable/bow", item(PsitweaksItems.PSIMETAL_BOW), item(PsitweaksItems.GRAVSTRINGER));
         tag(tags, "curios", "charm", item(PsitweaksItems.FLASH_CHARM));
-        // curios:curio lets the card go in any Curios slot that uses the tag validator.
-        tag(tags, "curios", "curio", item(PsitweaksItems.FILTER_CARD));
+        // curios:curio lets the card, the pouch and the zone receiver go in any Curios slot that uses the tag validator.
+        tag(tags, "curios", "curio", item(PsitweaksItems.FILTER_CARD), item(PsitweaksItems.BLADE_POUCH),
+                item(PsitweaksItems.ZONE_RECEIVER));
         tag(tags, "curios", "magic_calculation_area",
                 item(PsitweaksItems.AUTO_CASTER_TICK),
                 item(PsitweaksItems.AUTO_CASTER_CUSTOM_TICK),

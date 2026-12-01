@@ -1,0 +1,29 @@
+{
+  "type": "psitweaks:program_research",
+  "energy_per_tick": 1000,
+  "inputs": [
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "psitweaks:program_blank"
+      }
+    },
+    {
+      "count": 1,
+      "ingredient": {
+        "item": "minecraft:ender_chest"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "psi:psimetal"
+      }
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "psitweaks:program_ender_chest"
+  },
+  "time": 1200
+}

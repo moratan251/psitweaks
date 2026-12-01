@@ -3,12 +3,18 @@ package com.moratan251.psitweaksqol.client.event;
 import com.moratan251.psitweaksqol.client.gui.ClientGuiSounds;
 import com.moratan251.psitweaksqol.client.gui.EditableStringInputOverlay;
 import com.moratan251.psitweaksqol.client.gui.PieceBookmarkManager;
+import com.moratan251.psitweaksqol.client.gui.PiecePanelKeyboard;
+import com.moratan251.psitweaksqol.client.gui.PiecePanelSettings;
+import com.moratan251.psitweaksqol.client.gui.PieceRecentManager;
 import com.moratan251.psitweaksqol.client.gui.ProgrammerOverlayInputGuard;
 import com.moratan251.psitweaksqol.client.gui.SpellGridMultiSelectionController;
+import com.moratan251.psitweaksqol.client.gui.SpellNameFromTrickController;
 import com.moratan251.psitweaksqol.client.gui.SpellPieceModeButtonOverlay;
+import com.moratan251.psitweaksqol.client.gui.SpellSnippetController;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.lwjgl.glfw.GLFW;
 import vazkii.psi.client.gui.GuiProgrammer;
 import vazkii.psi.client.gui.button.GuiButtonSpellPiece;
 
@@ -17,6 +23,8 @@ public final class PsitweaksQolClientGuiEvents {
     }
 
     public static void register(IEventBus eventBus) {
+        eventBus.addListener(PsitweaksQolClientGuiEvents::onScreenInitPost);
+        eventBus.addListener(PsitweaksQolClientGuiEvents::onScreenRenderPre);
         eventBus.addListener(PsitweaksQolClientGuiEvents::onScreenRenderPost);
         eventBus.addListener(PsitweaksQolClientGuiEvents::onKeyPressedPre);
         eventBus.addListener(PsitweaksQolClientGuiEvents::onCharacterTypedPre);
@@ -28,26 +36,58 @@ public final class PsitweaksQolClientGuiEvents {
         eventBus.addListener(PsitweaksQolClientGuiEvents::onScreenClosing);
     }
 
+    private static void onScreenInitPost(ScreenEvent.Init.Post event) {
+        if (event.getScreen() instanceof GuiProgrammer screen) {
+            SpellNameFromTrickController.onScreenInit(screen, event::addListener);
+            SpellSnippetController.onScreenInit(screen, event::addListener);
+        }
+    }
+
+    private static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        if (event.getScreen() instanceof GuiProgrammer screen) {
+            SpellSnippetController.beforeRender(screen, event.getMouseX(), event.getMouseY());
+        }
+    }
+
     private static void onScreenRenderPost(ScreenEvent.Render.Post event) {
         if (event.getScreen() instanceof GuiProgrammer screen) {
             SpellGridMultiSelectionController.render(screen, event.getGuiGraphics());
+            SpellNameFromTrickController.render(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
             SpellPieceModeButtonOverlay.render(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
             EditableStringInputOverlay.render(screen, event.getGuiGraphics());
+            SpellSnippetController.render(screen, event.getGuiGraphics(),
+                    event.getMouseX(), event.getMouseY(), event.getPartialTick());
         }
     }
 
     private static void onKeyPressedPre(ScreenEvent.KeyPressed.Pre event) {
         if (event.getScreen() instanceof GuiProgrammer screen
-                && (SpellPieceModeButtonOverlay.handleKeyPressedPre(screen, event.getKeyCode())
+                && (SpellSnippetController.handleKeyPressedPre(screen,
+                        event.getKeyCode(), event.getScanCode(), event.getModifiers())
+                || SpellNameFromTrickController.handleKeyPressedPre(screen, event.getKeyCode())
+                || SpellPieceModeButtonOverlay.handleKeyPressedPre(screen, event.getKeyCode())
                 || EditableStringInputOverlay.handleKeyPressedPre(screen, event.getKeyCode(), event.getScanCode())
-                || SpellGridMultiSelectionController.handleKeyPressedPre(screen, event.getKeyCode()))) {
+                || SpellGridMultiSelectionController.handleKeyPressedPre(screen, event.getKeyCode())
+                || SpellSnippetController.handleShortcutKey(screen, event.getKeyCode())
+                || handlePiecePanelSettingsKey(screen, event.getKeyCode())
+                || PiecePanelKeyboard.handleKeyPressed(screen, event.getKeyCode()))) {
             event.setCanceled(true);
         }
     }
 
+    /**
+     * 設定を開いている間の Enter を止める。Psi は一覧が開いていれば Enter でカーソルのピースを置くので、
+     * 止めないと、設定の裏に隠れた見えないピースが置かれてしまう。
+     */
+    private static boolean handlePiecePanelSettingsKey(GuiProgrammer screen, int keyCode) {
+        return (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)
+                && PiecePanelSettings.isSettingsOpen(screen);
+    }
+
     private static void onCharacterTypedPre(ScreenEvent.CharacterTyped.Pre event) {
         if (event.getScreen() instanceof GuiProgrammer screen
-                && EditableStringInputOverlay.handleCharacterTypedPre(screen, event.getCodePoint(), event.getModifiers())) {
+                && (SpellSnippetController.handleCharacterTypedPre(screen, event.getCodePoint(), event.getModifiers())
+                || EditableStringInputOverlay.handleCharacterTypedPre(screen, event.getCodePoint(), event.getModifiers()))) {
             event.setCanceled(true);
         }
     }
@@ -59,11 +99,36 @@ public final class PsitweaksQolClientGuiEvents {
                     event.getMouseX(),
                     event.getMouseY(),
                     event.getButton());
+            if (SpellSnippetController.handleMousePressedPre(screen,
+                    event.getMouseX(),
+                    event.getMouseY(),
+                    event.getButton())) {
+                event.setCanceled(true);
+                return;
+            }
             SpellGridMultiSelectionController.prepareMousePressed(event.getButton());
-            boolean handled = handlePieceBookmarkClick(screen,
+            boolean handled = SpellNameFromTrickController.handleMousePressedPre(screen,
                     event.getMouseX(),
                     event.getMouseY(),
                     event.getButton());
+            if (!handled) {
+                handled = handlePieceBookmarkClick(screen,
+                        event.getMouseX(),
+                        event.getMouseY(),
+                        event.getButton());
+            }
+            if (!handled) {
+                handled = PiecePanelSettings.handleSearchRightClick(screen,
+                        event.getMouseX(),
+                        event.getMouseY(),
+                        event.getButton());
+            }
+            if (!handled) {
+                handled = PiecePanelSettings.handlePanelRightClick(screen,
+                        event.getMouseX(),
+                        event.getMouseY(),
+                        event.getButton());
+            }
             if (!handled) {
                 handled = SpellPieceModeButtonOverlay.handleMousePressedPre(screen,
                     event.getMouseX(),
@@ -172,24 +237,62 @@ public final class PsitweaksQolClientGuiEvents {
 
     private static void onMouseScrolledPre(ScreenEvent.MouseScrolled.Pre event) {
         if (event.getScreen() instanceof GuiProgrammer screen
-                && (SpellPieceModeButtonOverlay.handleMouseScrolledPre(screen,
+                && (SpellSnippetController.handleMouseScrolledPre(screen,
+                        event.getMouseX(),
+                        event.getMouseY(),
+                        event.getScrollDeltaY())
+                || SpellPieceModeButtonOverlay.handleMouseScrolledPre(screen,
                         event.getMouseX(),
                         event.getMouseY(),
                         event.getScrollDeltaY())
                 || EditableStringInputOverlay.handleMouseScrolledPre(screen,
                         event.getMouseX(),
                         event.getMouseY(),
+                        event.getScrollDeltaY())
+                || handlePiecePanelScroll(screen,
+                        event.getMouseX(),
+                        event.getMouseY(),
+                        event.getScrollDeltaX(),
                         event.getScrollDeltaY()))) {
             event.setCanceled(true);
         }
     }
 
+    /**
+     * ピース一覧の上のホイールを、必ず一覧へ渡す（ページ送り）。
+     * 画面はホイールを「カーソルの下にある最初の部品」にだけ渡す。一覧より先に足されているコスト表示などと
+     * 一覧が重なると（右端のマスで開いて一覧がグリッドの外へ出たとき）、そちらが受け取って何もしないので、
+     * Psi だけでもページが送れなくなる。ここで先に一覧へ渡して、その取りこぼしをなくす。
+     */
+    private static boolean handlePiecePanelScroll(
+            GuiProgrammer screen,
+            double mouseX,
+            double mouseY,
+            double scrollDeltaX,
+            double scrollDeltaY
+    ) {
+        if (screen.panelWidget == null
+                || !screen.panelWidget.panelEnabled
+                || !screen.panelWidget.isMouseOver(mouseX, mouseY)) {
+            return false;
+        }
+
+        // 設定を開いている間はピースもページ番号も見えないので、ページは送らない（下の部品にも渡さない）。
+        if (!PiecePanelSettings.isSettingsOpen(screen)) {
+            screen.panelWidget.mouseScrolled(mouseX, mouseY, scrollDeltaX, scrollDeltaY);
+        }
+        return true;
+    }
+
     private static void onScreenClosing(ScreenEvent.Closing event) {
         if (event.getScreen() instanceof GuiProgrammer screen) {
             SpellPieceModeButtonOverlay.deactivate();
+            SpellNameFromTrickController.deactivate();
+            SpellSnippetController.deactivate();
             EditableStringInputOverlay.deactivate(screen);
             SpellGridMultiSelectionController.resetScreenState();
             ProgrammerOverlayInputGuard.reset();
+            PieceRecentManager.flush();
         }
     }
 }

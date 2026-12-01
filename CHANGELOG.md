@@ -1,5 +1,117 @@
 ## Changelog
 
+#### v1.0.0 (plan)
+
+> Work in progress. Numbers and behavior may change before release.
+
+##### Added
+- Added attack spell pieces
+  + Trick: Chain Lightning: fires lightning from the target position along a direction, striking the nearest enemy and chaining to nearby enemies
+  + Trick: Mine Genesis: sends out a ground shockwave that launches creatures upward
+  + Trick: Burst: vaporizes liquid inside the target so it bursts from within
+  + Trick: Air Bullet: fires a bullet of compressed air
+  + Trick: Dancing Blades: deploys swords from your Blade Pouch to slash nearby enemies, with look, sneak, and left-click controls for volleys and projectile deflection
+  + Trick: Pseudo Meteor: calls pseudo meteors down around the target position
+  + Trick: Micro Black Hole: creates a tiny black hole that pulls creatures in and swings them around
+- Added the Blade Pouch: holds up to 5 swords and works in any Curios slot. Trick: Dancing Blades applies each sword's damage, enchantments, and on-hit effects without consuming durability
+- Added Zone Magic (Resident SpellGrams active within an area; unlocked by research)
+  + Added 11 zone tricks: Soak Zone, Heat Zone, Freeze Zone, Turbulence Zone, Gravity Zone, Interference Zone, Silence Zone, Charged Zone, Acceleration Zone, Deceleration Zone (applies the new Torpor effect), and Contamination Zone (with Mekanism)
+  + Controlled by a region matrix, Size, Time, and (for zones that take it) Power; shared resources such as heat, cooling, FE, and wind scale with Cost
+  + Added overlap rules: your own matching zones combine resource totals and apply the strongest effect, your own Heat and Freeze Zones cancel each other out, and competing casters' zones defer to the highest Phenomenon Interference
+  + Zones periodically alter blocks at random and show integrity and usage when aiming at the core (floor magic circle resolution and particle limits can be adjusted in the client config)
+  + Added the Zone Feeder (feeds stored FE into a Charged Zone to cover demand beyond its own capacity) and Zone Receiver (when carried or worn in a Curios slot, charges FE items in your inventory, armor, and Curios slots inside a Charged Zone)
+- Added Trick: Decontamination (with Mekanism; unlocked by research): places a Resident SpellGram core that weakens radiation sources within 32 blocks based on Cost
+- Added spell pieces for SpellGram objects
+  + Selector: Own Resident SpellGrams, Selector: SpellGram Integrity, Selector: SpellGram Integrity List
+  + Trick: Recall SpellGram, Trick: Extend SpellGram, Trick: Circle Follow, Trick: Psi Bullet, Trick: Gram Demolition (unlocked by research)
+- Added utility spell pieces
+  + Trick: Ender Chest (unlocked by research), Trick: Crafting Table, Trick: Harvest, Trick: Harvest Sequence, Trick: Mass Harvest, Trick: Shear, Trick: Breed, and Operator: Connected Blocks
+- Added Constant: Signed Wrapper: computes spell stats from Constant while clamping Target to ±Constant at cast time without dropping its sign
+- Added list, matrix, and math operators
+  + List filtering and ranking: Operator: List Keep Name Matches, List Remove Name Matches, List Keep By Distance, Distance-Ranked Element, List Keep In Value Range, List Keep By Value, and Value-Ranked Element
+  + List editing and conversion: Operator: Entity Position List, List Replace Element, List Remove Duplicates, List Reverse, and List Index Of
+  + Number lists, math, and branching: Operator: Number Sequence, List Sum, List Average, Number List Add, Number List Subtract, Number List Multiply, Number List Divide, Arc Tangent 2, Conditional Select, and List Conditional Select
+  + Matrices: Operator: Matrix Reshape (merges Operator: Column Matrix From List; existing spells convert automatically), Matrix Append Column, Matrix Append Row, Affine Matrix, Matrix Set Y Axis, and Matrix Cuboid From Corners
+- Added the Autonomous Caster (with Mekanism)
+  + Converts Psionic Echo Gas into Psi to automatically cast spells from up to 12 Spell Bullets, with 36 item slots and a fixed internal CAD (Loopcast Spell Bullets are not supported)
+  + Includes a pinnable settings window, a sight visualization tab, and an operation log for spell errors and warnings; retains internal Psi, settings, and CAD memory when picked up
+  + Added 10 dedicated upgrades
+  + Restricted to the owner and their team; also added Selector: Autonomous Caster Position
+- Added advancements
+  + Added a dedicated Psi: Magian Panoply advancement tab with 23 advancements covering materials, CAD assemblies, machines, Transcendent Spell Bullet, and hidden advancements
+  + Added Japanese translations for Psi's own advancements
+
+##### Changed
+- Renamed the mod's display name from "Psi: Tweaks and Additions" to "Psi: Magian Panoply" (mod ID and internal IDs are unchanged)
+- Unified attack spell hit rules
+  + Attack spells, beams, spell circles, and projectiles no longer hit the caster, pets, or same-team allies, nor players when PvP is disabled (spell projectiles pass through allies)
+  + Attack spells (including Trick: Guillotine) now work on bosses such as the Wither and Ender Dragon, as well as riding or sleeping creatures
+  + Attack spells and spell circles can now destroy End Crystals
+- Reorganized SpellGram objects
+  + Expanded "SpellGram objects" beyond the two existing circles to include zone cores, Parade's image, and entities placed by certain attack spells. They have integrity and can be worn down and destroyed by Trick: Psi Bullet, Trick: Gram Demolition, and similar spells
+  + Long-lived SpellGram objects such as zones, circles, and Parade's image are classified as "Resident SpellGrams", remaining in the world while their integrity decays over time
+  + Immune to ordinary attacks and Psi movement tricks (except your own circles). Not saved with chunks, and removed on logout or dimension change
+  + Limited Resident SpellGrams to 32 per player or Autonomous Caster, removing the oldest when exceeded (configurable)
+- Remade and adjusted existing spell pieces
+  + Trick: Barrier: remade as a 1-minute damage-absorbing shield. Added Selector: Barrier Amount
+  + Trick: Parade: remade into a Resident SpellGram decoy image that follows the caster (up to 240 s, with an optional Direction input to fix its offset). Hostile creatures including bosses target the image, and stray hits on the caster are evaded by chance. Other players cannot see the caster, and spells targeting the caster's position redirect to the image. Moved behind research
+  + Trick: Meteor Line: rebuilt to cover a 16–32 block radius in a sphere of night and rain streaks of light even under roofs (Potency 1428 → 1400, Cost 12000 → 12500)
+  + Trick: Cocytus: removed the target input (existing spells still load) and rebuilt to blow a blizzard forward that permanently freezes caught mobs in ice without dealing damage (sparing players, pets, allies, and newly spawned Withers; Cost 5000 → 10000)
+  + Trick: Fire Circle / Ice Circle: added a Time input (1–120 s), scaled damage with Cost, applied armor reduction, prevented multi-hits from identical circles, and allowed opposing Interference Zones to suppress them. Ice Circle no longer builds up freezing indefinitely and now turns water into Frosted Ice
+  + Trick: Aqua Cutter: updated with crescent water blade visuals and hit splashes; wets targets for 4 s, or extinguishes burning targets for 1.25x damage instead
+  + Trick: Blaze Ball / Aqua Cutter / Dry Meteor: added optional Position and Direction inputs
+  + Trick: Active Air Mine: updated with spherical shockwave visuals and a dedicated damage type
+  + Trick: Hardening / Radiation Filter / Flight / Block Freeze: Hardening now caps each hit at `12 - 2 × Power` (1 at Power 6+) and applies only to armor-reducible, fall, and wall-impact damage. Hardening, Radiation Filter, and Flight effects are no longer cleared by Milk Buckets. Block Freeze now freezes only water and lava source blocks
+  + Reworked NBT spell pieces: adopted vanilla NBT path syntax (invalid paths return not found instead of an error), added String/Number modes and Fallback to Selector: NBT Value, added NBT Path input to Selector: NBT / NBT Keys, and added Selector: NBT Exists, Selector: NBT Number List, and 4 NBT list-filtering operators
+  + Other spell adjustments: lowered Trick: Conjure Pulsar / Conjure Pulsar Light complexity to 1, updated Trick: Time Accelerate re-casts to adopt the new multiplier and duration, quadrupled Trick: FE Charge output (80 FE/Psi), added a single-number mode to Operator: Matrix Cuboid Region, supported `#` tag matching in patterns, and fixed mismatched tooltip stats and costs
+- Updated equipment, items, attributes, and spell warnings
+  + Renamed the attribute "Spell Damage Factor" to "Phenomenon Interference" (ID unchanged)
+  + Sorcery Booster: limited to 1 equipped in the Magic Calculation Area slot
+  + Phenomenon Interference Enhancement Unit: changed Phenomenon Interference bonus per unit from +15% to +7.5%
+  + Dimensional Crystal: reduced drop chance on cast to 1/10, and plays a sound with an actionbar notice when obtained
+  + Buffed Psi's CAD Assemblies: Ebony Psimetal CAD Assembly Potency 350 → 450, Ivory Psimetal CAD Assembly Potency 320 → 400
+  + Unified spell error and warning formatting, and displayed warnings with their grid position under error suppression like Psi errors
+- Updated machines, recipes, visuals, and guide book
+  + Psi-Link Generator: quadrupled generation (100 FE/Psi) and capacity, and enabled automatic FE output from the back by default (up to 25600 FE/t)
+  + Program Research Table: aligned power consumption with JEI/EMI displays, greatly increased energy capacity, displayed non-stackable research ingredients one per slot in JEI/EMI, and rebalanced research recipes overall
+  + Models and audio: remade models for the Program Research Table, Sculk Eroder, Psi-Link Generator, and Heavy Psimetal CAD Assembly α/β CADs; updated the Program Research Table's working sound
+  + Magician villager and Magician's Head: gave Magician villagers (including zombie villagers) a white-coat researcher look, and replaced Magician's Brain with the placeable, wearable, note-block-compatible Magician's Head (existing items convert automatically)
+  + Guide book: added entries for Psimetal Bow, Absorptive CAD Core, Ultraclocked CAD Core, Reactive CAD Battery, and Quantum CAD Battery, and refined descriptions and layout across existing pages
+  + Changed the Psionic Alloy ingredient to Reinforced Alloy and the Psionic Control Circuit ingredient to Elite Control Circuit
+  + Material Mutator: changed Psionic Echo consumption to 2000 mB and matched FE consumption to 1.20.1 (16000 FE/t)
+
+##### Removed
+- Removed Trick: Set SpellGram Follow Target (replaced for circles by Trick: Circle Follow)
+- Removed Trick: Radiation Injection
+
+##### QoL
+- Added a Spell Programmer button to name spells after their trick, along with snippet support
+- Added piece-list filter tabs (bookmarks, recent, categories), display/search settings, and keyboard navigation
+- Fixed multi-selection Ctrl+C / X / V acting on the spell grid while the piece list is open
+- Fixed mouse-wheel scrolling failing when the piece list overlaps the cost display, and Enter placing a piece from page 1 while viewing a later page
+
+##### Fixed
+- Fixed server crashes and freezes from constant-only spells (chained Format String replacements, wildcard matching, etc.) and added a per-cast pattern comparison limit
+- Fixed item duplication and loss issues (such as Portable CAD Assembler on disconnect/death)
+- Fixed missing range and protection checks on block/entity spells (such as Trick: Block Interact, Block Freeze, and Block Melt)
+- Fixed read-only entity spell pieces failing with an error when targets include bosses or riding creatures
+- Fixed projectile attack spells (Trick: Dry Meteor and Aqua Cutter) and bow spells failing to hit Ender Dragon parts
+- (1.21.1) Fixed Trick: Radiation Filter having no effect
+- Fixed spell and loot table load errors involving radiation tricks when Mekanism is not installed
+- Fixed the Material Mutation recipe table not showing in JEI/EMI on dedicated servers, and becoming empty after pressing F3+T in singleplayer
+- Fixed Trick: Mass Block Break drops disappearing in creative mode
+- Fixed Operator: Equal to compare Blocks and Vectors by block position
+- Fixed Operator: Matrix Cuboid Region being off by one block for whole-number sizes depending on fractional position
+- Fixed vectors and CAD memory vectors losing precision when converted to strings
+- Fixed Ideaspace Storage slot counts overflowing and the JEI `+` button failing while the crafting grid is closed
+- Fixed Tunneler arrows piling up without despawning
+- Fixed Trick: Show Region outlines being invisible with pure-colored CADs such as white or red
+- Fixed attack spell aiming and Macro: Face Axial Offset / Face Axial Rotation not reaching the extended range of the Interference Range Extender
+- Fixed the Transcendent Energy Cube's hitbox and made it render its inner core when FE is stored
+- Fixed the Transcendent Universal Cable so its interior renders green when FE is stored
+- Fixed missing translations and text typos
+
+
 #### v0.10.10-hotfix
 
 - (1.21.1) Fixed a crash when holding Shift over the item of a Sculk Eroder, Program Research Table, Material Mutator, Psi-Link Generator or Transcendent Energy Cube that has contents

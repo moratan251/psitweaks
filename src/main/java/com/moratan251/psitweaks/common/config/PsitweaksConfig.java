@@ -29,11 +29,52 @@ public class PsitweaksConfig {
         public final ModConfigSpec.DoubleValue activeAirMineDamageMultiplier;
         public final ModConfigSpec.DoubleValue flareCircleDamageMultiplier;
         public final ModConfigSpec.DoubleValue iceCircleDamageMultiplier;
+        public final ModConfigSpec.DoubleValue heatStormDamageMultiplier;
+        public final ModConfigSpec.DoubleValue blizzardDamageMultiplier;
+        public final ModConfigSpec.DoubleValue rainstormDamageMultiplier;
+        public final ModConfigSpec.DoubleValue thundercloudDamageMultiplier;
+        public final ModConfigSpec.DoubleValue contaminatedStreamDamageMultiplier;
+        public final ModConfigSpec.DoubleValue gravityZoneContraptionMultiplier;
+        public final ModConfigSpec.DoubleValue spellGramIntegrityMultiplier;
+        public final ModConfigSpec.IntValue spellGramMaxObjectsPerPlayer;
+        public final ModConfigSpec.IntValue spellGramMaxObjectsPerAutonomousCaster;
+        public final ModConfigSpec.IntValue nbtMaxTargetsPerCast;
+        public final ModConfigSpec.LongValue wildcardMaxComparisonsPerCast;
+        /** 作動式: 放射線注入の被ばく量の倍率。作動式: 放射線注入を使えなくしているあいだは null。 */
         public final ModConfigSpec.DoubleValue radiationInjectionMultiplier;
         public final ModConfigSpec.DoubleValue guillotineDamageMultiplier;
+        public final ModConfigSpec.DoubleValue chainLightningDamageMultiplier;
+        public final ModConfigSpec.DoubleValue mineGenesisDamageMultiplier;
+        public final ModConfigSpec.DoubleValue burstDamageMultiplier;
+        public final ModConfigSpec.DoubleValue airBulletDamageMultiplier;
+        public final ModConfigSpec.DoubleValue psiBulletDamageMultiplier;
+        public final ModConfigSpec.DoubleValue gramDemolitionDamageMultiplier;
+        public final ModConfigSpec.DoubleValue dancingBladesDamageMultiplier;
+        public final ModConfigSpec.DoubleValue pseudoMeteorDamageMultiplier;
+        public final ModConfigSpec.DoubleValue microBlackHoleDamageMultiplier;
+        public final ModConfigSpec.DoubleValue barrierShieldMultiplier;
         public final ModConfigSpec.DoubleValue gravstringerBaseDamage;
         public final ModConfigSpec.DoubleValue tunnelerMinimumDamage;
         public final ModConfigSpec.LongValue gasBurningGeneratorEnergyCapacity;
+        public final ModConfigSpec.IntValue autonomousCasterPsiCapacity;
+        public final ModConfigSpec.IntValue autonomousCasterEchoPerOperation;
+        public final ModConfigSpec.IntValue autonomousCasterPsiPerOperation;
+        public final ModConfigSpec.LongValue autonomousCasterEchoTankCapacity;
+        public final ModConfigSpec.IntValue autonomousCasterMinCastInterval;
+        public final ModConfigSpec.IntValue autonomousCasterDefaultCastInterval;
+        public final ModConfigSpec.DoubleValue autonomousCasterCastVolume;
+        public final ModConfigSpec.IntValue autonomousCasterLogCapacity;
+        public final ModConfigSpec.IntValue autonomousCasterMaxLogMessageLength;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradePotency;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeEfficiency;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeComplexity;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeProjection;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeMemory;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradePsiCapacity;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeConversionSpeed;
+        public final ModConfigSpec.DoubleValue autonomousCasterUpgradeConversionEfficiency;
+        public final ModConfigSpec.DoubleValue autonomousCasterUpgradeInterference;
+        public final ModConfigSpec.IntValue autonomousCasterUpgradeRange;
         // イデアストレージ関連
         public final ModConfigSpec.IntValue ideaStorageMaxItemTypes;
         public final ModConfigSpec.IntValue ideaStorageItemStacksPerType;
@@ -145,14 +186,14 @@ public class PsitweaksConfig {
 
             builder.pop(); // active_air_mine カテゴリ終了
 
-            // --- フレアサークル ---
-            builder.comment("Flare Circle Settings")
+            // --- ファイアサークル ---
+            builder.comment("Fire Circle Settings")
                     .translation("psitweaks.configuration.spells.flare_circle")
                     .push("flare_circle");
 
             flareCircleDamageMultiplier = builder
-                    .comment("作動式: フレアサークル の威力倍率（与ダメージ倍率）",
-                            "Power (damage) multiplier for Trick: Flare Circle")
+                    .comment("作動式: ファイアサークル の威力倍率（与ダメージ倍率）",
+                            "Power (damage) multiplier for Trick: Fire Circle")
                     .translation("psitweaks.configuration.spells.flare_circle.damage_multiplier")
                     .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
 
@@ -171,18 +212,151 @@ public class PsitweaksConfig {
 
             builder.pop(); // ice_circle カテゴリ終了
 
+            // --- 熱乱流（乱流領域と加熱領域の組み合わせ） ---
+            builder.comment("Heat Storm Settings")
+                    .translation("psitweaks.configuration.spells.heat_storm")
+                    .push("heat_storm");
+
+            heatStormDamageMultiplier = builder
+                    .comment("熱乱流（乱流領域と加熱領域の組み合わせ）の威力倍率（与ダメージ倍率）",
+                            "Power (damage) multiplier for the Heat Storm (a Turbulence Zone and a Heat Zone together)")
+                    .translation("psitweaks.configuration.spells.heat_storm.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // heat_storm カテゴリ終了
+
+            // --- 吹雪（乱流領域と凍結領域の組み合わせ） ---
+            builder.comment("Blizzard Settings")
+                    .translation("psitweaks.configuration.spells.blizzard")
+                    .push("blizzard");
+
+            blizzardDamageMultiplier = builder
+                    .comment("吹雪（乱流領域と凍結領域の組み合わせ）の威力倍率（与ダメージ倍率）",
+                            "Power (damage) multiplier for the Blizzard (a Turbulence Zone and a Freeze Zone together)")
+                    .translation("psitweaks.configuration.spells.blizzard.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // blizzard カテゴリ終了
+
+            // --- 暴風雨（乱流領域と湿潤領域の組み合わせ） ---
+            builder.comment("Rainstorm Settings")
+                    .translation("psitweaks.configuration.spells.rainstorm")
+                    .push("rainstorm");
+
+            rainstormDamageMultiplier = builder
+                    .comment("暴風雨（乱流領域と湿潤領域の組み合わせ）が水に弱い生物に与えるダメージの倍率",
+                            "Damage multiplier for the Rainstorm (a Turbulence Zone and a Soak Zone together) against beings hurt by water")
+                    .translation("psitweaks.configuration.spells.rainstorm.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // rainstorm カテゴリ終了
+
+            // --- 雷雲（乱流領域と荷電領域の組み合わせ） ---
+            builder.comment("Thundercloud Settings")
+                    .translation("psitweaks.configuration.spells.thundercloud")
+                    .push("thundercloud");
+
+            thundercloudDamageMultiplier = builder
+                    .comment("雷雲（乱流領域と荷電領域の組み合わせ）の雷撃の威力倍率（与ダメージ倍率）",
+                            "Power (damage) multiplier for the strikes of the Thundercloud (a Turbulence Zone and a Charged Zone together)")
+                    .translation("psitweaks.configuration.spells.thundercloud.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // thundercloud カテゴリ終了
+
+            // --- 汚染流（乱流領域と汚染領域の組み合わせ） ---
+            builder.comment("Contaminated Stream Settings")
+                    .translation("psitweaks.configuration.spells.contaminated_stream")
+                    .push("contaminated_stream");
+
+            contaminatedStreamDamageMultiplier = builder
+                    .comment("汚染流（乱流領域と汚染領域の組み合わせ）のダメージの倍率",
+                            "Damage multiplier for the Contaminated Stream (a Turbulence Zone and a Contamination Zone together)")
+                    .translation("psitweaks.configuration.spells.contaminated_stream.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // contaminated_stream カテゴリ終了
+
+            // --- 加重領域 ---
+            builder.comment("Gravity Zone Settings")
+                    .translation("psitweaks.configuration.spells.gravity_zone")
+                    .push("gravity_zone");
+
+            gravityZoneContraptionMultiplier = builder
+                    .comment("加重領域が物理で動く構造物（Create Aeronautics の機体など）を押す強さの倍率。0 で無効",
+                            "Multiplier for how hard a Gravity Zone pushes physics contraptions (such as Create Aeronautics airships). 0 disables it")
+                    .translation("psitweaks.configuration.spells.gravity_zone.contraption_multiplier")
+                    .defineInRange("contraptionMultiplier", 1.0, 0.0, 10.0);
+
+            builder.pop(); // gravity_zone カテゴリ終了
+
+            // --- 魔法式オブジェクト ---
+            builder.comment("SpellGram Object Settings")
+                    .translation("psitweaks.configuration.spells.spellgram")
+                    .push("spellgram");
+
+            spellGramIntegrityMultiplier = builder
+                    .comment("魔法式オブジェクト（ファイアサークル・アイスサークル・流星群など）の耐久値に適用する倍率",
+                            "Multiplier for the integrity of SpellGram objects (Fire Circle, Ice Circle, Meteor Line, ...)")
+                    .translation("psitweaks.configuration.spells.spellgram.integrity_multiplier")
+                    .defineInRange("integrityMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            spellGramMaxObjectsPerPlayer = builder
+                    .comment("プレイヤー1人が同時に置ける常駐魔法式（サークルと領域を合わせた数）。超えて置くと古いものから消える",
+                            "How many Resident SpellGrams (circles and zones together) one player can keep at once. Placing more ends the oldest")
+                    .translation("psitweaks.configuration.spells.spellgram.max_objects_per_player")
+                    .defineInRange("maxObjectsPerPlayer", 32, 1, 256);
+
+            spellGramMaxObjectsPerAutonomousCaster = builder
+                    .comment("自律詠唱機1台が同時に置ける常駐魔法式（サークルと領域を合わせた数）。機械ごとに数え、持ち主のプレイヤーの数とは別",
+                            "How many Resident SpellGrams (circles and zones together) one Autonomous Caster can keep at once. Each machine counts on its own, apart from its owner")
+                    .translation("psitweaks.configuration.spells.spellgram.max_objects_per_autonomous_caster")
+                    .defineInRange("maxObjectsPerAutonomousCaster", 32, 1, 256);
+
+            builder.pop(); // spellgram カテゴリ終了
+
+            // --- NBT 系のピース ---
+            builder.comment("NBT Piece Settings")
+                    .translation("psitweaks.configuration.spells.nbt_pieces")
+                    .push("nbt_pieces");
+
+            nbtMaxTargetsPerCast = builder
+                    .comment("1回の詠唱でNBTを読める対象の数。NBTを持たない対象と、同じ詠唱で読み直した対象は数えない。超えると術式はエラーで止まる",
+                            "How many targets one cast can read the NBT of. Targets without NBT and targets read again in the same cast do not count. Reading more stops the spell with an error")
+                    .translation("psitweaks.configuration.spells.nbt_pieces.max_targets_per_cast")
+                    .defineInRange("maxTargetsPerCast", 1024, 1, Integer.MAX_VALUE);
+
+            builder.pop(); // nbt_pieces カテゴリ終了
+
+            // --- パターンの照合 ---
+            builder.comment("Pattern Matching Settings")
+                    .translation("psitweaks.configuration.spells.pattern_matching")
+                    .push("pattern_matching");
+
+            wildcardMaxComparisonsPerCast = builder
+                    .comment("パターン（* ? [abc]）との照合で、1回の詠唱が文字を比べられる回数。演算子: 部分一致、リスト一致抽出・除外、表示名一致抽出・除外、NBT一致抽出・除外が数える。NBT一致抽出・除外は、複合タグ・リスト・配列の値を文字列にする手間も1文字1回として数える。超えると術式はエラーで止まる",
+                            "How many character comparisons one cast can make when matching text against patterns (* ? [abc]). Operator: Partial Match and the List Keep/Remove Matches, Name Matches and NBT Matches pieces count them. NBT Matches also counts turning compound, list and array values into text, one per character. Going past it stops the spell with an error")
+                    .translation("psitweaks.configuration.spells.pattern_matching.max_comparisons_per_cast")
+                    .defineInRange("maxComparisonsPerCast", 10_000_000L, 1L, Long.MAX_VALUE);
+
+            builder.pop(); // pattern_matching カテゴリ終了
+
             // --- 放射線注入 ---
-            builder.comment("Radiation Injection Settings")
-                    .translation("psitweaks.configuration.spells.radiation_injection")
-                    .push("radiation_injection");
+            if (com.moratan251.psitweaks.common.compat.MekanismCompat.RADIATION_INJECTION_ENABLED) {
+                builder.comment("Radiation Injection Settings")
+                        .translation("psitweaks.configuration.spells.radiation_injection")
+                        .push("radiation_injection");
 
-            radiationInjectionMultiplier = builder
-                    .comment("作動式: 放射線注入 の被ばく量倍率",
-                            "Radiation amount multiplier for Trick: Radiation Injection")
-                    .translation("psitweaks.configuration.spells.radiation_injection.radiation_multiplier")
-                    .defineInRange("radiationMultiplier", 1.0, 0.0, 1000000.0);
+                radiationInjectionMultiplier = builder
+                        .comment("作動式: 放射線注入 の被ばく量倍率",
+                                "Radiation amount multiplier for Trick: Radiation Injection")
+                        .translation("psitweaks.configuration.spells.radiation_injection.radiation_multiplier")
+                        .defineInRange("radiationMultiplier", 1.0, 0.0, 1000000.0);
 
-            builder.pop(); // radiation_injection カテゴリ終了
+                builder.pop(); // radiation_injection カテゴリ終了
+            } else {
+                radiationInjectionMultiplier = null;
+            }
 
             // --- ギロチン ---
             builder.comment("Guillotine Settings")
@@ -196,6 +370,136 @@ public class PsitweaksConfig {
                     .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
 
             builder.pop(); // guillotine カテゴリ終了
+
+            // --- 連鎖電光 ---
+            builder.comment("Chain Lightning Settings")
+                    .translation("psitweaks.configuration.spells.chain_lightning")
+                    .push("chain_lightning");
+
+            chainLightningDamageMultiplier = builder
+                    .comment("作動式: 連鎖電光 のダメージ倍率",
+                            "Damage multiplier for Trick: Chain Lightning")
+                    .translation("psitweaks.configuration.spells.chain_lightning.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // chain_lightning カテゴリ終了
+
+            // --- 地雷原 ---
+            builder.comment("Mine Genesis Settings")
+                    .translation("psitweaks.configuration.spells.mine_genesis")
+                    .push("mine_genesis");
+
+            mineGenesisDamageMultiplier = builder
+                    .comment("作動式: 地雷原 のダメージ倍率",
+                            "Damage multiplier for Trick: Mine Genesis")
+                    .translation("psitweaks.configuration.spells.mine_genesis.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // mine_genesis カテゴリ終了
+
+            // --- 爆裂 ---
+            builder.comment("Burst Settings")
+                    .translation("psitweaks.configuration.spells.burst")
+                    .push("burst");
+
+            burstDamageMultiplier = builder
+                    .comment("作動式: 爆裂 のダメージ倍率",
+                            "Damage multiplier for Trick: Burst")
+                    .translation("psitweaks.configuration.spells.burst.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // burst カテゴリ終了
+
+            // --- エア・ブリット ---
+            builder.comment("Air Bullet Settings")
+                    .translation("psitweaks.configuration.spells.air_bullet")
+                    .push("air_bullet");
+
+            airBulletDamageMultiplier = builder
+                    .comment("作動式: エア・ブリット のダメージ倍率",
+                            "Damage multiplier for Trick: Air Bullet")
+                    .translation("psitweaks.configuration.spells.air_bullet.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // air_bullet カテゴリ終了
+
+            // --- サイ・ブリット ---
+            builder.comment("Psi Bullet Settings")
+                    .translation("psitweaks.configuration.spells.psi_bullet")
+                    .push("psi_bullet");
+
+            psiBulletDamageMultiplier = builder
+                    .comment("作動式: サイ・ブリット のダメージ倍率（魔法式オブジェクトの耐久値を減らす量には掛からない）",
+                            "Damage multiplier for Trick: Psi Bullet (not applied to the integrity it removes from SpellGram objects)")
+                    .translation("psitweaks.configuration.spells.psi_bullet.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // psi_bullet カテゴリ終了
+
+            // --- 術式解体 ---
+            builder.comment("Gram Demolition Settings")
+                    .translation("psitweaks.configuration.spells.gram_demolition")
+                    .push("gram_demolition");
+
+            gramDemolitionDamageMultiplier = builder
+                    .comment("作動式: 術式解体 のダメージ倍率（魔法式オブジェクトの耐久値を減らす量には掛からない）",
+                            "Damage multiplier for Trick: Gram Demolition (not applied to the integrity it removes from SpellGram objects)")
+                    .translation("psitweaks.configuration.spells.gram_demolition.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // gram_demolition カテゴリ終了
+
+            // --- ダンシングブレイズ ---
+            builder.comment("Dancing Blades Settings")
+                    .translation("psitweaks.configuration.spells.dancing_blades")
+                    .push("dancing_blades");
+
+            dancingBladesDamageMultiplier = builder
+                    .comment("作動式: ダンシングブレイズ のダメージ倍率",
+                            "Damage multiplier for Trick: Dancing Blades")
+                    .translation("psitweaks.configuration.spells.dancing_blades.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // dancing_blades カテゴリ終了
+
+            // --- 疑似隕石 ---
+            builder.comment("Pseudo Meteor Settings")
+                    .translation("psitweaks.configuration.spells.pseudo_meteor")
+                    .push("pseudo_meteor");
+
+            pseudoMeteorDamageMultiplier = builder
+                    .comment("作動式: 疑似隕石 のダメージ倍率",
+                            "Damage multiplier for Trick: Pseudo Meteor")
+                    .translation("psitweaks.configuration.spells.pseudo_meteor.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // pseudo_meteor カテゴリ終了
+
+            // --- マイクロブラックホール ---
+            builder.comment("Micro Black Hole Settings")
+                    .translation("psitweaks.configuration.spells.micro_black_hole")
+                    .push("micro_black_hole");
+
+            microBlackHoleDamageMultiplier = builder
+                    .comment("作動式: マイクロブラックホール のダメージ倍率",
+                            "Damage multiplier for Trick: Micro Black Hole")
+                    .translation("psitweaks.configuration.spells.micro_black_hole.damage_multiplier")
+                    .defineInRange("damageMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // micro_black_hole カテゴリ終了
+
+            // --- 障壁 ---
+            builder.comment("Barrier Settings")
+                    .translation("psitweaks.configuration.spells.barrier")
+                    .push("barrier");
+
+            barrierShieldMultiplier = builder
+                    .comment("作動式: 障壁 のシールド量倍率（威力1あたり10 × この倍率）",
+                            "Shield amount multiplier for Trick: Barrier (10 per Power, times this value)")
+                    .translation("psitweaks.configuration.spells.barrier.shield_multiplier")
+                    .defineInRange("shieldMultiplier", 1.0, MIN_DAMAGE_MULTIPLIER, MAX_DAMAGE_MULTIPLIER);
+
+            builder.pop(); // barrier カテゴリ終了
 
             builder.pop(); // spells カテゴリ終了
 
@@ -257,6 +561,127 @@ public class PsitweaksConfig {
                     .defineInRange("gasBurningGeneratorEnergyCapacity", 2000000, -1L, Long.MAX_VALUE);
 
             builder.pop(); // mekanism カテゴリ終了
+
+            builder.comment("Autonomous Caster Settings (requires Mekanism)")
+                    .translation("psitweaks.configuration.autonomous_caster")
+                    .push("autonomousCaster");
+
+            autonomousCasterPsiCapacity = builder
+                    .comment("自律詠唱機の内部Psi容量",
+                            "Internal Psi capacity of the Autonomous Caster")
+                    .translation("psitweaks.configuration.autonomous_caster.psi_capacity")
+                    .defineInRange("psiCapacity", 10_000, 1, 10_000_000);
+
+            autonomousCasterEchoPerOperation = builder
+                    .comment("1回のPsi回復で消費する気化サイオニックエコー量（mB）",
+                            "Psionic Echo Gas consumed by one Psi recovery operation (mB)")
+                    .translation("psitweaks.configuration.autonomous_caster.echo_per_operation")
+                    .defineInRange("echoPerOperation", 25, 1, 1_000_000);
+
+            autonomousCasterPsiPerOperation = builder
+                    .comment("1回のPsi回復で得られるPsi量（1tickに1回）",
+                            "Psi restored by one recovery operation (one operation per tick)")
+                    .translation("psitweaks.configuration.autonomous_caster.psi_per_operation")
+                    .defineInRange("psiPerOperation", 25, 1, 1_000_000);
+
+            autonomousCasterEchoTankCapacity = builder
+                    .comment("気化サイオニックエコータンクの容量（mB）。変更は機械の再読み込み後に反映されます",
+                            "Psionic Echo Gas tank capacity (mB). Applies after the machine is reloaded")
+                    .translation("psitweaks.configuration.autonomous_caster.echo_tank_capacity")
+                    .defineInRange("echoTankCapacity", 8_000L, 1L, 1_000_000_000L);
+
+            autonomousCasterMinCastInterval = builder
+                    .comment("詠唱間隔の下限（tick）。4未満にはできません",
+                            "Minimum cast interval in ticks. Cannot be lower than 4")
+                    .translation("psitweaks.configuration.autonomous_caster.min_cast_interval")
+                    .defineInRange("minCastInterval", 4, 4, 72_000);
+
+            autonomousCasterDefaultCastInterval = builder
+                    .comment("新しく設置した自律詠唱機の詠唱間隔（tick）",
+                            "Cast interval for newly placed Autonomous Casters (ticks)")
+                    .translation("psitweaks.configuration.autonomous_caster.default_cast_interval")
+                    .defineInRange("defaultCastInterval", 10, 4, 72_000);
+
+            autonomousCasterCastVolume = builder
+                    .comment("詠唱音の音量。0で無音",
+                            "Cast sound volume. 0 is silent")
+                    .translation("psitweaks.configuration.autonomous_caster.cast_volume")
+                    .defineInRange("castVolume", 0.0D, 0.0D, 1.0D);
+
+            autonomousCasterLogCapacity = builder
+                    .comment("作動ログに保持するエントリ数",
+                            "Number of entries kept in the operation log")
+                    .translation("psitweaks.configuration.autonomous_caster.log_capacity")
+                    .defineInRange("logCapacity", 100, 10, 1_000);
+
+            autonomousCasterMaxLogMessageLength = builder
+                    .comment("作動ログ1件あたりの最大文字数。超えた分は省略されます",
+                            "Maximum characters per operation log entry. Longer messages are truncated")
+                    .translation("psitweaks.configuration.autonomous_caster.max_log_message_length")
+                    .defineInRange("maxLogMessageLength", 2_048, 64, 32_767);
+
+            autonomousCasterUpgradePotency = builder
+                    .comment("演算規模アップグレードで上がる内蔵CADの規模",
+                            "Potency added by the Calculation Potency Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_potency")
+                    .defineInRange("upgradePotency", 500, 0, 100_000);
+
+            autonomousCasterUpgradeEfficiency = builder
+                    .comment("演算効率アップグレードで上がる内蔵CADの効率",
+                            "Efficiency added by the Calculation Efficiency Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_efficiency")
+                    .defineInRange("upgradeEfficiency", 50, 0, 10_000);
+
+            autonomousCasterUpgradeComplexity = builder
+                    .comment("オーバークロックアップグレードで上がる内蔵CADの複雑性",
+                            "Complexity added by the Overclock Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_complexity")
+                    .defineInRange("upgradeComplexity", 15, 0, 10_000);
+
+            autonomousCasterUpgradeProjection = builder
+                    .comment("マルチステップアップグレードで上がる内蔵CADの作動量",
+                            "Projection added by the Multi-Step Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_projection")
+                    .defineInRange("upgradeProjection", 3, 0, 1_000);
+
+            autonomousCasterUpgradeMemory = builder
+                    .comment("メモリアップグレードで上がる内蔵CADのメモリ",
+                            "Memory added by the Memory Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_memory")
+                    .defineInRange("upgradeMemory", 7, 0, 200);
+
+            autonomousCasterUpgradePsiCapacity = builder
+                    .comment("サイオン容量アップグレードで増える内部Psi容量",
+                            "Internal Psi capacity added by the Psyon Capacity Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_psi_capacity")
+                    .defineInRange("upgradePsiCapacity", 5_000, 0, 10_000_000);
+
+            autonomousCasterUpgradeConversionSpeed = builder
+                    .comment("サイオン変換速度アップグレードで増える、1tickに回復するPsi",
+                            "Psi per tick added to the recovery by the Psyon Conversion Speed Upgrade")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_conversion_speed")
+                    .defineInRange("upgradeConversionSpeed", 10, 0, 1_000_000);
+
+            autonomousCasterUpgradeConversionEfficiency = builder
+                    .comment("サイオン変換効率アップグレードで減る、Psi 1あたりの気化サイオニックエコー消費量の割合（0.3で-30%）。0.9まで",
+                            "Share of the Psionic Echo Gas per Psi saved by the Psyon Conversion Efficiency Upgrade (0.3 is -30%). Up to 0.9")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_conversion_efficiency")
+                    .defineInRange("upgradeConversionEfficiency", 0.3D, 0.0D, 0.9D);
+
+            autonomousCasterUpgradeInterference = builder
+                    .comment("事象干渉力アップグレードで詠唱主体の事象干渉力に足す値（0.3で+30%）",
+                            "Phenomenon Interference added to the machine's caster by the Phenomenon Interference Upgrade (0.3 is +30%)")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_interference")
+                    .defineInRange("upgradeInterference", 0.3D, 0.0D, 100.0D);
+
+            // 上限は、射程（基本 32）とレイキャストの長さがサードアイデバイスのレイキャスト（256）を超えない値にする。
+            autonomousCasterUpgradeRange = builder
+                    .comment("干渉距離アップグレードで延びる、機械が詠唱する術式の射程（ブロック）。基本の射程は32です",
+                            "Spell range (blocks) added by the Interference Range Upgrade. The base range is 32")
+                    .translation("psitweaks.configuration.autonomous_caster.upgrade_range")
+                    .defineInRange("upgradeRange", 32, 0, 224);
+
+            builder.pop(); // autonomousCaster カテゴリ終了
 
             builder.comment("Ideaspace Storage Settings")
                     .translation("psitweaks.configuration.idea_storage")

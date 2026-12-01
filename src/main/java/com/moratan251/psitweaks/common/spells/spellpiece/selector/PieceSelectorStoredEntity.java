@@ -1,6 +1,8 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.selector;
 
 import com.moratan251.psitweaks.api.PsitweaksPlainValues;
+import com.moratan251.psitweaks.common.caster.CasterIds;
+import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 import com.moratan251.psitweaks.common.spells.memory.CadPlainMemory;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -39,7 +41,7 @@ public class PieceSelectorStoredEntity extends PieceSelector {
         super.addToMetadata(meta);
         Double numberVal = (Double) getParamEvaluation(number);
         if (numberVal != null && numberVal > 0D && numberVal == numberVal.intValue()) {
-            meta.addStat(EnumSpellStat.POTENCY, numberVal.intValue() * 6);
+            meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(numberVal * 6.0));
         } else {
             throw new SpellCompilationException("psi.spellerror.nonpositiveinteger", x, y);
         }
@@ -57,11 +59,15 @@ public class PieceSelectorStoredEntity extends PieceSelector {
             return null;
         }
 
+        Entity entity;
         try {
             UUID uuid = UUID.fromString(uuidStr);
-            return ((ServerLevel) context.caster.level()).getEntity(uuid);
+            entity = CasterIds.find((ServerLevel) context.caster.level(), uuid);
         } catch (Exception e) {
             return null;
         }
+        // ほかの取得子と同じく術式の射程の中だけで見つかる。射程の外まで取れると、位置・持ち物・NBT を読む演算子で
+        // 同じ次元のどこにいる相手でも追えてしまう（サードアイデバイスを着けていれば今までどおり遠くも取れる）。
+        return entity != null && context.isInRadius(entity) ? entity : null;
     }
 }

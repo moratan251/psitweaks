@@ -6,9 +6,13 @@
   "mixins": [],
   "client": [
     "client.GuiButtonSpellPieceBookmarkMixin",
+    "client.GuiButtonSpellPieceEnglishNameMixin",
+    "client.GuiButtonSpellPieceRecentMixin",
+    "client.GuiButtonSpellPieceSortMixin",
     "client.GuiProgrammerOverlayInputMixin",
-    "client.PiecePanelWidgetBookmarkMixin",
-    "client.PiecePanelWidgetEnglishSearchMixin"
+    "client.GuiProgrammerSpellNameSyncMixin",
+    "client.PiecePanelWidgetEnglishSearchMixin",
+    "client.PiecePanelWidgetTabMixin"
   ],
   "injectors": { "defaultRequire": 1 },
   "overwrites": { "requireAnnotations": true }

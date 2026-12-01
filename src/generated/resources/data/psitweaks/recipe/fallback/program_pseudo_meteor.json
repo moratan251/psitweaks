@@ -1,0 +1,46 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "psitweaks:program_blank"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:fire_charge"
+    },
+    {
+      "item": "minecraft:fire_charge"
+    },
+    {
+      "item": "minecraft:magma_block"
+    },
+    {
+      "item": "psitweaks:heavy_psimetal"
+    },
+    {
+      "item": "psitweaks:heavy_psimetal"
+    },
+    {
+      "item": "psitweaks:antinite_ingot"
+    },
+    {
+      "item": "psitweaks:antinite_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "psitweaks:program_pseudo_meteor"
+  }
+}

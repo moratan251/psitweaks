@@ -33,6 +33,15 @@ public class PsitweaksBlockStateProvider implements DataProvider {
                 blockStatePathProvider.json(connector)));
         // Empty geometry, no textures. The block renders only Psi particles.
         futures.add(DataProvider.saveStable(output, new JsonObject(), blockModelPathProvider.json(connector)));
+        // Mob-head style: the block entity renderer draws it, so use the vanilla skull models like the vanilla heads.
+        ResourceLocation skullModel = ResourceLocation.withDefaultNamespace("block/skull");
+        futures.add(DataProvider.saveStable(output, simpleBlockState(skullModel),
+                blockStatePathProvider.json(Psitweaks.location("magicians_head"))));
+        futures.add(DataProvider.saveStable(output, simpleBlockState(skullModel),
+                blockStatePathProvider.json(Psitweaks.location("magicians_wall_head"))));
+        futures.add(DataProvider.saveStable(output,
+                parentItemModel(ResourceLocation.withDefaultNamespace("item/template_skull")),
+                itemModelPathProvider.json(Psitweaks.location("magicians_head"))));
 
         for (PsitweaksDatagenBlocks.GeneratedBlock block : PsitweaksDatagenBlocks.blocks()) {
             if ("transcendent_universal_cable".equals(block.id())) {
@@ -43,6 +52,25 @@ public class PsitweaksBlockStateProvider implements DataProvider {
                         transcendentCableBlockModel(),
                         blockModelPathProvider.json(Psitweaks.location("transmitter/small/universal_cable/transcendent"))));
                 futures.add(DataProvider.saveStable(output, parentItemModel(model), itemModelPathProvider.json(id)));
+                continue;
+            }
+            if ("zone_feeder".equals(block.id())) {
+                // 送っている間（active）は光る面に変える。上が避雷針の面、下が受け口の面。
+                ResourceLocation id = Psitweaks.location(block.id());
+                JsonObject state = new JsonObject();
+                JsonObject variants = new JsonObject();
+                JsonObject idle = new JsonObject();
+                idle.addProperty("model", Psitweaks.location("block/zone_feeder").toString());
+                JsonObject active = new JsonObject();
+                active.addProperty("model", Psitweaks.location("block/zone_feeder_active").toString());
+                variants.add("active=false", idle);
+                variants.add("active=true", active);
+                state.add("variants", variants);
+                futures.add(DataProvider.saveStable(output, state, blockStatePathProvider.json(id)));
+                futures.add(DataProvider.saveStable(output, zoneFeederModel(false), blockModelPathProvider.json(id)));
+                futures.add(DataProvider.saveStable(output, zoneFeederModel(true),
+                        blockModelPathProvider.json(Psitweaks.location("zone_feeder_active"))));
+                futures.add(DataProvider.saveStable(output, blockItemModel(block.id()), itemModelPathProvider.json(id)));
                 continue;
             }
             if ("transcendent_energy_cube".equals(block.id())) {
@@ -56,6 +84,12 @@ public class PsitweaksBlockStateProvider implements DataProvider {
                 continue;
             }
             ResourceLocation id = Psitweaks.location(block.id());
+            if (block.customModel()) {
+                String modelPath = "machine/" + block.id();
+                futures.add(DataProvider.saveStable(output, machineBlockState(modelPath), blockStatePathProvider.json(id)));
+                futures.add(DataProvider.saveStable(output, blockItemModel(modelPath), itemModelPathProvider.json(id)));
+                continue;
+            }
             futures.add(DataProvider.saveStable(output,
                     block.machine() ? machineBlockState(block.id()) : blockState(block.id()),
                     blockStatePathProvider.json(id)));
@@ -98,6 +132,18 @@ public class PsitweaksBlockStateProvider implements DataProvider {
         variants.add("", defaultVariant);
         root.add("variants", variants);
 
+        return root;
+    }
+
+    private static JsonObject zoneFeederModel(boolean active) {
+        JsonObject root = new JsonObject();
+        JsonObject textures = new JsonObject();
+        String suffix = active ? "_active" : "";
+        root.addProperty("parent", "minecraft:block/cube_bottom_top");
+        textures.addProperty("side", Psitweaks.location("block/zone_feeder/side" + suffix).toString());
+        textures.addProperty("top", Psitweaks.location("block/zone_feeder/top" + suffix).toString());
+        textures.addProperty("bottom", Psitweaks.location("block/zone_feeder/bottom").toString());
+        root.add("textures", textures);
         return root;
     }
 

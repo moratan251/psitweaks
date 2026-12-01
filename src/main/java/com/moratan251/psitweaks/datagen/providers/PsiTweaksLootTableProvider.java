@@ -3,6 +3,7 @@ package com.moratan251.psitweaks.datagen.providers;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.items.PsitweaksDataComponents;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +19,9 @@ import net.minecraft.world.level.ItemLike;
 public class PsiTweaksLootTableProvider implements DataProvider {
     /** Mekanism machines: the dropped item keeps the machine's contents and settings, as Mekanism's own machines do. */
     private static final Set<String> MEKANISM_MACHINES = Set.of("sculk_eroder", "program_researcher", "material_mutator",
-            "psionic_generator", "transcendent_energy_cube");
+            "psionic_generator", "transcendent_energy_cube", "autonomous_caster");
+    /** Other blocks registered only with Mekanism ({@code PsitweaksMekanismBlocks}). */
+    private static final Set<String> MEKANISM_BLOCKS = Set.of("transcendent_universal_cable");
     /** The components Mekanism's machine loot tables copy from the block entity; ones a machine lacks are skipped. */
     private static final List<String> MEKANISM_MACHINE_COMPONENTS = List.of("mekanism:ejector", "mekanism:owner",
             "mekanism:redstone_control", "mekanism:security", "mekanism:side_config", "mekanism:upgrades", "mekanism:energy",
@@ -37,10 +40,22 @@ public class PsiTweaksLootTableProvider implements DataProvider {
         for (PsitweaksDatagenBlocks.GeneratedBlock block : PsitweaksDatagenBlocks.blocks()) {
             JsonObject lootTable = switch (block.id()) {
                 case "ore_antinite" -> oreDrop(block.id(), PsitweaksItems.RAW_ANTINITE);
-                default -> MEKANISM_MACHINES.contains(block.id()) ? dropMekanismMachine(block.id()) : dropSelf(block.id());
+                case "zone_feeder" -> dropWithComponents(block.id(), PsitweaksDataComponents.ZONE_FEEDER_ENERGY.getId().toString());
+                // The Mekanism machines only exist with Mekanism; skip their tables otherwise instead of failing to parse them.
+                case "autonomous_caster" -> RecipeConditionHelper.requireMod(
+                        dropMekanismMachine(block.id(), PsitweaksDataComponents.AUTONOMOUS_CASTER_PSI.getId().toString(),
+                                PsitweaksDataComponents.AUTONOMOUS_CASTER_SETTINGS.getId().toString(),
+                                PsitweaksDataComponents.AUTONOMOUS_CASTER_MEMORY.getId().toString()), "mekanism");
+                default -> MEKANISM_MACHINES.contains(block.id())
+                        ? RecipeConditionHelper.requireMod(dropMekanismMachine(block.id()), "mekanism")
+                        : MEKANISM_BLOCKS.contains(block.id())
+                        ? RecipeConditionHelper.requireMod(dropSelf(block.id()), "mekanism")
+                        : dropSelf(block.id());
             };
             futures.add(DataProvider.saveStable(output, lootTable, pathProvider.json(Psitweaks.location("blocks/" + block.id()))));
         }
+        // The wall head drops this table too (lootFrom), like the vanilla wall heads.
+        futures.add(DataProvider.saveStable(output, dropSelf("magicians_head"), pathProvider.json(Psitweaks.location("blocks/magicians_head"))));
 
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
@@ -67,7 +82,27 @@ public class PsiTweaksLootTableProvider implements DataProvider {
         return table;
     }
 
-    private static JsonObject dropMekanismMachine(String blockId) {
+    /** ブロック自身を落とし、ブロックエンティティの {@code components} をアイテムへ写す。 */
+    private static JsonObject dropWithComponents(String blockId, String... components) {
+        JsonObject table = dropSelf(blockId);
+        JsonObject entry = table.getAsJsonArray("pools").get(0).getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject();
+        JsonArray functions = new JsonArray();
+        JsonObject copyComponents = new JsonObject();
+        JsonArray include = new JsonArray();
+
+        copyComponents.addProperty("function", "minecraft:copy_components");
+        copyComponents.addProperty("source", "block_entity");
+        for (String component : components) {
+            include.add(component);
+        }
+        copyComponents.add("include", include);
+        functions.add(copyComponents);
+        entry.add("functions", functions);
+
+        return table;
+    }
+
+    private static JsonObject dropMekanismMachine(String blockId, String... extraComponents) {
         JsonObject table = dropSelf(blockId);
         JsonObject entry = table.getAsJsonArray("pools").get(0).getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject();
         JsonArray functions = new JsonArray();
@@ -81,6 +116,9 @@ public class PsiTweaksLootTableProvider implements DataProvider {
         copyComponents.addProperty("function", "minecraft:copy_components");
         copyComponents.addProperty("source", "block_entity");
         MEKANISM_MACHINE_COMPONENTS.forEach(include::add);
+        for (String component : extraComponents) {
+            include.add(component);
+        }
         copyComponents.add("include", include);
         functions.add(copyComponents);
         entry.add("functions", functions);

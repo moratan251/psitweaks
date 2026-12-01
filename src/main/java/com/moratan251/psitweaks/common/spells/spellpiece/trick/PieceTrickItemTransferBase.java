@@ -1,21 +1,18 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
-import com.moratan251.psitweaks.client.spells.ModeOverlayRenderer;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.item.SpellItemFilters;
 import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import com.moratan251.psitweaks.common.spells.mode.ModeConfigurableSpellPiece;
 import com.moratan251.psitweaks.common.spells.param.ParamSpellItemFilter;
 import com.moratan251.psitweaks.common.spells.param.ParamString;
-import com.moratan251.psitweaks.common.spells.util.WildcardStringMatcher;
+import com.moratan251.psitweaks.common.spells.util.ResourcePattern;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOptions;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -55,7 +53,7 @@ public abstract class PieceTrickItemTransferBase extends PieceTrick implements M
 
     private static final String TAG_MODE = "psitweaksMode";
     private static final String ERROR_NULL_ITEM = "psitweaks.spellerror.nullitem";
-    private static final String ERROR_ACCESS_DENIED = "psitweaks.spellerror.accessdenyed";
+    private static final String ERROR_ACCESS_DENIED = "psitweaks.spellerror.access_denied";
     private static final List<PsitweaksModeOption> MODES = List.of(PsitweaksModeOptions.STRING,
             PsitweaksModeOptions.ITEM, PsitweaksModeOptions.ITEM_STRICT);
 
@@ -101,10 +99,6 @@ public abstract class PieceTrickItemTransferBase extends PieceTrick implements M
         Map<String, SpellParam.Side> savedSides = saveParamSides();
         mode = nextMode;
         rebuildParams(savedSides);
-    }
-
-    public void drawAdditional(PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        ModeOverlayRenderer.drawModeOverlay(poseStack, bufferSource, light, getModeOption());
     }
 
     @Override
@@ -247,6 +241,15 @@ public abstract class PieceTrickItemTransferBase extends PieceTrick implements M
         return event.isCanceled() || event.getUseBlock() == TriState.FALSE;
     }
 
+    /**
+     * Asks protection mods whether the caster may interact with the entity by posting a right-click equivalent
+     * event. Canceled means protected.
+     */
+    public static boolean isProtectedFromInteraction(Player caster, Entity entity) {
+        return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(caster, InteractionHand.MAIN_HAND, entity))
+                .isCanceled();
+    }
+
     private Predicate<ItemStack> buildFilter(SpellContext context) throws SpellRuntimeException {
         if (isItemMode()) {
             // Item List も受け付ける(いずれかに一致)。値は Item とは限らないため型を決めずに読む
@@ -263,12 +266,8 @@ public abstract class PieceTrickItemTransferBase extends PieceTrick implements M
         if (typeVal == null || typeVal.isEmpty()) {
             return stack -> true;
         }
-        WildcardStringMatcher matcher = WildcardStringMatcher.compile(typeVal);
-        boolean matchFullId = typeVal.indexOf(':') >= 0;
-        return stack -> {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            return matcher.matches(matchFullId ? id.toString() : id.getPath());
-        };
+        Predicate<ResourceLocation> ids = ResourcePattern.filter(typeVal, BuiltInRegistries.ITEM);
+        return stack -> ids.test(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private int resolveLimit(SpellContext context) throws SpellRuntimeException {

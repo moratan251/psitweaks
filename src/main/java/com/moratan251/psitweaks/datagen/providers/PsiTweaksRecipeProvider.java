@@ -4,9 +4,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.blocks.PsitweaksBlocks;
+import com.moratan251.psitweaks.common.caster.AutonomousCasterUpgrade;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.items.PsitweaksMekanismItems;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+import vazkii.psi.common.item.base.ModCADComponents;
 import vazkii.psi.common.item.base.ModItems;
 
 public class PsiTweaksRecipeProvider implements DataProvider {
@@ -38,7 +41,7 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                 List.of("AUA"),
                 Map.of(
                         'A', ingredientItem(PsitweaksItems.ALLOY_PSION),
-                        'U', ingredientItem(MekanismItems.ULTIMATE_CONTROL_CIRCUIT)
+                        'U', ingredientItem(MekanismItems.ELITE_CONTROL_CIRCUIT)
                 ),
                 PsitweaksItems.PSIONIC_CONTROL_CIRCUIT, 1));
         recipe(recipes, "echo_control_circuit", shaped(
@@ -122,7 +125,7 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                 ingredientItem(Items.ECHO_SHARD),
                 PsitweaksItems.PSIONIC_ECHO,
                 "psitweaks:trick_supreme_infusion",
-                ModItems.cadAssemblyPsimetal.get()));
+                PsitweaksItems.CAD_ASSEMBLY_FLASHMETAL));
         recipe(recipes, "incomplete_heavy_psimetal_assembly", shaped(
                 List.of("III", "  I"),
                 Map.of('I', ingredientItem(PsitweaksItems.HEAVY_PSIMETAL)),
@@ -275,6 +278,26 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                         'A', ingredientItem(Blocks.ANVIL)
                 ),
                 PsitweaksBlocks.CAD_DISASSEMBLER.get(), 1));
+        // 領域給電機: FE をためるブロックなので、エネルギータブレットを材料に入れる（Mekanism がなければ代わりのレシピ）。
+        recipe(recipes, "zone_feeder", shaped(
+                List.of(" L ", "PGP", "CRC"),
+                Map.of(
+                        'L', ingredientItem(Items.LIGHTNING_ROD),
+                        'P', ingredientItem(ModItems.psimetal.get()),
+                        'G', ingredientItem(ModItems.psigem.get()),
+                        'C', ingredientItem(Items.COPPER_BLOCK),
+                        'R', ingredientItem(MekanismItems.ENERGY_TABLET)
+                ),
+                PsitweaksBlocks.ZONE_FEEDER.get(), 1));
+        recipe(recipes, "zone_receiver", shaped(
+                List.of(" L ", "CPC", " R "),
+                Map.of(
+                        'L', ingredientItem(Items.LIGHTNING_ROD),
+                        'C', ingredientItem(Items.COPPER_INGOT),
+                        'P', ingredientItem(ModItems.psimetal.get()),
+                        'R', ingredientItem(Items.REDSTONE)
+                ),
+                PsitweaksItems.ZONE_RECEIVER, 1));
         recipe(recipes, "program_researcher", shaped(
                 List.of("PCP", "CGC", "PCP"),
                 Map.of(
@@ -311,6 +334,17 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                         'T', ingredientItem(MekanismItems.ENERGY_TABLET)
                 ),
                 PsitweaksMekanismBlocks.PSIONIC_GENERATOR.get(), 1));
+        recipe(recipes, "autonomous_caster", shaped(
+                List.of("ABA", "CDC", "AEA"),
+                Map.of(
+                        'A', ingredientItem(PsitweaksItems.HYPOSTASIS_CONTROL_CIRCUIT),
+                        'B', ingredientItem(PsitweaksItems.CAD_ASSEMBLY_PSYCHEONIC_METAL),
+                        'C', ingredientItem(PsitweaksItems.NANO_REACTOR),
+                        'D', ingredientItem(PsitweaksBlocks.SPELLMACHINERY_CASING),
+                        'E', ingredientItem(MekanismItems.ROBIT)
+                ),
+                PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.get(), 1));
+        addAutonomousCasterUpgradeRecipes(recipes);
         recipe(recipes, "transcendent_universal_cable", shaped("redstone",
                 List.of("APA", "PNP", "APA"),
                 Map.of(
@@ -418,7 +452,7 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                 List.of("AEA", "AMA", "NNN"),
                 Map.of(
                         'A', ingredientItem(PsitweaksItems.ALLOY_HYPOSTASIS),
-                        'E', ingredientItem(PsitweaksItems.MAGICIANS_BRAIN),
+                        'E', ingredientItem(PsitweaksItems.MAGICIANS_HEAD),
                         'M', ingredientItem(MekanismItems.MODULE_BASE),
                         'N', ingredientItem(PsitweaksItems.PELLET_NEPTUNIUM)
                 ),
@@ -569,6 +603,14 @@ public class PsiTweaksRecipeProvider implements DataProvider {
                         'C', ingredientItem(Items.PAPER)
                 ),
                 PsitweaksItems.FILTER_CARD, 1));
+        recipe(recipes, "blade_pouch", shaped("combat",
+                List.of("ABA", "C C", "ACA"),
+                Map.of(
+                        'A', ingredientItem(Items.LEATHER),
+                        'B', ingredientItem(Items.STRING),
+                        'C', ingredientItem(ModItems.psimetal.get())
+                ),
+                PsitweaksItems.BLADE_POUCH, 1));
         recipe(recipes, "flash_charm", shaped("combat",
                 List.of(" F ", "FNF", " F "),
                 Map.of(
@@ -596,7 +638,7 @@ public class PsiTweaksRecipeProvider implements DataProvider {
         recipe(recipes, "sorcery_booster", shaped("tools",
                 List.of("CDC", "BBB", "CCC"),
                 Map.of(
-                        'B', ingredientItem(PsitweaksItems.MAGICIANS_BRAIN),
+                        'B', ingredientItem(PsitweaksItems.MAGICIANS_HEAD),
                         'C', ingredientItem(PsitweaksItems.FLASHMETAL),
                         'D', ingredientItem(PsitweaksItems.HEAVY_PSIMETAL)
                 ),
@@ -635,6 +677,29 @@ public class PsiTweaksRecipeProvider implements DataProvider {
         recipe(recipes, materialId + "_nugget_from_ingot", shapeless(
                 List.of(ingredientItem(ingot)),
                 nugget, 9));
+    }
+
+    /** 自律詠唱機のアップグレード。上下にガラス、左右に位格合金、中央に種類ごとの素材。 */
+    private static void addAutonomousCasterUpgradeRecipes(Map<ResourceLocation, JsonObject> recipes) {
+        Map<AutonomousCasterUpgrade, ItemLike> materials = new EnumMap<>(AutonomousCasterUpgrade.class);
+        materials.put(AutonomousCasterUpgrade.POTENCY, PsitweaksItems.HEAVY_PSIMETAL);
+        materials.put(AutonomousCasterUpgrade.EFFICIENCY, PsitweaksItems.ANTINITE_INGOT);
+        materials.put(AutonomousCasterUpgrade.COMPLEXITY, PsitweaksItems.CAD_CORE_ULTRACLOCKED);
+        materials.put(AutonomousCasterUpgrade.PROJECTION, PsitweaksItems.CAD_CORE_ABSORPTIVE);
+        materials.put(AutonomousCasterUpgrade.MEMORY, ModCADComponents.cadSocketHuge.get());
+        materials.put(AutonomousCasterUpgrade.PSI_CAPACITY, PsitweaksItems.CAD_BATTERY_QUANTUM);
+        materials.put(AutonomousCasterUpgrade.CONVERSION_SPEED, PsitweaksItems.NANO_REACTOR);
+        materials.put(AutonomousCasterUpgrade.CONVERSION_EFFICIENCY, PsitweaksItems.DIMENSIONAL_CRYSTAL);
+        materials.put(AutonomousCasterUpgrade.INTERFERENCE, PsitweaksItems.SORCERY_BOOSTER);
+        materials.put(AutonomousCasterUpgrade.RANGE, PsitweaksItems.INTERFERENCE_RANGE_EXTENDER);
+        materials.forEach((upgrade, material) -> recipe(recipes, upgrade.itemId(), shaped(
+                List.of(" G ", "AMA", " G "),
+                Map.of(
+                        'G', ingredientTag("c:glass_blocks/colorless"),
+                        'A', ingredientItem(PsitweaksItems.ALLOY_HYPOSTASIS),
+                        'M', ingredientItem(material)
+                ),
+                PsitweaksMekanismItems.autonomousCasterUpgrade(upgrade).get(), 1)));
     }
 
     private static void addSpellBulletRecipes(Map<ResourceLocation, JsonObject> recipes) {

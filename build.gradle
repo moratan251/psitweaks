@@ -63,7 +63,7 @@ neoForge {
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             //jvmArgument '-Xmx4G'
-            jvmArgument '-Xmx6G'
+            jvmArgument '-Xmx10G'
         }
 
         client2 {
@@ -94,7 +94,15 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            // Own throw-away game folder; its world is deleted before every run (see runGameTestServer below).
+            gameDirectory = project.file('run/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Start the test grid at x = z = 0 instead of a random spot up to 15M blocks away (Sable loses precision past 2^23).
+            systemProperty 'psitweaks.gametest.fixedOrigin', 'true'
+            // Run only these GameTest classes: comma-separated simple names, case-insensitive (GameTestClassFilter), e.g.
+            // -Ppsitweaks.gametest.classes=AdvancementGameTests. Unset or empty runs every test. The value is read at
+            // configuration time, so changing it only makes Gradle store a new configuration cache entry.
+            systemProperty 'psitweaks.gametest.classes', providers.gradleProperty('psitweaks.gametest.classes').getOrElse('')
         }
 
         data {
@@ -146,7 +154,7 @@ dependencies {
         runtimeOnly "curse.maven:mekanism-268560:7904058"
         runtimeOnly "curse.maven:mekanism-generators-268566:7904061"
     }
-    implementation "curse.maven:curios-309927:6529130"
+    implementation "curse.maven:curios-309927:9694505"
     implementation "curse.maven:patchouli-306770:7730942"
     implementation "curse.maven:jei-238222:6756166"
     compileOnly "curse.maven:emi-580555:8081408"
@@ -155,29 +163,42 @@ dependencies {
     // runtimeOnly "curse.maven:psionic-utilities-611991:8358809"
     implementation "com.moratan251:psitweaks-qol"
     jarJar "com.moratan251:psitweaks-qol"
-    implementation "curse.maven:mystical-agriculture-246640:8344249"
+    implementation "curse.maven:mystical-agriculture-246640:9291239"
     implementation "curse.maven:cucumber-272335:8035802"
-    implementation "curse.maven:mystical-agradditions-256247:7802027"
+    implementation "curse.maven:mystical-agradditions-256247:9041182"
 
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
 
 //    implementation "curse.maven:create-328085:7963363"
-//    implementation "maven.modrinth:create-aeronautics:YhZLrAFC"
-//    implementation "curse.maven:sable-1312371:8007005"
+//    implementation "maven.modrinth:create-aeronautics:demX2roU"
+//    implementation "maven.modrinth:sable:fg9dTRz9"
 
     compileOnly "curse.maven:create-328085:7963363"
-    compileOnly "maven.modrinth:create-aeronautics:YhZLrAFC"
-    compileOnly "curse.maven:sable-1312371:8007005"
+    // Create は開発時の実行にだけ入れる（作動式: 湿潤領域の一括洗浄の確認用）。-Ppsitweaks.includeCreateInRuns=false で外せる。
+    if (providers.gradleProperty("psitweaks.includeCreateInRuns").orElse("true").get().toBoolean()) {
+        runtimeOnly "curse.maven:create-328085:7963363"
+    }
+    compileOnly "maven.modrinth:create-aeronautics:demX2roU"
+    compileOnly "maven.modrinth:sable:fg9dTRz9"
+    // Create Aeronautics と Sable も開発時の実行にだけ入れる（作動式: 加重領域・物理推進で機体を押す確認用）。
+    // Create が要るので、Create を入れないときは入れない。-Ppsitweaks.includeAeronauticsInRuns=false で外せる。
+    if (providers.gradleProperty("psitweaks.includeCreateInRuns").orElse("true").get().toBoolean()
+            && providers.gradleProperty("psitweaks.includeAeronauticsInRuns").orElse("true").get().toBoolean()) {
+        runtimeOnly "maven.modrinth:create-aeronautics:demX2roU"
+        runtimeOnly "maven.modrinth:sable:fg9dTRz9"
+    }
 
     runtimeOnly "curse.maven:mmmmmmmmmmmm-225738:7943676"
     runtimeOnly "curse.maven:selene-499980:8031229"
     runtimeOnly "curse.maven:neat-238372:7774002"
     runtimeOnly "curse.maven:untranslated-items-401770:5574485"
+    // Jade: compiled against for the optional plugin (common/compat/PsitweaksJadePlugin) that keeps Trick: Parade's disguise.
+    compileOnly "curse.maven:jade-324717:7545219"
     runtimeOnly "curse.maven:jade-324717:7545219"
     runtimeOnly "curse.maven:worldedit-225608:5830452"
-    runtimeOnly "curse.maven:productivebees-377897:8022994"
+    runtimeOnly "curse.maven:productivebees-377897:8987967"
     runtimeOnly "curse.maven:rhino-416294:8218748"
     runtimeOnly "curse.maven:jupiter-1072905:7738312"
     runtimeOnly "curse.maven:pendulum-1562526:8654865"
@@ -187,13 +208,32 @@ dependencies {
     //runtimeOnly "curse.maven:moffs-addonapi-dynload-1242459:8290849"
     //runtimeOnly "curse.maven:psiex-1408745:8499563"
 
-    runtimeOnly "curse.maven:applied-energistics-2-223794:7027323"
+    runtimeOnly "curse.maven:applied-energistics-2-223794:9676922"
     runtimeOnly "maven.modrinth:appflux:4x40hq9D"
     runtimeOnly "curse.maven:ex-pattern-provider-892005:8511901"
     runtimeOnly "curse.maven:advancedae-1084104:7849217"
     runtimeOnly "curse.maven:glodium-957920:5821676"
     runtimeOnly "curse.maven:guideme-1173950:6223759"
     runtimeOnly "curse.maven:geckolib-388172:7023453"
+    // Ars Nouveau: checks that Trick: Dancing Blades triggers other mods' swords (Enchanter's Sword) on hit.
+    runtimeOnly "curse.maven:ars-nouveau-401955:9052154"
+    // Iron's Spells 'n Spellbooks: for designing how combat status effects interact with other magic mods.
+    // Its other requirements, GeckoLib and Curios, are declared above.
+    runtimeOnly "curse.maven:irons-spells-n-spellbooks-855414:8680204"
+    runtimeOnly "curse.maven:irons-lib-1492763:9328060"
+    runtimeOnly "curse.maven:playeranimator-658587:7389814"
+    // Immersive Engineering: for checking how spells and zones interact with its machines and items.
+    // compileOnly for the Turbulence Zone's windmill link (optional at runtime).
+    compileOnly "curse.maven:immersive-engineering-231951:6733669"
+    runtimeOnly "curse.maven:immersive-engineering-231951:6733669"
+    // Integrated Dynamics: for checking how spells and zones interact with its networks and machines.
+    // Requires Cyclops Core and Common Capabilities.
+    // Refined Storage is also needed: Integrated Dynamics ships a Refined Storage GameTest class, and NeoForge loads
+    // every GameTest class whenever GameTests are enabled (the client runs and runGameTestServer), crashing without it.
+    runtimeOnly "maven.modrinth:integrated-dynamics:qimtbFIe"
+    runtimeOnly "maven.modrinth:cyclops-core:mbABgx56"
+    runtimeOnly "maven.modrinth:common-capabilities:R9PufPlP"
+    runtimeOnly "maven.modrinth:refined-storage:lHHiI26k"
     //runtimeOnly "curse.maven:nuclearcraft-neoteric-840010:8754140"
     //runtimeOnly "curse.maven:nuclear-radiation-1148833:8745596"
 
@@ -249,6 +289,57 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+// Attack spells deal damage only through AttackRules.harm / harmByProjectile, which apply the shared hit rule.
+// This check fails when a spell, a spell's entity or a handler calls hurt() directly.
+// Run it with `./gradlew checkAttackDamageCalls`; `check` and `build` run it too.
+abstract class CheckAttackDamageCalls extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSources()
+
+    /** Files allowed to call hurt(), as path suffixes. */
+    @Input
+    abstract SetProperty<String> getAllowed()
+
+    @TaskAction
+    void checkCalls() {
+        def offenders = []
+        def allowed = getAllowed().get()
+        getSources().asFileTree.matching { include '**/*.java' }.each { file ->
+            def path = file.path.replace(File.separator, '/')
+            if (allowed.any { path.endsWith(it) }) {
+                return
+            }
+            file.readLines('UTF-8').eachWithIndex { line, i ->
+                def code = line.trim()
+                if (code =~ /\.hurt\(/ && !code.startsWith('//') && !code.startsWith('*')) {
+                    offenders << "${path}:${i + 1}: ${code}"
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("Attack spells must deal damage through AttackRules.harm or harmByProjectile. "
+                    + "Direct hurt() calls:" + System.lineSeparator() + "  "
+                    + offenders.join(System.lineSeparator() + "  "))
+        }
+    }
+}
+
+def checkAttackDamageCalls = tasks.register('checkAttackDamageCalls', CheckAttackDamageCalls) {
+    group = 'verification'
+    description = 'Fails when an attack spell calls hurt() directly instead of AttackRules.harm.'
+    sources.from('src/main/java/com/moratan251/psitweaks/common/spells',
+            'src/main/java/com/moratan251/psitweaks/common/entities',
+            'src/main/java/com/moratan251/psitweaks/common/handler')
+    allowed.addAll(
+            'common/spells/combat/AttackRules.java',      // the entry point itself
+            'common/entities/EntityTunnelerArrow.java'    // the Tunneler's arrow: an item weapon, not a spell
+    )
+}
+tasks.named('check') {
+    dependsOn checkAttackDamageCalls
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
@@ -268,5 +359,15 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// GameTests always start at x = z = 0 (GameTestServerOriginMixin), so they need a fresh superflat world every run:
+// old terrain or blocks left by earlier runs at the origin would bury the test areas.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    // Resolved here: the configuration cache does not allow script methods such as file() or delete() inside doFirst.
+    File gameTestWorld = file('run/gametest/world')
+    doFirst {
+        gameTestWorld.deleteDir()
     }
 }

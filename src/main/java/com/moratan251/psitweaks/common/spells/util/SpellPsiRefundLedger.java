@@ -43,6 +43,11 @@ public final class SpellPsiRefundLedger {
         return value instanceof SpellPsiRefundLedger ledger ? ledger : null;
     }
 
+    /** How much Psi this cast has handed back so far, to the CAD's battery and to the caster together. */
+    public int refunded() {
+        return refundedToCad + refundedToPlayer;
+    }
+
     public void refundRawCost(Player player, int rawRefundCost) {
         if (player == null || rawRefundCost <= 0 || chargedCost <= 0) {
             return;

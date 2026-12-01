@@ -82,7 +82,7 @@ public final class PsitweaksTabs {
                         output.accept(PsitweaksItems.JADE.get());
                         output.accept(PsitweaksItems.MAGATAMA.get());
                         output.accept(PsitweaksItems.ECHO_SHEET.get());
-                        output.accept(PsitweaksItems.MAGICIANS_BRAIN.get());
+                        output.accept(PsitweaksItems.MAGICIANS_HEAD.get());
                         output.accept(PsitweaksItems.PHILOSOPHERS_STONE.get());
                         output.accept(PsitweaksItems.SPELL_MAGAZINE.get());
                         output.accept(PsitweaksItems.PORTABLE_CAD_ASSEMBLER.get());
@@ -94,6 +94,7 @@ public final class PsitweaksTabs {
                         output.accept(PsitweaksItems.AUTO_CASTER_CUSTOM_TICK.get());
                         output.accept(PsitweaksItems.FLASH_CHARM.get());
                         output.accept(PsitweaksItems.FILTER_CARD.get());
+                        output.accept(PsitweaksItems.BLADE_POUCH.get());
                         output.accept(PsitweaksItems.INTERFERENCE_RANGE_EXTENDER.get());
                         output.accept(PsitweaksItems.THIRD_EYE_DEVICE.get());
                         output.accept(PsitweaksItems.SORCERY_BOOSTER.get());
@@ -118,6 +119,8 @@ public final class PsitweaksTabs {
                         output.accept(PsitweaksItems.SECONDARY_CASTER.get());
                         output.accept(PsitweaksItems.PARALLEL_CASTER.get());
                         output.accept(PsitweaksBlocks.CAD_DISASSEMBLER.get());
+                        output.accept(PsitweaksBlocks.ZONE_FEEDER.get());
+                        output.accept(PsitweaksItems.ZONE_RECEIVER.get());
                         MekanismCompat.addCreativeTabContents(output);
                         output.accept(PsitweaksBlocks.ORE_ANTINITE.get());
                         output.accept(PsitweaksBlocks.ANTINITE_BLOCK.get());
@@ -190,8 +193,10 @@ public final class PsitweaksTabs {
         output.accept(PsitweaksItems.PROGRAM_DRY_METEOR.get());
         output.accept(PsitweaksItems.PROGRAM_SUPREME_INFUSION.get());
         output.accept(PsitweaksItems.PROGRAM_MOLECULAR_DIVIDER.get());
-        if (MekanismCompat.isMekanismLoaded()) {
+        if (MekanismCompat.isRadiationInjectionEnabled()) {
             output.accept(PsitweaksItems.PROGRAM_RADIATION_INJECTION.get());
+        }
+        if (MekanismCompat.isMekanismLoaded()) {
             output.accept(PsitweaksItems.PROGRAM_RADIATION_FILTER.get());
             output.accept(PsitweaksItems.PROGRAM_CURE_RADIATION.get());
         }
@@ -202,6 +207,23 @@ public final class PsitweaksTabs {
         output.accept(PsitweaksItems.PROGRAM_SWITCH_FLEX.get());
         output.accept(PsitweaksItems.PROGRAM_MATERIAL_MUTATION.get());
         output.accept(PsitweaksItems.PROGRAM_MASS_BLOCK_BREAK.get());
+        output.accept(PsitweaksItems.PROGRAM_MASS_HARVEST.get());
+        output.accept(PsitweaksItems.PROGRAM_ENDER_CHEST.get());
         output.accept(PsitweaksItems.PROGRAM_IDEA_STORAGE.get());
+        output.accept(PsitweaksItems.PROGRAM_ZONE_MAGIC.get());
+        output.accept(PsitweaksItems.PROGRAM_ACCELERATION_ZONE.get());
+        output.accept(PsitweaksItems.PROGRAM_DECELERATION_ZONE.get());
+        if (MekanismCompat.isMekanismLoaded()) {
+            output.accept(PsitweaksItems.PROGRAM_DECONTAMINATION.get());
+            output.accept(PsitweaksItems.PROGRAM_CONTAMINATION_ZONE.get());
+        }
+        output.accept(PsitweaksItems.PROGRAM_CHAIN_LIGHTNING.get());
+        output.accept(PsitweaksItems.PROGRAM_MINE_GENESIS.get());
+        output.accept(PsitweaksItems.PROGRAM_DANCING_BLADES.get());
+        output.accept(PsitweaksItems.PROGRAM_PSEUDO_METEOR.get());
+        output.accept(PsitweaksItems.PROGRAM_BURST.get());
+        output.accept(PsitweaksItems.PROGRAM_MICRO_BLACK_HOLE.get());
+        output.accept(PsitweaksItems.PROGRAM_PARADE.get());
+        output.accept(PsitweaksItems.PROGRAM_GRAM_DEMOLITION.get());
     }
 }

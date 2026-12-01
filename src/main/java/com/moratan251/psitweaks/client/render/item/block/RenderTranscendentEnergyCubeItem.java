@@ -1,7 +1,7 @@
 package com.moratan251.psitweaks.client.render.item.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.moratan251.psitweaks.common.tier.TranscendentEnergyCubeTier;
+import com.moratan251.psitweaks.client.render.tile.RenderTranscendentEnergyCube;
 import mekanism.api.RelativeSide;
 import mekanism.client.model.ModelEnergyCore;
 import mekanism.client.render.MekanismRenderer;
@@ -56,8 +56,8 @@ public class RenderTranscendentEnergyCubeItem extends MekanismISTER {
         poseStack.translate(0, Math.sin(Math.toRadians(3.0F * tick)) / 7.0D, 0);
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(rotation));
         poseStack.mulPose(RenderEnergyCube.coreVec.rotationDegrees(36.0F + rotation));
-        core.render(poseStack, buffer, LightTexture.FULL_BRIGHT, packedOverlay,
-                TranscendentEnergyCubeTier.TRANSCENDENT.getBaseTier(), (float) energyRatio);
+        core.renderToBuffer(poseStack, buffer.getBuffer(core.RENDER_TYPE), LightTexture.FULL_BRIGHT, packedOverlay,
+                RenderTranscendentEnergyCube.coreColor((float) energyRatio));
         poseStack.popPose();
     }
 

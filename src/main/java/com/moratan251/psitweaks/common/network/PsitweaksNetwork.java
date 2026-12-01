@@ -9,8 +9,10 @@ public final class PsitweaksNetwork {
     }
 
     public static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(Psitweaks.MOD_ID).versioned("21");
+        PayloadRegistrar registrar = event.registrar(Psitweaks.MOD_ID).versioned("28");
         registrar.playToClient(MessageSpellUnlockSync.TYPE, MessageSpellUnlockSync.STREAM_CODEC, MessageSpellUnlockSync::handle);
+        registrar.playToClient(MessageMaterialMutationSync.TYPE, MessageMaterialMutationSync.STREAM_CODEC,
+                MessageMaterialMutationSync::handle);
         registrar.playToServer(MessagePortableSpellProgrammerEdit.TYPE, MessagePortableSpellProgrammerEdit.STREAM_CODEC,
                 MessagePortableSpellProgrammerEdit::handle);
         registrar.playToClient(MessageConnectorState.TYPE, MessageConnectorState.STREAM_CODEC, MessageConnectorState::handle);
@@ -24,6 +26,13 @@ public final class PsitweaksNetwork {
                 MessageFlightPsiCastEffect.STREAM_CODEC,
                 MessageFlightPsiCastEffect::handle
         );
+        registrar.playToClient(MessageSphereFlash.TYPE, MessageSphereFlash.STREAM_CODEC, MessageSphereFlash::handle);
+        registrar.playToClient(MessageLightningArcs.TYPE, MessageLightningArcs.STREAM_CODEC, MessageLightningArcs::handle);
+        registrar.playToClient(MessageMeteorNightShatter.TYPE, MessageMeteorNightShatter.STREAM_CODEC,
+                MessageMeteorNightShatter::handle);
+        registrar.playToClient(MessageRegionOutline.TYPE, MessageRegionOutline.STREAM_CODEC, MessageRegionOutline::handle);
+        registrar.playToClient(MessageSpellWarningPosition.TYPE, MessageSpellWarningPosition.STREAM_CODEC,
+                MessageSpellWarningPosition::handle);
         registrar.playToServer(
                 MessageAutoCasterCustomTickSync.TYPE,
                 MessageAutoCasterCustomTickSync.STREAM_CODEC,
@@ -33,6 +42,17 @@ public final class PsitweaksNetwork {
                 MessagePsiLinkGeneratorSettingsSync.TYPE,
                 MessagePsiLinkGeneratorSettingsSync.STREAM_CODEC,
                 MessagePsiLinkGeneratorSettingsSync::handle
+        );
+        registrar.playToServer(MessageDancingBladeThrow.TYPE, MessageDancingBladeThrow.STREAM_CODEC, MessageDancingBladeThrow::handle);
+        registrar.playToServer(
+                MessageAutonomousCasterAction.TYPE,
+                MessageAutonomousCasterAction.STREAM_CODEC,
+                MessageAutonomousCasterAction::handle
+        );
+        registrar.playToClient(
+                MessageAutonomousCasterLog.TYPE,
+                MessageAutonomousCasterLog.STREAM_CODEC,
+                MessageAutonomousCasterLog::handle
         );
         registrar.playToClient(
                 MessageIdeaStorageSync.TYPE,

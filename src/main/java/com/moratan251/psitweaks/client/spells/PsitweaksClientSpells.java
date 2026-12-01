@@ -25,6 +25,8 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("trick_hardening");
     public static final DeferredHolder<Material, Material> TRICK_BARRIER =
             registerPieceMaterial("trick_barrier");
+    public static final DeferredHolder<Material, Material> SELECTOR_BARRIER_AMOUNT =
+            registerPieceMaterial("selector_barrier_amount");
     public static final DeferredHolder<Material, Material> TRICK_INTERACT_BLOCK =
             registerPieceMaterial("trick_interact_block");
     public static final DeferredHolder<Material, Material> TRICK_FREEZE_BLOCK =
@@ -47,6 +49,8 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("selector_stored_value");
     public static final DeferredHolder<Material, Material> SELECTOR_NEARBY_SPELLGRAM =
             registerPieceMaterial("selector_nearby_spellgram");
+    public static final DeferredHolder<Material, Material> SELECTOR_AUTONOMOUS_CASTER_POSITION =
+            MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("selector_autonomous_caster_position") : null;
     public static final DeferredHolder<Material, Material> TRICK_DISPEL =
             registerPieceMaterial("trick_dispel");
     public static final DeferredHolder<Material, Material> TRICK_DISPEL_BENEFICIAL =
@@ -83,8 +87,6 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("trick_flare_circle");
     public static final DeferredHolder<Material, Material> TRICK_ICE_CIRCLE =
             registerPieceMaterial("trick_ice_circle");
-    public static final DeferredHolder<Material, Material> TRICK_SET_SPELLGRAM_FOLLOW_TARGET =
-            registerPieceMaterial("trick_set_spellgram_follow_target");
     public static final DeferredHolder<Material, Material> TRICK_DIE_FLEX =
             registerPieceMaterial("trick_die_flex");
     public static final DeferredHolder<Material, Material> TRICK_JUMP =
@@ -100,13 +102,31 @@ public final class PsitweaksClientSpells {
     public static final DeferredHolder<Material, Material> SAFETY =
             registerPieceMaterial("safety");
     public static final DeferredHolder<Material, Material> TRICK_RADIATION_INJECTION =
-            MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("trick_radiation_injection") : null;
+            MekanismCompat.isRadiationInjectionEnabled() ? registerPieceMaterial("trick_radiation_injection") : null;
     public static final DeferredHolder<Material, Material> TRICK_RADIATION_FILTER =
             MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("trick_radiation_filter") : null;
     public static final DeferredHolder<Material, Material> TRICK_CURE_RADIATION =
             MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("trick_cure_radiation") : null;
     public static final DeferredHolder<Material, Material> TRICK_GUILLOTINE =
             registerPieceMaterial("trick_guillotine");
+    public static final DeferredHolder<Material, Material> TRICK_CHAIN_LIGHTNING =
+            registerPieceMaterial("trick_chain_lightning");
+    public static final DeferredHolder<Material, Material> TRICK_MINE_GENESIS =
+            registerPieceMaterial("trick_mine_genesis");
+    public static final DeferredHolder<Material, Material> TRICK_BURST =
+            registerPieceMaterial("trick_burst");
+    public static final DeferredHolder<Material, Material> TRICK_AIR_BULLET =
+            registerPieceMaterial("trick_air_bullet");
+    public static final DeferredHolder<Material, Material> TRICK_PSI_BULLET =
+            registerPieceMaterial("trick_psi_bullet");
+    public static final DeferredHolder<Material, Material> TRICK_GRAM_DEMOLITION =
+            registerPieceMaterial("trick_gram_demolition");
+    public static final DeferredHolder<Material, Material> TRICK_DANCING_BLADES =
+            registerPieceMaterial("trick_dancing_blades");
+    public static final DeferredHolder<Material, Material> TRICK_PSEUDO_METEOR =
+            registerPieceMaterial("trick_pseudo_meteor");
+    public static final DeferredHolder<Material, Material> TRICK_MICRO_BLACK_HOLE =
+            registerPieceMaterial("trick_micro_black_hole");
     public static final DeferredHolder<Material, Material> TRICK_MATERIAL_MUTATION =
             registerPieceMaterial("trick_material_mutation");
     public static final DeferredHolder<Material, Material> TRICK_PULL_ITEM =
@@ -144,6 +164,8 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_tan");
     public static final DeferredHolder<Material, Material> OPERATOR_ATAN =
             registerPieceMaterial("operator_atan");
+    public static final DeferredHolder<Material, Material> OPERATOR_ATAN2 =
+            registerPieceMaterial("operator_atan2");
     public static final DeferredHolder<Material, Material> OPERATOR_SINH =
             registerPieceMaterial("operator_sinh");
     public static final DeferredHolder<Material, Material> OPERATOR_COSH =
@@ -156,8 +178,14 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_greater_than_or_equal");
     public static final DeferredHolder<Material, Material> OPERATOR_EQUAL =
             registerPieceMaterial("operator_equal");
+    public static final DeferredHolder<Material, Material> OPERATOR_CONDITIONAL_SELECT =
+            registerPieceMaterial("operator_conditional_select");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_CONDITIONAL_SELECT =
+            registerPieceMaterial("operator_list_conditional_select");
     public static final DeferredHolder<Material, Material> CONSTANT_STRING =
             registerPieceMaterial("constant_string");
+    public static final DeferredHolder<Material, Material> CONSTANT_SIGNED_WRAPPER =
+            registerPieceMaterial("constant_signed_wrapper");
     public static final DeferredHolder<Material, Material> OPERATOR_FORMAT_STRING =
             registerPieceMaterial("operator_format_string");
     public static final DeferredHolder<Material, Material> OPERATOR_FROM_STRING =
@@ -238,6 +266,8 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("selector_nbt_keys");
     public static final DeferredHolder<Material, Material> SELECTOR_NBT_VALUE =
             registerPieceMaterial("selector_nbt_value");
+    public static final DeferredHolder<Material, Material> SELECTOR_NBT_EXISTS =
+            registerPieceMaterial("selector_nbt_exists");
     public static final DeferredHolder<Material, Material> OPERATOR_STRING_PARTIAL_MATCH =
             registerPieceMaterial("operator_string_partial_match");
     public static final DeferredHolder<Material, Material> OPERATOR_STRING_STARTS_WITH =
@@ -264,8 +294,32 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_list_search");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_SEARCH_EXCLUDE =
             registerPieceMaterial("operator_list_search_exclude");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NAME_SEARCH =
+            registerPieceMaterial("operator_list_name_search");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NAME_SEARCH_EXCLUDE =
+            registerPieceMaterial("operator_list_name_search_exclude");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NBT_SEARCH =
+            registerPieceMaterial("operator_list_nbt_search");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NBT_SEARCH_EXCLUDE =
+            registerPieceMaterial("operator_list_nbt_search_exclude");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NBT_RANGE =
+            registerPieceMaterial("operator_list_nbt_range");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_NBT_RANGE_OUTSIDE =
+            registerPieceMaterial("operator_list_nbt_range_outside");
     public static final DeferredHolder<Material, Material> OPERATOR_RANDOM_ELEMENT =
             registerPieceMaterial("operator_random_element");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_DISTANCE_KEEP =
+            registerPieceMaterial("operator_list_distance_keep");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_DISTANCE_ELEMENT =
+            registerPieceMaterial("operator_list_distance_element");
+    public static final DeferredHolder<Material, Material> SELECTOR_NBT_NUMBER_LIST =
+            registerPieceMaterial("selector_nbt_number_list");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_VALUE_RANGE =
+            registerPieceMaterial("operator_list_value_range");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_VALUE_KEEP =
+            registerPieceMaterial("operator_list_value_keep");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_VALUE_ELEMENT =
+            registerPieceMaterial("operator_list_value_element");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_ADD =
             registerPieceMaterial("operator_list_add");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_REMOVE =
@@ -276,6 +330,14 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_list_insert");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_SLICE =
             registerPieceMaterial("operator_list_slice");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_REPLACE_ELEMENT =
+            registerPieceMaterial("operator_list_replace_element");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_REMOVE_DUPLICATES =
+            registerPieceMaterial("operator_list_remove_duplicates");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_REVERSE =
+            registerPieceMaterial("operator_list_reverse");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_INDEX_OF =
+            registerPieceMaterial("operator_list_index_of");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_SIZE =
             registerPieceMaterial("operator_list_size");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_EXCLUSION =
@@ -284,6 +346,22 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_list_intersection");
     public static final DeferredHolder<Material, Material> OPERATOR_LIST_CONCATENATION =
             registerPieceMaterial("operator_list_concatenation");
+    public static final DeferredHolder<Material, Material> OPERATOR_ENTITY_POSITION_LIST =
+            registerPieceMaterial("operator_entity_position_list");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_SUM =
+            registerPieceMaterial("operator_list_sum");
+    public static final DeferredHolder<Material, Material> OPERATOR_LIST_AVERAGE =
+            registerPieceMaterial("operator_list_average");
+    public static final DeferredHolder<Material, Material> OPERATOR_NUMBER_LIST_ADD =
+            registerPieceMaterial("operator_number_list_add");
+    public static final DeferredHolder<Material, Material> OPERATOR_NUMBER_LIST_SUBTRACT =
+            registerPieceMaterial("operator_number_list_subtract");
+    public static final DeferredHolder<Material, Material> OPERATOR_NUMBER_LIST_MULTIPLY =
+            registerPieceMaterial("operator_number_list_multiply");
+    public static final DeferredHolder<Material, Material> OPERATOR_NUMBER_LIST_DIVIDE =
+            registerPieceMaterial("operator_number_list_divide");
+    public static final DeferredHolder<Material, Material> OPERATOR_NUMBER_SEQUENCE =
+            registerPieceMaterial("operator_number_sequence");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_ADD =
             registerPieceMaterial("operator_matrix_add");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_SUBTRACT =
@@ -310,10 +388,10 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_matrix_column_count");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_MULTIPLY_VECTOR =
             registerPieceMaterial("operator_matrix_multiply_vector");
-    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_COLUMN_FROM_LIST =
-            registerPieceMaterial("operator_matrix_column_from_list");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_FLATTEN =
             registerPieceMaterial("operator_matrix_flatten");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_RESHAPE =
+            registerPieceMaterial("operator_matrix_reshape");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_IDENTITY =
             registerPieceMaterial("operator_matrix_identity");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_ZERO =
@@ -324,6 +402,10 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_matrix_replace_column");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_REPLACE_ROW =
             registerPieceMaterial("operator_matrix_replace_row");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_APPEND_COLUMN =
+            registerPieceMaterial("operator_matrix_append_column");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_APPEND_ROW =
+            registerPieceMaterial("operator_matrix_append_row");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_REPLACE_ELEMENT =
             registerPieceMaterial("operator_matrix_replace_element");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_DELETE_ROW =
@@ -332,6 +414,8 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_matrix_delete_column");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_CUBOID_REGION =
             registerPieceMaterial("operator_matrix_cuboid_region");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_CUBOID_CORNERS =
+            registerPieceMaterial("operator_matrix_cuboid_corners");
     public static final DeferredHolder<Material, Material> OPERATOR_REGION_VECTOR_LIST =
             registerPieceMaterial("operator_region_vector_list");
     public static final DeferredHolder<Material, Material> OPERATOR_INSIDE_REGION =
@@ -344,14 +428,54 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("operator_matrix_rotation");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_TRANSLATION =
             registerPieceMaterial("operator_matrix_translation");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_SET_Y_AXIS =
+            registerPieceMaterial("operator_matrix_set_y_axis");
     public static final DeferredHolder<Material, Material> TRICK_SHOW_REGION =
             registerPieceMaterial("trick_show_region");
+    public static final DeferredHolder<Material, Material> TRICK_SOAK_ZONE =
+            registerPieceMaterial("trick_soak_zone");
+    public static final DeferredHolder<Material, Material> TRICK_GRAVITY_ZONE =
+            registerPieceMaterial("trick_gravity_zone");
+    public static final DeferredHolder<Material, Material> TRICK_HEAT_ZONE =
+            registerPieceMaterial("trick_heat_zone");
+    public static final DeferredHolder<Material, Material> TRICK_FREEZE_ZONE =
+            registerPieceMaterial("trick_freeze_zone");
+    public static final DeferredHolder<Material, Material> TRICK_TURBULENCE_ZONE =
+            registerPieceMaterial("trick_turbulence_zone");
+    public static final DeferredHolder<Material, Material> TRICK_INTERFERENCE_ZONE =
+            registerPieceMaterial("trick_interference_zone");
+    public static final DeferredHolder<Material, Material> TRICK_SILENCE_ZONE =
+            registerPieceMaterial("trick_silence_zone");
+    public static final DeferredHolder<Material, Material> TRICK_CHARGED_ZONE =
+            registerPieceMaterial("trick_charged_zone");
+    public static final DeferredHolder<Material, Material> TRICK_ACCELERATION_ZONE =
+            registerPieceMaterial("trick_acceleration_zone");
+    public static final DeferredHolder<Material, Material> TRICK_DECELERATION_ZONE =
+            registerPieceMaterial("trick_deceleration_zone");
+    public static final DeferredHolder<Material, Material> TRICK_DECONTAMINATION =
+            MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("trick_decontamination") : null;
+    public static final DeferredHolder<Material, Material> TRICK_CONTAMINATION_ZONE =
+            MekanismCompat.isMekanismLoaded() ? registerPieceMaterial("trick_contamination_zone") : null;
+    public static final DeferredHolder<Material, Material> SELECTOR_OWN_SPELLGRAMS =
+            registerPieceMaterial("selector_own_spellgrams");
+    public static final DeferredHolder<Material, Material> TRICK_RECALL_SPELLGRAM =
+            registerPieceMaterial("trick_recall_spellgram");
+    public static final DeferredHolder<Material, Material> TRICK_EXTEND_SPELLGRAM =
+            registerPieceMaterial("trick_extend_spellgram");
+    public static final DeferredHolder<Material, Material> TRICK_CIRCLE_FOLLOW =
+            registerPieceMaterial("trick_circle_follow");
+    public static final DeferredHolder<Material, Material> SELECTOR_SPELLGRAM_INTEGRITY =
+            registerPieceMaterial("selector_spellgram_integrity");
+    public static final DeferredHolder<Material, Material> SELECTOR_SPELLGRAM_INTEGRITY_LIST =
+            registerPieceMaterial("selector_spellgram_integrity_list");
     public static final DeferredHolder<Material, Material> OPERATOR_ALIVE =
             registerPieceMaterial("operator_alive");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_TRANSFORM_VECTOR =
             registerPieceMaterial("operator_matrix_transform_vector");
     public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_LINEAR_PART =
             registerPieceMaterial("operator_matrix_linear_part");
+    public static final DeferredHolder<Material, Material> OPERATOR_MATRIX_AFFINE =
+            registerPieceMaterial("operator_matrix_affine");
     public static final DeferredHolder<Material, Material> OPERATOR_WEAK_RAYCAST =
             registerPieceMaterial("operator_weak_raycast");
     public static final DeferredHolder<Material, Material> OPERATOR_WEAK_RAYCAST_AXIS =
@@ -425,6 +549,23 @@ public final class PsitweaksClientSpells {
             registerPieceMaterial("mode/resource_fluid_exact");
     public static final DeferredHolder<Material, Material> MODE_RESOURCE_CHEMICAL_EXACT =
             registerPieceMaterial("mode/resource_chemical_exact");
+
+    public static final DeferredHolder<Material, Material> TRICK_ENDER_CHEST =
+            registerPieceMaterial("trick_ender_chest");
+    public static final DeferredHolder<Material, Material> TRICK_CRAFTING_TABLE =
+            registerPieceMaterial("trick_crafting_table");
+    public static final DeferredHolder<Material, Material> TRICK_HARVEST =
+            registerPieceMaterial("trick_harvest");
+    public static final DeferredHolder<Material, Material> TRICK_HARVEST_SEQUENCE =
+            registerPieceMaterial("trick_harvest_sequence");
+    public static final DeferredHolder<Material, Material> TRICK_MASS_HARVEST =
+            registerPieceMaterial("trick_mass_harvest");
+    public static final DeferredHolder<Material, Material> TRICK_SHEAR =
+            registerPieceMaterial("trick_shear");
+    public static final DeferredHolder<Material, Material> TRICK_BREED =
+            registerPieceMaterial("trick_breed");
+    public static final DeferredHolder<Material, Material> OPERATOR_CONNECTED_BLOCKS =
+            registerPieceMaterial("operator_connected_blocks");
 
     private PsitweaksClientSpells() {
     }

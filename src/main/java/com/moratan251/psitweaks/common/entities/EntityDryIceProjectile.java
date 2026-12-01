@@ -4,6 +4,7 @@ import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.effects.PsitweaksEffects;
 import com.moratan251.psitweaks.common.registries.PsitweaksDamageTypes;
 import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,6 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -73,6 +75,16 @@ public class EntityDryIceProjectile extends ThrowableItemProjectile {
         }
     }
 
+    /** 術者側（術者・術者のペット・味方）と、プレイヤーに安全のときのプレイヤーはすり抜ける。 */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && AttackRules.canProjectileHarm(this, target, AttackRules.Options.of(safeToPlayers));
+    }
+
+    /**
+     * A part of a multipart creature (the Ender Dragon's head, body and wings) takes the hit itself, so the creature
+     * applies its rule for that part, while the carbon poisoning goes on the creature. An End Crystal breaks.
+     */
     @Override
     protected void onHitEntity(EntityHitResult result) {
         if (level().isClientSide) {
@@ -80,9 +92,10 @@ public class EntityDryIceProjectile extends ThrowableItemProjectile {
         }
 
         Entity target = result.getEntity();
-        if (!(safeToPlayers && target instanceof Player) && target instanceof LivingEntity livingTarget) {
-            livingTarget.hurt(createDryMeteorDamageSource(), damage);
-            if (livingTarget.isAlive()) {
+        Entity whole = AttackRules.wholeEntity(target);
+        if (whole instanceof EndCrystal || !(safeToPlayers && target instanceof Player) && whole instanceof LivingEntity) {
+            AttackRules.harmByProjectile(this, target, AttackRules.Options.of(safeToPlayers), createDryMeteorDamageSource(), damage);
+            if (whole instanceof LivingEntity livingTarget && livingTarget.isAlive()) {
                 livingTarget.addEffect(
                         new MobEffectInstance(PsitweaksEffects.CARBON_POISONING, CARBON_POISONING_DURATION_TICKS),
                         getOwner()

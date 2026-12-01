@@ -2,6 +2,8 @@ package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.MassBlockBreakHelper.DropEntry;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.MassBlockBreakHelper.StackAccumulator;
+import com.moratan251.psitweaks.common.caster.AutonomousCasterRegistry;
+import com.moratan251.psitweaks.common.caster.CasterIds;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -29,10 +31,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import vazkii.psi.api.internal.Vector3;
 import vazkii.psi.common.spell.trick.block.PieceTrickBreakBlock;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 public final class MassBlockBreakScheduler {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final long BUDGET_NS = 4_000_000L; // 4ms per tick shared across all tasks
     private static final int CHECK_INTERVAL = 32;
 
     private static final ArrayDeque<PendingBreak> ACTIVE_BREAKS = new ArrayDeque<>();
@@ -53,7 +56,7 @@ public final class MassBlockBreakScheduler {
             return;
         }
 
-        UUID uuid = player.getUUID();
+        UUID uuid = CasterIds.idOf(player);
         int current = QUEUED_BLOCK_COUNTS.getOrDefault(uuid, 0);
         if (current + positions.size() > MAX_QUEUED_BLOCKS_PER_PLAYER) {
             throw new SpellRuntimeException(MassBlockBreakHelper.ERROR_TOO_MANY_PENDING_BLOCKS);
@@ -71,7 +74,8 @@ public final class MassBlockBreakScheduler {
             return;
         }
 
-        long deadline = System.nanoTime() + BUDGET_NS;
+        // Shared with Trick: Mass Harvest.
+        long deadline = MassWorkBudget.deadline(event.getServer());
         while (!ACTIVE_BREAKS.isEmpty() && System.nanoTime() < deadline) {
             PendingBreak task = ACTIVE_BREAKS.peekFirst();
 
@@ -114,8 +118,19 @@ public final class MassBlockBreakScheduler {
         QUEUED_BLOCK_COUNTS.clear();
     }
 
+    /**
+     * The caster. The autonomous caster's player is not in the level's player list and carries its machine owner's
+     * UUID, so it is stored by its machine key ({@link CasterIds#idOf}) and looked up by that first.
+     */
+    private static ServerPlayer findPlayer(ServerLevel level, UUID uuid) {
+        if (AutonomousCasterRegistry.find(level, uuid) instanceof ServerPlayer caster) {
+            return caster;
+        }
+        return level.getPlayerByUUID(uuid) instanceof ServerPlayer player ? player : null;
+    }
+
     private static boolean tickBreaking(PendingBreak task, long deadline) {
-        ServerPlayer player = (ServerPlayer) task.level.getPlayerByUUID(task.playerUuid);
+        ServerPlayer player = findPlayer(task.level, task.playerUuid);
         if (player == null) {
             return true;
         }
@@ -182,7 +197,7 @@ public final class MassBlockBreakScheduler {
     }
 
     private static boolean tickGivingDrops(PendingBreak task, long deadline) {
-        ServerPlayer player = (ServerPlayer) task.level.getPlayerByUUID(task.playerUuid);
+        ServerPlayer player = findPlayer(task.level, task.playerUuid);
         if (player == null) {
             return true;
         }
@@ -202,9 +217,10 @@ public final class MassBlockBreakScheduler {
             ItemStack stack = entry.copyStack(stackCount);
             task.dropEntryOffset += stackCount;
 
-            player.getInventory().add(stack);
-            if (!stack.isEmpty()) {
-                task.overflow.add(stack);
+            // Inventory.add はクリエイティブで入りきらない分を消してしまうので、PlayerMainInvWrapper で入れて残りを落とす。
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(new PlayerMainInvWrapper(player.getInventory()), stack, false);
+            if (!rest.isEmpty()) {
+                task.overflow.add(rest);
             }
             if (task.dropEntryOffset >= entry.count()) {
                 task.dropIndex++;
@@ -226,7 +242,7 @@ public final class MassBlockBreakScheduler {
     }
 
     private static boolean tickDropping(PendingBreak task, long deadline) {
-        ServerPlayer player = (ServerPlayer) task.level.getPlayerByUUID(task.playerUuid);
+        ServerPlayer player = findPlayer(task.level, task.playerUuid);
         if (player == null) {
             return true;
         }
@@ -338,7 +354,7 @@ public final class MassBlockBreakScheduler {
 
 
     private static void finish(PendingBreak task) {
-        ServerPlayer player = (ServerPlayer) task.level.getPlayerByUUID(task.playerUuid);
+        ServerPlayer player = findPlayer(task.level, task.playerUuid);
         if (player != null) {
             MassBlockBreakHelper.spawnRandomBlockParticles(task.level, task.brokenPositions, task.brokenStates, 10);
         }
@@ -388,7 +404,7 @@ public final class MassBlockBreakScheduler {
                      List<BlockPos> positions,
                      ItemStack effectiveTool,
                      Predicate<BlockState> filter) {
-            this.playerUuid = player.getUUID();
+            this.playerUuid = CasterIds.idOf(player);
             this.playerName = player.getName().getString();
             this.level = level;
             this.focalPoint = focalPoint;
@@ -400,7 +416,7 @@ public final class MassBlockBreakScheduler {
         }
 
         boolean isValid() {
-            ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(playerUuid);
+            ServerPlayer player = findPlayer(level, playerUuid);
             return player != null && !player.isRemoved() && player.level() == level;
         }
     }

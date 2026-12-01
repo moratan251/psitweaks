@@ -29,6 +29,8 @@ public final class PsitweaksSpells {
             registerPiece("trick_hardening", PieceTrickHardening.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_BARRIER =
             registerPiece("trick_barrier", PieceTrickBarrier.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_BARRIER_AMOUNT =
+            registerPiece("selector_barrier_amount", PieceSelectorBarrierAmount.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_INTERACT_BLOCK =
             registerPiece("trick_interact_block", PieceTrickInteractBlock.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_FREEZE_BLOCK =
@@ -51,6 +53,8 @@ public final class PsitweaksSpells {
             registerPiece("selector_stored_value", PieceSelectorStoredValue.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_NEARBY_SPELLGRAM =
             registerPiece("selector_nearby_spellgram", PieceSelectorNearbySpellGram.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_AUTONOMOUS_CASTER_POSITION =
+            MekanismCompat.isMekanismLoaded() ? registerPiece("selector_autonomous_caster_position", PieceSelectorAutonomousCasterPosition.class) : null;
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DISPEL =
             registerPiece("trick_dispel", PieceTrickDispel.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DISPEL_BENEFICIAL =
@@ -87,8 +91,6 @@ public final class PsitweaksSpells {
             registerPiece("trick_flare_circle", PieceTrickFlareCircle.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_ICE_CIRCLE =
             registerPiece("trick_ice_circle", PieceTrickIceCircle.class);
-    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_SET_SPELLGRAM_FOLLOW_TARGET =
-            registerPiece("trick_set_spellgram_follow_target", PieceTrickSetSpellGramFollowTarget.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DIE_FLEX =
             registerPiece("trick_die_flex", PieceTrickDieFlex.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_JUMP =
@@ -104,13 +106,31 @@ public final class PsitweaksSpells {
     public static final DeferredHolder<SpellPieceType, SpellPieceType> SAFETY =
             registerPiece("safety", PieceSafety.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_RADIATION_INJECTION =
-            MekanismCompat.isMekanismLoaded() ? registerPiece("trick_radiation_injection", PieceTrickRadiationInjection.class) : null;
+            MekanismCompat.isRadiationInjectionEnabled() ? registerPiece("trick_radiation_injection", PieceTrickRadiationInjection.class) : null;
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_RADIATION_FILTER =
             MekanismCompat.isMekanismLoaded() ? registerPiece("trick_radiation_filter", PieceTrickRadiationFilter.class) : null;
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CURE_RADIATION =
             MekanismCompat.isMekanismLoaded() ? registerPiece("trick_cure_radiation", PieceTrickCureRadiation.class) : null;
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_GUILLOTINE =
             registerPiece("trick_guillotine", PieceTrickGuillotine.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CHAIN_LIGHTNING =
+            registerPiece("trick_chain_lightning", PieceTrickChainLightning.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_MINE_GENESIS =
+            registerPiece("trick_mine_genesis", PieceTrickMineGenesis.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_BURST =
+            registerPiece("trick_burst", PieceTrickBurst.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_AIR_BULLET =
+            registerPiece("trick_air_bullet", PieceTrickAirBullet.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_PSI_BULLET =
+            registerPiece("trick_psi_bullet", PieceTrickPsiBullet.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_GRAM_DEMOLITION =
+            registerPiece("trick_gram_demolition", PieceTrickGramDemolition.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DANCING_BLADES =
+            registerPiece("trick_dancing_blades", PieceTrickDancingBlades.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_PSEUDO_METEOR =
+            registerPiece("trick_pseudo_meteor", PieceTrickPseudoMeteor.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_MICRO_BLACK_HOLE =
+            registerPiece("trick_micro_black_hole", PieceTrickMicroBlackHole.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_MATERIAL_MUTATION =
             registerPiece("trick_material_mutation", PieceTrickMaterialMutation.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_PULL_ITEM =
@@ -126,6 +146,8 @@ public final class PsitweaksSpells {
             registerPiece("operator_tan", PieceOperatorTan.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_ATAN =
             registerPiece("operator_atan", PieceOperatorAtan.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_ATAN2 =
+            registerPiece("operator_atan2", PieceOperatorAtan2.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_SINH =
             registerPiece("operator_sinh", PieceOperatorSinh.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_COSH =
@@ -138,8 +160,14 @@ public final class PsitweaksSpells {
             registerPiece("operator_greater_than_or_equal", PieceOperatorGreaterThanOrEqual.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_EQUAL =
             registerPiece("operator_equal", PieceOperatorEqual.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_CONDITIONAL_SELECT =
+            registerPiece("operator_conditional_select", PieceOperatorConditionalSelect.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_CONDITIONAL_SELECT =
+            registerPiece("operator_list_conditional_select", PieceOperatorListConditionalSelect.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> CONSTANT_STRING =
             registerPiece("constant_string", PieceConstantString.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> CONSTANT_SIGNED_WRAPPER =
+            registerPiece("constant_signed_wrapper", PieceConstantSignedWrapper.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_FORMAT_STRING =
             registerPiece("operator_format_string", PieceOperatorFormatString.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_FROM_STRING =
@@ -220,6 +248,8 @@ public final class PsitweaksSpells {
             registerPiece("selector_nbt_keys", PieceSelectorNbtKeys.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_NBT_VALUE =
             registerPiece("selector_nbt_value", PieceSelectorNbtValue.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_NBT_EXISTS =
+            registerPiece("selector_nbt_exists", PieceSelectorNbtExists.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_STRING_PARTIAL_MATCH =
             registerPiece("operator_string_partial_match", PieceOperatorStringPartialMatch.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_STRING_STARTS_WITH =
@@ -246,8 +276,32 @@ public final class PsitweaksSpells {
             registerPiece("operator_list_search", PieceOperatorListSearch.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_SEARCH_EXCLUDE =
             registerPiece("operator_list_search_exclude", PieceOperatorListSearchExclude.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NAME_SEARCH =
+            registerPiece("operator_list_name_search", PieceOperatorListNameSearch.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NAME_SEARCH_EXCLUDE =
+            registerPiece("operator_list_name_search_exclude", PieceOperatorListNameSearchExclude.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NBT_SEARCH =
+            registerPiece("operator_list_nbt_search", PieceOperatorListNbtSearch.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NBT_SEARCH_EXCLUDE =
+            registerPiece("operator_list_nbt_search_exclude", PieceOperatorListNbtSearchExclude.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NBT_RANGE =
+            registerPiece("operator_list_nbt_range", PieceOperatorListNbtRange.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_NBT_RANGE_OUTSIDE =
+            registerPiece("operator_list_nbt_range_outside", PieceOperatorListNbtRangeOutside.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_RANDOM_ELEMENT =
             registerPiece("operator_random_element", PieceOperatorRandomElement.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_DISTANCE_KEEP =
+            registerPiece("operator_list_distance_keep", PieceOperatorListDistanceKeep.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_DISTANCE_ELEMENT =
+            registerPiece("operator_list_distance_element", PieceOperatorListDistanceElement.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_NBT_NUMBER_LIST =
+            registerPiece("selector_nbt_number_list", PieceSelectorNbtNumberList.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_VALUE_RANGE =
+            registerPiece("operator_list_value_range", PieceOperatorListValueRange.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_VALUE_KEEP =
+            registerPiece("operator_list_value_keep", PieceOperatorListValueKeep.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_VALUE_ELEMENT =
+            registerPiece("operator_list_value_element", PieceOperatorListValueElement.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_ADD =
             registerPiece("operator_list_add", PieceOperatorListAdd.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_REMOVE =
@@ -258,6 +312,14 @@ public final class PsitweaksSpells {
             registerPiece("operator_list_insert", PieceOperatorListInsert.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_SLICE =
             registerPiece("operator_list_slice", PieceOperatorListSlice.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_REPLACE_ELEMENT =
+            registerPiece("operator_list_replace_element", PieceOperatorListReplaceElement.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_REMOVE_DUPLICATES =
+            registerPiece("operator_list_remove_duplicates", PieceOperatorListRemoveDuplicates.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_REVERSE =
+            registerPiece("operator_list_reverse", PieceOperatorListReverse.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_INDEX_OF =
+            registerPiece("operator_list_index_of", PieceOperatorListIndexOf.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_SIZE =
             registerPiece("operator_list_size", PieceOperatorListSize.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_EXCLUSION =
@@ -266,6 +328,22 @@ public final class PsitweaksSpells {
             registerPiece("operator_list_intersection", PieceOperatorListIntersection.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_CONCATENATION =
             registerPiece("operator_list_concatenation", PieceOperatorListConcatenation.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_ENTITY_POSITION_LIST =
+            registerPiece("operator_entity_position_list", PieceOperatorEntityPositionList.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_SUM =
+            registerPiece("operator_list_sum", PieceOperatorListSum.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_LIST_AVERAGE =
+            registerPiece("operator_list_average", PieceOperatorListAverage.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_NUMBER_LIST_ADD =
+            registerPiece("operator_number_list_add", PieceOperatorNumberListAdd.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_NUMBER_LIST_SUBTRACT =
+            registerPiece("operator_number_list_subtract", PieceOperatorNumberListSubtract.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_NUMBER_LIST_MULTIPLY =
+            registerPiece("operator_number_list_multiply", PieceOperatorNumberListMultiply.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_NUMBER_LIST_DIVIDE =
+            registerPiece("operator_number_list_divide", PieceOperatorNumberListDivide.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_NUMBER_SEQUENCE =
+            registerPiece("operator_number_sequence", PieceOperatorNumberSequence.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_ADD =
             registerPiece("operator_matrix_add", PieceOperatorMatrixAdd.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_SUBTRACT =
@@ -292,10 +370,10 @@ public final class PsitweaksSpells {
             registerPiece("operator_matrix_column_count", PieceOperatorMatrixColumnCount.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_MULTIPLY_VECTOR =
             registerPiece("operator_matrix_multiply_vector", PieceOperatorMatrixMultiplyVector.class);
-    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_COLUMN_FROM_LIST =
-            registerPiece("operator_matrix_column_from_list", PieceOperatorMatrixColumnFromList.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_FLATTEN =
             registerPiece("operator_matrix_flatten", PieceOperatorMatrixFlatten.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_RESHAPE =
+            registerPiece("operator_matrix_reshape", PieceOperatorMatrixReshape.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_IDENTITY =
             registerPiece("operator_matrix_identity", PieceOperatorMatrixIdentity.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_ZERO =
@@ -306,10 +384,16 @@ public final class PsitweaksSpells {
             registerPiece("operator_matrix_replace_column", PieceOperatorMatrixReplaceColumn.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_REPLACE_ROW =
             registerPiece("operator_matrix_replace_row", PieceOperatorMatrixReplaceRow.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_APPEND_COLUMN =
+            registerPiece("operator_matrix_append_column", PieceOperatorMatrixAppendColumn.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_APPEND_ROW =
+            registerPiece("operator_matrix_append_row", PieceOperatorMatrixAppendRow.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_TRANSFORM_VECTOR =
             registerPiece("operator_matrix_transform_vector", PieceOperatorMatrixTransformVector.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_LINEAR_PART =
             registerPiece("operator_matrix_linear_part", PieceOperatorMatrixLinearPart.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_AFFINE =
+            registerPiece("operator_matrix_affine", PieceOperatorMatrixAffine.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_REPLACE_ELEMENT =
             registerPiece("operator_matrix_replace_element", PieceOperatorMatrixReplaceElement.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_DELETE_ROW =
@@ -318,6 +402,8 @@ public final class PsitweaksSpells {
             registerPiece("operator_matrix_delete_column", PieceOperatorMatrixDeleteColumn.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_CUBOID_REGION =
             registerPiece("operator_matrix_cuboid_region", PieceOperatorMatrixCuboidRegion.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_CUBOID_CORNERS =
+            registerPiece("operator_matrix_cuboid_corners", PieceOperatorMatrixCuboidCorners.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_REGION_VECTOR_LIST =
             registerPiece("operator_region_vector_list", PieceOperatorRegionVectorList.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_INSIDE_REGION =
@@ -330,8 +416,49 @@ public final class PsitweaksSpells {
             registerPiece("operator_matrix_rotation", PieceOperatorMatrixRotation.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_TRANSLATION =
             registerPiece("operator_matrix_translation", PieceOperatorMatrixTranslation.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_MATRIX_SET_Y_AXIS =
+            registerPiece("operator_matrix_set_y_axis", PieceOperatorMatrixSetYAxis.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_SHOW_REGION =
             registerPiece("trick_show_region", PieceTrickShowRegion.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_SOAK_ZONE =
+            registerPiece("trick_soak_zone", PieceTrickSoakZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_GRAVITY_ZONE =
+            registerPiece("trick_gravity_zone", PieceTrickGravityZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_HEAT_ZONE =
+            registerPiece("trick_heat_zone", PieceTrickHeatZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_FREEZE_ZONE =
+            registerPiece("trick_freeze_zone", PieceTrickFreezeZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_TURBULENCE_ZONE =
+            registerPiece("trick_turbulence_zone", PieceTrickTurbulenceZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_INTERFERENCE_ZONE =
+            registerPiece("trick_interference_zone", PieceTrickInterferenceZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_SILENCE_ZONE =
+            registerPiece("trick_silence_zone", PieceTrickSilenceZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CHARGED_ZONE =
+            registerPiece("trick_charged_zone", PieceTrickChargedZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_ACCELERATION_ZONE =
+            registerPiece("trick_acceleration_zone", PieceTrickAccelerationZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DECELERATION_ZONE =
+            registerPiece("trick_deceleration_zone", PieceTrickDecelerationZone.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_DECONTAMINATION =
+            MekanismCompat.isMekanismLoaded() ? registerPiece("trick_decontamination", PieceTrickDecontamination.class) : null;
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CONTAMINATION_ZONE =
+            MekanismCompat.isMekanismLoaded() ? registerPiece("trick_contamination_zone", PieceTrickContaminationZone.class) : null;
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_OWN_SPELLGRAMS =
+            registerPiece("selector_own_spellgrams",
+                    com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorOwnSpellGrams.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_RECALL_SPELLGRAM =
+            registerPiece("trick_recall_spellgram", PieceTrickRecallSpellGram.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_EXTEND_SPELLGRAM =
+            registerPiece("trick_extend_spellgram", PieceTrickExtendSpellGram.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CIRCLE_FOLLOW =
+            registerPiece("trick_circle_follow", PieceTrickCircleFollow.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_SPELLGRAM_INTEGRITY =
+            registerPiece("selector_spellgram_integrity",
+                    com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorSpellGramIntegrity.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_SPELLGRAM_INTEGRITY_LIST =
+            registerPiece("selector_spellgram_integrity_list",
+                    com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorSpellGramIntegrityList.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_ALIVE =
             registerPiece("operator_alive", PieceOperatorAlive.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_WEAK_RAYCAST =
@@ -390,6 +517,23 @@ public final class PsitweaksSpells {
             registerPiece("selector_idea_storage_type_count", PieceSelectorIdeaStorageTypeCount.class);
     public static final DeferredHolder<SpellPieceType, SpellPieceType> SELECTOR_IDEA_STORAGE_LAST_TRANSFER =
             registerPiece("selector_idea_storage_last_transfer", PieceSelectorIdeaStorageLastTransfer.class);
+
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_ENDER_CHEST =
+            registerPiece("trick_ender_chest", PieceTrickEnderChest.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_CRAFTING_TABLE =
+            registerPiece("trick_crafting_table", PieceTrickCraftingTable.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_HARVEST =
+            registerPiece("trick_harvest", PieceTrickHarvest.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_HARVEST_SEQUENCE =
+            registerPiece("trick_harvest_sequence", PieceTrickHarvestSequence.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_MASS_HARVEST =
+            registerPiece("trick_mass_harvest", PieceTrickMassHarvest.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_SHEAR =
+            registerPiece("trick_shear", PieceTrickShear.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> TRICK_BREED =
+            registerPiece("trick_breed", PieceTrickBreed.class);
+    public static final DeferredHolder<SpellPieceType, SpellPieceType> OPERATOR_CONNECTED_BLOCKS =
+            registerPiece("operator_connected_blocks", PieceOperatorConnectedBlocks.class);
 
     private PsitweaksSpells() {
     }

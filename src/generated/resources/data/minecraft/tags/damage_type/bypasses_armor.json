@@ -1,6 +1,9 @@
 {
   "values": [
     "psitweaks:meteor_line",
-    "psitweaks:tunneler"
+    "psitweaks:tunneler",
+    "psitweaks:burst",
+    "psitweaks:micro_black_hole",
+    "psitweaks:active_air_mine"
   ]
 }

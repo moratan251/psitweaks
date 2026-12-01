@@ -1,12 +1,11 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
-import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
 
 import com.mojang.logging.LogUtils;
-import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
 import com.moratan251.psitweaks.common.compat.SableRangeCompat;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.entities.EntityMolecularDivider;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,8 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -46,7 +43,7 @@ public class PieceTrickMolecularDivider extends PieceTrick {
         this.setStatLabel(EnumSpellStat.POTENCY,
                 (new StatLabel("psi.spellparam.power", true)).max(0.1).mul(200.0).add(800.0).floor());
         this.setStatLabel(EnumSpellStat.COST,
-                (new StatLabel("psi.spellparam.power", true)).floor().add(0.0).add(1200.0));
+                (new StatLabel("psi.spellparam.power", true)).max(0.1).mul(1200.0).floor());
     }
 
     @Override
@@ -103,25 +100,21 @@ public class PieceTrickMolecularDivider extends PieceTrick {
         double maxZ = Math.max(Math.max(v1.z, v2.z), v3.z) + 0.5;
 
         AABB boundingBox = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-        List<Entity> entities = world.getEntities(context.caster, boundingBox, entity -> entity instanceof LivingEntity);
+        List<Entity> entities = AttackRules.targetsIn(world, boundingBox, entity -> entity != context.caster);
 
-        // Configからダメージ倍率を取得（個別倍率 x 全体倍率）
-        double perSpellDamageMul = PsitweaksConfig.COMMON.molecularDividerDamageMultiplier.get();
-        double globalDamageMul = PsitweaksConfig.COMMON.globalSpellPowerMultiplier.get();
-        double spellDamageFactor = context.caster.getAttributeValue(PsitweaksAttributes.SPELL_DAMAGE_FACTOR);
-        double damageMul = perSpellDamageMul * globalDamageMul * spellDamageFactor;
+        // 個別倍率 x 全体倍率 x 事象干渉力
+        double damageMul = AttackRules.multiplier(PsitweaksConfig.COMMON.molecularDividerDamageMultiplier.get(), context.caster);
         float damage = (float) (60.0 * powerVal * damageMul);
-     //   LOGGER.debug("Molecular Divider Damage: {} (Power: {}, PerSpell: {}, Global: {})",
-       //         damage, powerVal, perSpellDamageMul, globalDamageMul);
 
-        boolean safeToPlayers = SpellSafetyUtils.hasSafeToPlayers(context);
+        AttackRules.Options options = AttackRules.Options.from(context);
         for (Entity entity : entities) {
-            if (entity instanceof Player && safeToPlayers) {
+            // 攻撃術式で共通の命中判定（術者側・防具立て・プレイヤーに安全・受ける側の PvP）。
+            if (!AttackRules.canHarm(context.caster, entity, options)) {
                 continue;
             }
 
             if (doesHitboxIntersectTriangle(entity.getBoundingBox(), v1, v2, v3)) {
-                entity.hurt(context.caster.damageSources().indirectMagic(context.caster, context.caster), damage);
+                AttackRules.harm(context.caster, entity, options, context.caster.damageSources().indirectMagic(context.caster, context.caster), damage);
 
                 // ヒット時のパーティクル
                 if (world instanceof ServerLevel serverLevel) {
