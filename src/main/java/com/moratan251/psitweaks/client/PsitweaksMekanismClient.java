@@ -17,6 +17,7 @@ import com.moratan251.psitweaks.common.registries.PsitweaksMekanismTileEntityTyp
 import com.moratan251.psitweaks.common.tile.machine.AutonomousCasterBlockEntity;
 import mekanism.client.ClientRegistrationUtil;
 import mekanism.client.render.item.TransmitterTypeDecorator;
+import mekanism.client.render.transmitter.RenderUniversalCable;
 import mekanism.common.util.ItemDataUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -63,6 +64,8 @@ public class PsitweaksMekanismClient {
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.AUTONOMOUS_CASTER.get(), RenderAutonomousCaster::new);
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.PROGRAM_RESEARCHER.get(), RenderProgramResearcher::new);
         event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.TRANSCENDENT_ENERGY_CUBE.get(), RenderTranscendentEnergyCube::new);
+        // Mekanism はケーブルの中身（エネルギー）の描画を tier ごとの型に登録するので、超越ケーブルの型にも登録する。
+        event.registerBlockEntityRenderer(PsitweaksMekanismTileEntityTypes.TRANSCENDENT_CABLE.get(), RenderUniversalCable::new);
     }
 
     private static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
