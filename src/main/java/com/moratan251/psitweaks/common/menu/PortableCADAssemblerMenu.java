@@ -79,11 +79,11 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
         this.addSlot(new SlotCADOutput(output, assembler, 120, 35));
 
         this.cadComponentStart = this.slots.size();
-        this.addSlot(new Slot(assemblerInv, componentSlot(EnumCADComponent.ASSEMBLY), 120, 91));
-        this.addSlot(new Slot(assemblerInv, componentSlot(EnumCADComponent.CORE), 100, 91));
-        this.addSlot(new Slot(assemblerInv, componentSlot(EnumCADComponent.SOCKET), 140, 91));
-        this.addSlot(new Slot(assemblerInv, componentSlot(EnumCADComponent.BATTERY), 110, 111));
-        this.addSlot(new Slot(assemblerInv, componentSlot(EnumCADComponent.DYE), 130, 111));
+        this.addSlot(new ComponentSlot(assemblerInv, componentSlot(EnumCADComponent.ASSEMBLY), 120, 91));
+        this.addSlot(new ComponentSlot(assemblerInv, componentSlot(EnumCADComponent.CORE), 100, 91));
+        this.addSlot(new ComponentSlot(assemblerInv, componentSlot(EnumCADComponent.SOCKET), 140, 91));
+        this.addSlot(new ComponentSlot(assemblerInv, componentSlot(EnumCADComponent.BATTERY), 110, 111));
+        this.addSlot(new ComponentSlot(assemblerInv, componentSlot(EnumCADComponent.DYE), 130, 111));
 
         this.socketableStart = this.slots.size();
         this.addSlot(new SlotSocketable(assemblerInv, bullets, 0, 35, 21));
@@ -212,9 +212,11 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
             }
         }
 
-        if (clickType == ClickType.SWAP && dragType >= 0 && dragType < 9) {
-            ItemStack hotbarStack = player.getInventory().getItem(dragType);
-            if (isMatchingPortable(hotbarStack, portableId)) {
+        // The swap keys are the hotbar keys (0-8) and the off-hand key (40), the same as in vanilla.
+        if (clickType == ClickType.SWAP
+                && ((dragType >= 0 && dragType < Inventory.getSelectionSize()) || dragType == Inventory.SLOT_OFFHAND)) {
+            ItemStack swappedStack = player.getInventory().getItem(dragType);
+            if (isMatchingPortable(swappedStack, portableId)) {
                 return;
             }
         }
@@ -299,6 +301,21 @@ public class PortableCADAssemblerMenu extends AbstractContainerMenu {
         }
         UUID stackId = ItemPortableCADAssembler.getInstanceId(stack);
         return portableId.equals(stackId);
+    }
+
+    /**
+     * Takes only the part the slot is for, as the 1.20.1 slots do. A plain {@link Slot} took any item, even the
+     * assembler itself, which was then lost with everything in it.
+     */
+    private static final class ComponentSlot extends Slot {
+        private ComponentSlot(Container container, int index, int x, int y) {
+            super(container, index, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return this.container.canPlaceItem(this.getContainerSlot(), stack);
+        }
     }
 
     public record Provider(InteractionHand hand, UUID portableId) implements MenuProvider {
