@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
@@ -24,24 +25,39 @@ public class CuriosSlotChecker {
     public static final String MAGIC_CALCULATION_AREA = "magic_calculation_area";
 
     public static boolean hasItemInMagicSlot(Player player, Class<?> itemClass) {
-        LazyOptional<ICuriosItemHandler> maybeCuriosInventory = CuriosApi.getCuriosInventory(player);
+        return findInMagicSlot(player, itemClass, null) != 0;
+    }
 
-        return maybeCuriosInventory.map(curiosInventory -> {
-            // magic_calculation_areaスロットの取得
-            Optional<ICurioStacksHandler> maybeSlotInventory = curiosInventory.getStacksHandler("magic_calculation_area");
-
-            return maybeSlotInventory.map(slotInventory -> {
-                // スロット内の全アイテムをチェック
-                for (int i = 0; i < slotInventory.getSlots(); i++) {
-                    ItemStack stack = slotInventory.getStacks().getStackInSlot(i);
-
-                    if (!stack.isEmpty() && itemClass.isInstance(stack.getItem())) {
-                        return true;
-                    }
-                }
-                return false;
-            }).orElse(false);
-        }).orElse(false);
+    /**
+     * Which of two item classes the magic slots hold, in one pass that stops early: bit 1 for {@code first}, bit 2 for
+     * {@code second} (null to look for one class). The range check asks for both of the range devices on every block it
+     * checks, thousands of times in one cast.
+     */
+    public static int findInMagicSlot(Player player, Class<?> first, @Nullable Class<?> second) {
+        Optional<ICuriosItemHandler> curios = CuriosApi.getCuriosInventory(player).resolve();
+        if (curios.isEmpty()) {
+            return 0;
+        }
+        Optional<ICurioStacksHandler> slots = curios.get().getStacksHandler(MAGIC_CALCULATION_AREA);
+        if (slots.isEmpty()) {
+            return 0;
+        }
+        ICurioStacksHandler slotInventory = slots.get();
+        int wanted = second == null ? 1 : 3;
+        int found = 0;
+        for (int slot = 0; slot < slotInventory.getSlots() && found != wanted; slot++) {
+            ItemStack stack = slotInventory.getStacks().getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (first.isInstance(stack.getItem())) {
+                found |= 1;
+            }
+            if (second != null && second.isInstance(stack.getItem())) {
+                found |= 2;
+            }
+        }
+        return found;
     }
 
     public static ItemStack getItemFromMagicSlot(Player player, Class<?> itemClass) {

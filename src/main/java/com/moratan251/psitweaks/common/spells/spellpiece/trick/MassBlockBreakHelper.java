@@ -4,20 +4,17 @@ import com.moratan251.psitweaks.api.value.MatrixValue;
 import com.moratan251.psitweaks.common.spells.spellpiece.operator.MatrixOperations;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -393,20 +390,29 @@ public final class MassBlockBreakHelper {
                 || state.is(Blocks.SPAWNER);
     }
 
+    /** Block-break particles (and sound) at {@code count} of the broken blocks, picked at random. */
     static void spawnRandomBlockParticles(ServerLevel level, List<BlockPos> positions, List<BlockState> states, int count) {
         int total = positions.size();
         if (total == 0) {
             return;
         }
         int particleCount = Math.min(count, total);
-        List<Integer> indices = new ArrayList<>(total);
-        for (int i = 0; i < total; i++) {
-            indices.add(i);
+        // Floyd's sampling: distinct random indices without shuffling a list of every broken block (up to 4096) for the
+        // 10 that get particles.
+        int[] picked = new int[particleCount];
+        int filled = 0;
+        for (int bound = total - particleCount; bound < total; bound++) {
+            int index = level.random.nextInt(bound + 1);
+            for (int i = 0; i < filled; i++) {
+                if (picked[i] == index) {
+                    index = bound;
+                    break;
+                }
+            }
+            picked[filled++] = index;
         }
-        Collections.shuffle(indices, new Random(level.random.nextLong()));
-        for (int i = 0; i < particleCount; i++) {
-            int idx = indices.get(i);
-            spawnParticleAt(level, positions.get(idx), states.get(idx));
+        for (int index : picked) {
+            spawnParticleAt(level, positions.get(index), states.get(index));
         }
     }
 
@@ -417,9 +423,10 @@ public final class MassBlockBreakHelper {
         if (!level.hasChunkAt(pos)) {
             return;
         }
-        level.getServer().getPlayerList().broadcastAll(
-                new ClientboundLevelEventPacket(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state), false)
-        );
+        // The event a broken block plays, sent like vanilla sends it: to players within 64 blocks in this dimension
+        // (broadcastAll sent it to every player on the server, who saw the particles and heard the sound at these
+        // coordinates in whatever dimension they were in).
+        level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
     }
 
     private record BreakTarget(BlockPos pos, Vector3 vector) {

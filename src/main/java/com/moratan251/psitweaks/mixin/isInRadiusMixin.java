@@ -59,11 +59,12 @@ public abstract class isInRadiusMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (SpellRange.ignoresRange(caster)) {
+        double range = SpellRange.checkedDistance(caster);
+        if (range == Double.POSITIVE_INFINITY) {
             cir.setReturnValue(true);
             return;
         }
-        Boolean extended = psitweaks$isInExtendedRange(x, y, z);
+        Boolean extended = psitweaks$isInExtendedRange(x, y, z, range);
         if (extended != null) {
             cir.setReturnValue(extended);
         }
@@ -78,12 +79,14 @@ public abstract class isInRadiusMixin {
                 && EntityInterferenceZone.blocks(caster.level(), x, y, z, caster);
     }
 
-    /** 射程が Psi の射程より延びているときの判定。距離は Psi と同じく焦点から。延びていなければ null（Psi の判定に任せる）。 */
-    private Boolean psitweaks$isInExtendedRange(double x, double y, double z) {
+    /**
+     * 射程が Psi の射程より延びているとき（{@code range} は {@link SpellRange#checkedDistance}）の判定。距離は Psi と同じく
+     * 焦点から。延びていなければ null（Psi の判定に任せる）。
+     */
+    private Boolean psitweaks$isInExtendedRange(double x, double y, double z, double range) {
         if (caster == null || focalPoint == null) {
             return null;
         }
-        double range = SpellRange.maxDistance(caster);
         if (range <= SpellContext.MAX_DISTANCE) {
             return null;
         }

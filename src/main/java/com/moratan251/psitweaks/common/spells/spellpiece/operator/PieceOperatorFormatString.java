@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
+import com.moratan251.psitweaks.client.spells.PieceTextFit;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.moratan251.psitweaks.api.value.ContextualValue;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
@@ -121,9 +122,7 @@ public class PieceOperatorFormatString extends PieceOperator implements Editable
 
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
-        while (font.width(display) > MAX_RENDER_WIDTH && display.length() > 1) {
-            display = display.substring(0, display.length() - 1);
-        }
+        display = PieceTextFit.head(font.getSplitter(), display, MAX_RENDER_WIDTH);
 
         int width = font.width(display);
         poseStack.pushPose();

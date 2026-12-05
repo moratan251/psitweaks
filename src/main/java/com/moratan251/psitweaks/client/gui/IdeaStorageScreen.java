@@ -14,7 +14,6 @@ import com.moratan251.psitweaks.common.storage.idea.PlayerIdeaStorage;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -79,6 +78,9 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
     private List<IdeaStorageDisplayEntry> entries = List.of();
     private long energy, maxEnergy;
     private MessageIdeaStorageSync previousSnapshot;
+    /** {@link #entries} を書き換えるたびに増やす（{@link #filteredEntries()} の作り直しの合図）。 */
+    private int entriesRevision;
+    private final IdeaStorageFilteredEntries filteredEntries = new IdeaStorageFilteredEntries();
     private boolean loadFailed;
     private int itemTypeCount;
     private int fluidTypeCount;
@@ -237,6 +239,7 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
             if (!entries.isEmpty() && entries.get(entries.size() - 1).kind() == IdeaStorageDisplayEntry.Kind.ENERGY)
                 entries.remove(entries.size() - 1);
             if (energy > 0) entries.add(IdeaStorageDisplayEntry.energy(energy));
+            entriesRevision++;
             clampScroll();
             return;
         }
@@ -247,6 +250,7 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
         message.chemicalEntries().stream().map(IdeaStorageDisplayEntry::chemical).forEach(displayEntries::add);
         if (energy > 0) displayEntries.add(IdeaStorageDisplayEntry.energy(energy));
         this.entries = displayEntries;
+        entriesRevision++;
         this.menu.applyClientStorageEntries(message.entries());
         this.itemTypeCount = message.entries().size();
         this.fluidTypeCount = message.fluidEntries().size();
@@ -254,30 +258,12 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
         clampScroll();
     }
 
-    /** フィルタ適用後、現在のソートモードで並べ替えた表示リストを返す(PORT は元順のまま)。 */
+    /**
+     * フィルタ適用後、現在のソートモードで並べ替えた表示リストを返す(PORT は元順のまま)。1 フレームに何度も呼ばれるので、
+     * エントリ・検索の文字・並べ順が変わったときだけ作り直す。返すリストは書き換えないこと。
+     */
     private List<IdeaStorageDisplayEntry> filteredEntries() {
-        List<IdeaStorageDisplayEntry> filtered;
-        if (filter.isEmpty()) {
-            filtered = entries;
-        } else {
-            String needle = filter.toLowerCase(Locale.ROOT);
-            filtered = new ArrayList<>();
-            for (IdeaStorageDisplayEntry entry : entries) {
-                String name = entry.displayName().getString().toLowerCase(Locale.ROOT);
-                String id = entry.resourceId().toString();
-                if (name.contains(needle) || id.contains(needle)) {
-                    filtered.add(entry);
-                }
-            }
-        }
-        IdeaStorageSortMode mode = IdeaStorageClientHandler.sortMode();
-        if (mode == IdeaStorageSortMode.PORT) {
-            return filtered;
-        }
-        // entries は不変リストの場合があるため、ソートはコピーに対して行う
-        List<IdeaStorageDisplayEntry> sorted = new ArrayList<>(filtered);
-        sorted.sort(mode.comparator());
-        return sorted;
+        return filteredEntries.get(entries, entriesRevision, filter, IdeaStorageClientHandler.sortMode());
     }
 
     private int maxFirstRow(int filteredSize) {

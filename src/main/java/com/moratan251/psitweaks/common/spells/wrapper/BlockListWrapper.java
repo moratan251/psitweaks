@@ -71,6 +71,14 @@ public final class BlockListWrapper implements Iterable<BlockValue>, PsitweaksLi
                 && Objects.equals(left.state(), right.state());
     }
 
+    /**
+     * A key that is equal for, and only for, {@link #equivalent} values, so that a hash set can find an equivalent element
+     * without comparing against every element.
+     */
+    public static Object equivalenceKey(BlockValue value) {
+        return new EquivalenceKey(value.dimension(), value.blockPos(), value.state());
+    }
+
     /** The fields {@link #equivalent} compares. */
     private record EquivalenceKey(ResourceKey<Level> dimension, BlockPos pos, BlockState state) {
     }

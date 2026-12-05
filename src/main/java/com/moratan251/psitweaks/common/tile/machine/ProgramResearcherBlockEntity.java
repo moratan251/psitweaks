@@ -37,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -70,6 +71,20 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
     private FloatingLong currentEnergyCost = FloatingLong.ZERO;
     @Nullable
     private ProgramResearchRecipe activeRecipe;
+    /**
+     * The recipe that the inputs matched when {@link #findRecipe} last looked, kept until an input changes or the recipes
+     * are reloaded: looking runs the matching (a max-flow) for each of the 33 recipes, and it ran every tick for as long
+     * as anything sat in the inputs, also through the hours that one research takes.
+     */
+    @Nullable
+    private ProgramResearchRecipe lookedUpRecipe;
+    /**
+     * The recipe manager {@link #lookedUpRecipe} came from: a reload makes a new one. (In 1.20.1
+     * {@link RecipeManager#getRecipes()} builds a new set on every call, so it cannot tell a reload.)
+     */
+    @Nullable
+    private RecipeManager lookedUpRecipeManager;
+    private boolean recipeLookupDirty = true;
     private List<ItemStack> activeInputSnapshot = List.of();
     /** 今のレシピの完成品。稼働中のホログラムに描くため、ブロックの更新でクライアントへ送る。 */
     private Item researchingItem = Items.AIR;
@@ -105,11 +120,16 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
                 () -> configComponent
         );
 
+        // A change to an input sends the next tick to look for a recipe again (see findRecipe).
+        IContentsListener inputListener = () -> {
+            recipeLookupDirty = true;
+            listener.onContentsChanged();
+        };
         List<InputInventorySlot> inputs = new ArrayList<>(INPUT_SLOTS);
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
             int x = INPUT_START_X + (slot % 3) * 18;
             int y = INPUT_START_Y + (slot / 3) * 18;
-            inputs.add(builder.addSlot(InputInventorySlot.at(listener, x, y)));
+            inputs.add(builder.addSlot(InputInventorySlot.at(inputListener, x, y)));
         }
         inputSlots = List.copyOf(inputs);
 
@@ -188,9 +208,16 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         if (level == null) {
             return null;
         }
-        return level.getRecipeManager()
+        RecipeManager recipeManager = level.getRecipeManager();
+        if (!recipeLookupDirty && recipeManager == lookedUpRecipeManager) {
+            return lookedUpRecipe;
+        }
+        lookedUpRecipe = recipeManager
                 .getRecipeFor(PsitweaksRecipeTypes.PROGRAM_RESEARCH.get(), createInputInventory(), level)
                 .orElse(null);
+        lookedUpRecipeManager = recipeManager;
+        recipeLookupDirty = false;
+        return lookedUpRecipe;
     }
 
     private SimpleContainer createInputInventory() {
@@ -340,6 +367,7 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         migrateLegacyEnergy(dataMap);
         progress = Math.max(0, dataMap.getInt(NBT_PROGRESS));
         maxProgress = Math.max(1, dataMap.getInt(NBT_MAX_PROGRESS));
+        recipeLookupDirty = true;
     }
 
     @Override

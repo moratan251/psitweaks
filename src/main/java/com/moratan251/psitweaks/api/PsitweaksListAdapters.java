@@ -29,6 +29,8 @@ public final class PsitweaksListAdapters {
     private static final Map<Class<?>, PsitweaksListAdapter<?>> ADAPTERS = new LinkedHashMap<>();
     private static final Map<ResourceLocation, Class<?>> MODE_LIST_TYPES = new LinkedHashMap<>();
     private static final List<String> WARNED_AMBIGUITIES = new ArrayList<>();
+    /** Bumped by every registration, so that pieces can keep what they looked up until the registry changes. */
+    private static volatile int revision;
 
     static {
         register(PsitweaksListLike.class, PsitweaksListLike::size);
@@ -46,6 +48,12 @@ public final class PsitweaksListAdapters {
 
         ADAPTERS.put(listType, adapter);
         registerModeAdapter(listType, adapter);
+        revision++;
+    }
+
+    /** Changes whenever an adapter or mode is registered. */
+    public static int revision() {
+        return revision;
     }
 
     public static synchronized boolean isListType(Class<?> listType) {

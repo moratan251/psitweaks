@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
+import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import com.moratan251.psitweaks.common.spells.util.ComparisonValueHelper;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
@@ -34,13 +35,14 @@ public class PieceOperatorListRemoveDuplicates extends PieceOperatorModeListBase
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
+        PsitweaksListAdapter<Object> adapter = currentAdapter();
         Object source = getNonnullParamValue(context, typed(list));
-        int size = currentAdapter().size(source);
+        int size = adapter.size(source);
         List<Object> result = new ArrayList<>(size);
         // Elements that can be equal share a bucket key; the bucket is then checked with the full comparison.
         Map<Object, List<Object>> buckets = new HashMap<>();
         for (int i = 0; i < size; i++) {
-            Object value = currentAdapter().get(source, i);
+            Object value = adapter.get(source, i);
             List<Object> bucket = buckets.computeIfAbsent(bucketKey(value), key -> new ArrayList<>(1));
             boolean seen = false;
             for (Object kept : bucket) {
@@ -54,7 +56,7 @@ public class PieceOperatorListRemoveDuplicates extends PieceOperatorModeListBase
                 result.add(value);
             }
         }
-        return currentAdapter().add(currentAdapter().emptyList(), result);
+        return adapter.add(adapter.emptyList(), result);
     }
 
     private static Object bucketKey(Object value) {

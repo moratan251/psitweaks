@@ -34,14 +34,33 @@ public final class SpellRange {
 
     /** サードアイデバイスを除いた射程（ブロック）。延ばすものがなければ Psi の射程。 */
     public static double maxDistance(@Nullable Player caster) {
-        double range = SpellContext.MAX_DISTANCE;
         if (caster == null) {
-            return range;
+            return SpellContext.MAX_DISTANCE;
         }
+        return maxDistance(caster, CuriosSlotChecker.hasItemInMagicSlot(caster, ItemInterferenceRangeExtender.class));
+    }
+
+    /**
+     * 射程の判定に使う距離（ブロック）。サードアイデバイスなら {@link Double#POSITIVE_INFINITY}（判定しない）、ほかは
+     * {@link #maxDistance}。魔法演算領域スロットを 1 回だけ見る（射程の判定はブロックごとに呼ばれ、1 回の詠唱で数千回になる）。
+     */
+    public static double checkedDistance(@Nullable Player caster) {
+        if (caster == null) {
+            return SpellContext.MAX_DISTANCE;
+        }
+        int found = CuriosSlotChecker.findInMagicSlot(caster, ItemThirdEyeDevice.class, ItemInterferenceRangeExtender.class);
+        if ((found & 1) != 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+        return maxDistance(caster, (found & 2) != 0);
+    }
+
+    private static double maxDistance(Player caster, boolean hasExtender) {
+        double range = SpellContext.MAX_DISTANCE;
         if (caster instanceof AutonomousCasterPlayer autonomous) {
             range = Math.max(range, SpellContext.MAX_DISTANCE + autonomous.spellRangeBonus());
         }
-        if (CuriosSlotChecker.hasItemInMagicSlot(caster, ItemInterferenceRangeExtender.class)) {
+        if (hasExtender) {
             range = Math.max(range, INTERFERENCE_RANGE_EXTENDER);
         }
         return range;

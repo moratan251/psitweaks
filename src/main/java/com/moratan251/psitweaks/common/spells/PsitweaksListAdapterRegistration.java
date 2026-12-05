@@ -25,7 +25,9 @@ import com.moratan251.psitweaks.common.spells.wrapper.SpellItemListWrapper;
 import com.moratan251.psitweaks.common.spells.wrapper.StringListWrapper;
 import com.moratan251.psitweaks.common.spells.wrapper.VectorListWrapper;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -277,10 +279,16 @@ public final class PsitweaksListAdapterRegistration {
         return BlockListWrapper.make(result);
     }
 
+    // Exclusion and intersection look each left element up in a hash set of the right List: with two Lists of 8192
+    // elements, a search from the start of the right List took 67 million comparisons. The keys keep each type's
+    // equality: Strings and Numbers by equals (as List#contains did), Vectors like Vector3#equals, Items and Blocks by
+    // their equivalence. The result keeps the left List's order.
+
     private static StringListWrapper excludeStrings(StringListWrapper left, StringListWrapper right) {
+        Set<String> rightValues = new HashSet<>(right.asList());
         List<String> result = new ArrayList<>();
         for (String value : left) {
-            if (!right.asList().contains(value)) {
+            if (!rightValues.contains(value)) {
                 result.add(value);
             }
         }
@@ -288,9 +296,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static NumberListWrapper excludeNumbers(NumberListWrapper left, NumberListWrapper right) {
+        Set<Double> rightValues = new HashSet<>(right.asList());
         List<Double> result = new ArrayList<>();
         for (Double value : left) {
-            if (!right.asList().contains(value)) {
+            if (!rightValues.contains(value)) {
                 result.add(value);
             }
         }
@@ -298,10 +307,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static VectorListWrapper excludeVectors(VectorListWrapper left, VectorListWrapper right) {
+        Set<VectorKey> rightValues = vectorKeys(right);
         List<Vector3> result = new ArrayList<>();
-        List<Vector3> rightValues = right.asList();
         for (Vector3 value : left) {
-            if (!rightValues.contains(value)) {
+            if (!rightValues.contains(VectorKey.of(value))) {
                 result.add(value);
             }
         }
@@ -309,10 +318,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static SpellItemListWrapper excludeItems(SpellItemListWrapper left, SpellItemListWrapper right) {
+        Set<Object> rightValues = itemKeys(right);
         List<SpellItemValue> result = new ArrayList<>();
-        List<SpellItemValue> rightValues = right.asList();
         for (SpellItemValue value : left) {
-            if (!containsEquivalentItem(rightValues, value)) {
+            if (!rightValues.contains(SpellItemListWrapper.equivalenceKey(value))) {
                 result.add(value);
             }
         }
@@ -320,10 +329,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static BlockListWrapper excludeBlocks(BlockListWrapper left, BlockListWrapper right) {
+        Set<Object> rightValues = blockKeys(right);
         List<BlockValue> result = new ArrayList<>();
-        List<BlockValue> rightValues = right.asList();
         for (BlockValue value : left) {
-            if (!containsEquivalentBlock(rightValues, value)) {
+            if (!rightValues.contains(BlockListWrapper.equivalenceKey(value))) {
                 result.add(value);
             }
         }
@@ -331,9 +340,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static StringListWrapper intersectStrings(StringListWrapper left, StringListWrapper right) {
+        Set<String> rightValues = new HashSet<>(right.asList());
         List<String> result = new ArrayList<>();
         for (String value : left) {
-            if (right.asList().contains(value)) {
+            if (rightValues.contains(value)) {
                 result.add(value);
             }
         }
@@ -341,9 +351,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static NumberListWrapper intersectNumbers(NumberListWrapper left, NumberListWrapper right) {
+        Set<Double> rightValues = new HashSet<>(right.asList());
         List<Double> result = new ArrayList<>();
         for (Double value : left) {
-            if (right.asList().contains(value)) {
+            if (rightValues.contains(value)) {
                 result.add(value);
             }
         }
@@ -351,10 +362,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static VectorListWrapper intersectVectors(VectorListWrapper left, VectorListWrapper right) {
+        Set<VectorKey> rightValues = vectorKeys(right);
         List<Vector3> result = new ArrayList<>();
-        List<Vector3> rightValues = right.asList();
         for (Vector3 value : left) {
-            if (rightValues.contains(value)) {
+            if (rightValues.contains(VectorKey.of(value))) {
                 result.add(value);
             }
         }
@@ -362,10 +373,10 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static SpellItemListWrapper intersectItems(SpellItemListWrapper left, SpellItemListWrapper right) {
+        Set<Object> rightValues = itemKeys(right);
         List<SpellItemValue> result = new ArrayList<>();
-        List<SpellItemValue> rightValues = right.asList();
         for (SpellItemValue value : left) {
-            if (containsEquivalentItem(rightValues, value)) {
+            if (rightValues.contains(SpellItemListWrapper.equivalenceKey(value))) {
                 result.add(value);
             }
         }
@@ -373,14 +384,54 @@ public final class PsitweaksListAdapterRegistration {
     }
 
     private static BlockListWrapper intersectBlocks(BlockListWrapper left, BlockListWrapper right) {
+        Set<Object> rightValues = blockKeys(right);
         List<BlockValue> result = new ArrayList<>();
-        List<BlockValue> rightValues = right.asList();
         for (BlockValue value : left) {
-            if (containsEquivalentBlock(rightValues, value)) {
+            if (rightValues.contains(BlockListWrapper.equivalenceKey(value))) {
                 result.add(value);
             }
         }
         return BlockListWrapper.make(result);
+    }
+
+    private static Set<VectorKey> vectorKeys(VectorListWrapper list) {
+        Set<VectorKey> keys = new HashSet<>();
+        for (Vector3 value : list) {
+            VectorKey key = VectorKey.of(value);
+            if (key != null) {
+                keys.add(key);
+            }
+        }
+        return keys;
+    }
+
+    private static Set<Object> itemKeys(SpellItemListWrapper list) {
+        Set<Object> keys = new HashSet<>();
+        for (SpellItemValue value : list) {
+            keys.add(SpellItemListWrapper.equivalenceKey(value));
+        }
+        return keys;
+    }
+
+    private static Set<Object> blockKeys(BlockListWrapper list) {
+        Set<Object> keys = new HashSet<>();
+        for (BlockValue value : list) {
+            keys.add(BlockListWrapper.equivalenceKey(value));
+        }
+        return keys;
+    }
+
+    /**
+     * Equal exactly when the vectors are by {@link Vector3#equals}, which compares each axis with {@code ==}: 0.0 and -0.0
+     * share a key, and a vector with NaN gets none (it equals no vector, not even itself).
+     */
+    private record VectorKey(double x, double y, double z) {
+        static VectorKey of(Vector3 vector) {
+            if (Double.isNaN(vector.x) || Double.isNaN(vector.y) || Double.isNaN(vector.z)) {
+                return null;
+            }
+            return new VectorKey(vector.x + 0.0D, vector.y + 0.0D, vector.z + 0.0D);
+        }
     }
 
     private static StringListWrapper concatenateStrings(StringListWrapper left, StringListWrapper right) {
@@ -423,28 +474,10 @@ public final class PsitweaksListAdapterRegistration {
         return false;
     }
 
-    private static boolean containsEquivalentItem(List<SpellItemValue> values, SpellItemValue target) {
-        for (SpellItemValue value : values) {
-            if (SpellItemValue.equivalent(value, target)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static boolean removeEquivalentBlock(List<BlockValue> values, BlockValue target) {
         for (int i = 0; i < values.size(); i++) {
             if (BlockListWrapper.equivalent(values.get(i), target)) {
                 values.remove(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean containsEquivalentBlock(List<BlockValue> values, BlockValue target) {
-        for (BlockValue value : values) {
-            if (BlockListWrapper.equivalent(value, target)) {
                 return true;
             }
         }

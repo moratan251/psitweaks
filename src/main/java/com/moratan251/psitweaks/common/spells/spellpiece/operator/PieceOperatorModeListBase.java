@@ -18,6 +18,8 @@ public abstract class PieceOperatorModeListBase extends PsitweaksPieceOperator i
     private static final String TAG_MODE = "psitweaksMode";
 
     private PsitweaksModeOption mode = PsitweaksModeOptions.STRING;
+    /** Set from the constructor too (initParams), so it has no initializer that would run afterwards. */
+    private ResolvedMode resolvedMode;
 
     protected PieceOperatorModeListBase(Spell spell) {
         super(spell);
@@ -75,17 +77,38 @@ public abstract class PieceOperatorModeListBase extends PsitweaksPieceOperator i
     }
 
     protected final PsitweaksModeOption currentMode() {
-        return normalizeModeOption(mode);
+        return resolved().mode();
     }
 
     protected final PsitweaksListAdapter<Object> currentAdapter() {
-        return PsitweaksListAdapters.findModeAdapter(currentMode()).orElseThrow(
-                () -> new IllegalStateException("No PsiTweaks list adapter registered for mode " + currentMode().id())
-        );
+        ResolvedMode resolved = resolved();
+        if (resolved.adapter() == null) {
+            throw new IllegalStateException("No PsiTweaks list adapter registered for mode " + resolved.mode().id());
+        }
+        return resolved.adapter();
     }
 
     protected final Class<?> currentListType() {
-        return PsitweaksListAdapters.listType(currentMode()).orElse(Object.class);
+        return resolved().listType();
+    }
+
+    /**
+     * The normalized mode and its adapter. Normalizing rebuilds and sorts the mode list, and the pieces ask for the
+     * adapter once per element (up to 8192 times in one execution) and for the mode in every frame for the mode badge,
+     * so this looks them up once and again only when the mode or the adapter registry changes.
+     */
+    private ResolvedMode resolved() {
+        ResolvedMode cached = resolvedMode;
+        int revision = PsitweaksListAdapters.revision();
+        if (cached != null && cached.source() == mode && cached.revision() == revision) {
+            return cached;
+        }
+        PsitweaksModeOption normalized = normalizeModeOption(mode);
+        ResolvedMode fresh = new ResolvedMode(mode, revision, normalized,
+                PsitweaksListAdapters.findModeAdapter(normalized).orElse(null),
+                PsitweaksListAdapters.listType(normalized).orElse(Object.class));
+        resolvedMode = fresh;
+        return fresh;
     }
 
     protected PsitweaksValueKind modeOptionKindFilter() {
@@ -125,5 +148,10 @@ public abstract class PieceOperatorModeListBase extends PsitweaksPieceOperator i
 
     private static boolean sameMode(PsitweaksModeOption left, PsitweaksModeOption right) {
         return left != null && right != null && left.id().equals(right.id());
+    }
+
+    /** What {@link #resolved()} looked up for {@code source} at registry {@code revision}. */
+    private record ResolvedMode(PsitweaksModeOption source, int revision, PsitweaksModeOption mode,
+                                PsitweaksListAdapter<Object> adapter, Class<?> listType) {
     }
 }
