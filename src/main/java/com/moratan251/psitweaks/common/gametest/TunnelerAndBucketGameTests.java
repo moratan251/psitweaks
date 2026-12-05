@@ -2,6 +2,7 @@ package com.moratan251.psitweaks.common.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.entities.EntityTunnelerArrow;
 import com.moratan251.psitweaks.common.entities.PsitweaksEntities;
 import com.moratan251.psitweaks.common.menu.IdeaStorageMenu;
@@ -11,10 +12,13 @@ import com.moratan251.psitweaks.common.storage.idea.IdeaStorageService;
 import com.moratan251.psitweaks.common.storage.idea.ItemResourceKey;
 import com.moratan251.psitweaks.common.storage.idea.FluidResourceKey;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
@@ -53,6 +57,49 @@ public final class TunnelerAndBucketGameTests {
         var zombie = EntityType.ZOMBIE.create(level);
         helper.assertTrue(tunneler.hurtSourceFor(zombie, arrowSource) == arrowSource,
                 "Targets other than a powered wither should get the arrow's own damage source");
+        helper.succeed();
+    }
+
+    /**
+     * 矢が 1 tick でエンダードラゴンの頭・首・胴を続けて通り抜けても、当たるのは 1 回だけ（部位は本体として数える）。部位ごとに数えると、
+     * 無敵時間を貫くトンネラーのダメージが頭のぶんに首と胴のぶんまで足される。ほかの部位は離しておく。ドラゴンは大きいので専用のバッチ。
+     */
+    @GameTest(template = "psi110_empty", batch = "psitweaks_tunneler_dragon")
+    public static void tunnelerHitsTheEnderDragonOncePerPass(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var owner = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "tunneler-dragon"));
+        var dragon = helper.spawnWithNoFreeWill(EntityType.ENDER_DRAGON, new BlockPos(0, 1, 0));
+        try {
+            Vec3 start = helper.absoluteVec(new Vec3(0.5, 8.0, 0.5));
+            for (EnderDragonPart part : dragon.getSubEntities()) {
+                double x = switch (part.name) {
+                    case "head" -> 2.0;
+                    case "neck" -> 4.5;
+                    case "body" -> 9.0;
+                    default -> Double.NaN;
+                };
+                if (Double.isNaN(x)) {
+                    part.setPos(start.x, start.y - 40.0, start.z);
+                } else {
+                    part.setPos(start.x + x, start.y - part.getBbHeight() / 2.0, start.z);
+                }
+            }
+            double speed = 12.0;
+            var arrow = new EntityTunnelerArrow(PsitweaksEntities.TUNNELER_ARROW.get(), level);
+            arrow.setOwner(owner);
+            arrow.setPos(start.x, start.y, start.z);
+            arrow.setDeltaMovement(speed, 0.0, 0.0);
+            float before = dragon.getHealth();
+            arrow.tick();
+            float taken = before - dragon.getHealth();
+            int oneHit = Mth.ceil(Math.max(speed * arrow.getBaseDamage(), PsitweaksConfig.COMMON.tunnelerMinimumDamage.get()));
+            helper.assertTrue(taken > 0.0F, "The arrow must hit the dragon");
+            helper.assertTrue(taken <= oneHit, "One pass through the head, neck and body must hit the dragon once (at most "
+                    + oneHit + "), but it took " + taken);
+            arrow.discard();
+        } finally {
+            dragon.discard();
+        }
         helper.succeed();
     }
 

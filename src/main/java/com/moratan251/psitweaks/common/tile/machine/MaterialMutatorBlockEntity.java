@@ -72,38 +72,38 @@ public class MaterialMutatorBlockEntity extends TileEntityAdvancedElectricMachin
 
     @Override
     public ItemStackChemicalToItemStackRecipe findFirstRecipe(ItemStack inputA, ChemicalStack inputB) {
-        MekanismMaterialMutationRecipeHandler.MachineRecipe recipe = MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB);
+        MekanismMaterialMutationRecipeHandler.MachineRecipe recipe = MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB, isClientSide());
         return recipe == null ? null : asMekanismRecipe(recipe);
     }
 
     @Override
     public boolean containsRecipeAB(ItemStack inputA, ChemicalStack inputB) {
         if (inputA.isEmpty()) {
-            return MekanismMaterialMutationRecipeHandler.containsMachineRecipeChemical(inputB);
+            return MekanismMaterialMutationRecipeHandler.containsMachineRecipeChemical(inputB, isClientSide());
         } else if (inputB.isEmpty()) {
             return true;
         }
-        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB) != null;
+        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB, isClientSide()) != null;
     }
 
     @Override
     public boolean containsRecipeBA(ItemStack inputA, ChemicalStack inputB) {
         if (inputB.isEmpty()) {
-            return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(inputA);
+            return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(inputA, isClientSide());
         } else if (inputA.isEmpty()) {
             return true;
         }
-        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB) != null;
+        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB, isClientSide()) != null;
     }
 
     @Override
     public boolean containsRecipeA(ItemStack input) {
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(input);
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(input, isClientSide());
     }
 
     @Override
     public boolean containsRecipeB(ChemicalStack input) {
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeChemical(input);
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeChemical(input, isClientSide());
     }
 
     @Override
@@ -126,9 +126,12 @@ public class MaterialMutatorBlockEntity extends TileEntityAdvancedElectricMachin
         return getAllMutationMachineRecipeHolders();
     }
 
-    /** Client recipe viewers do not need a Level because these entries come from the reload listener. */
+    /**
+     * JEI・EMI（クライアント）に出すレシピ。表はサーバーのデータパックから読むので、サーバーから送られたもの
+     * （{@link MekanismMaterialMutationRecipeHandler#getClientMachineRecipes}）を使う。専用サーバーにつないだクライアントでも入る。
+     */
     public static List<RecipeHolder<ItemStackChemicalToItemStackRecipe>> getAllMutationMachineRecipeHolders() {
-        return MekanismMaterialMutationRecipeHandler.getAllMachineRecipes().stream()
+        return MekanismMaterialMutationRecipeHandler.getClientMachineRecipes().stream()
                 .map(recipe -> new RecipeHolder<ItemStackChemicalToItemStackRecipe>(recipe.id(), asMekanismRecipe(recipe)))
                 .toList();
     }
@@ -146,6 +149,11 @@ public class MaterialMutatorBlockEntity extends TileEntityAdvancedElectricMachin
                 true,
                 recipe.time()
         );
+    }
+
+    /** クライアント側の機械か（スロットの判定はサーバーから送られた表で行う）。 */
+    private boolean isClientSide() {
+        return level != null && level.isClientSide;
     }
 
     private int getScaledRecipeTime(int recipeTime) {

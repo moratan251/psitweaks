@@ -6,6 +6,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.common.chemicals.PsitweaksChemicals;
+import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,9 @@ public final class MekanismMaterialMutationRecipeHandler {
     private static final MachineRecipeReloadListener RELOAD_LISTENER = new MachineRecipeReloadListener();
     /** サーバーのデータパックから読む表（{@link MaterialMutationRecipeHandler} と同じく、クライアントの資源の再読み込みには登録しない）。 */
     private static volatile Map<Item, MachineRecipe> recipesByInputItem = Map.of();
+    /** {@link #clientRecipesByInputItem} を作ったときの、サーバーから送られた一覧。一覧が変わったら作り直す。 */
+    private static List<MessageMaterialMutationSync.MachineEntry> clientSource = List.of();
+    private static Map<Item, MachineRecipe> clientRecipesByInputItem = Map.of();
 
     private MekanismMaterialMutationRecipeHandler() {
     }
@@ -40,23 +45,49 @@ public final class MekanismMaterialMutationRecipeHandler {
         event.addListener(RELOAD_LISTENER);
     }
 
+    /**
+     * 物質変成機のレシピの表。サーバーではデータパックから読んだもの、クライアント（{@code clientSide}）ではサーバーから送られたもの
+     * （{@link MaterialMutationRecipeHandler#getClientMachineRecipes}）。専用サーバーにつないだクライアントには、データパックの表がない。
+     */
+    private static Map<Item, MachineRecipe> table(boolean clientSide) {
+        return clientSide ? clientTable() : recipesByInputItem;
+    }
+
+    private static synchronized Map<Item, MachineRecipe> clientTable() {
+        List<MessageMaterialMutationSync.MachineEntry> source = MaterialMutationRecipeHandler.getClientMachineRecipes();
+        if (source != clientSource) {
+            Map<Item, MachineRecipe> table = new LinkedHashMap<>();
+            for (MessageMaterialMutationSync.MachineEntry entry : source) {
+                table.put(entry.input(), new MachineRecipe(entry.id(), entry.input(), entry.inputCount(), entry.output(), entry.time()));
+            }
+            clientRecipesByInputItem = Map.copyOf(table);
+            clientSource = source;
+        }
+        return clientRecipesByInputItem;
+    }
+
     @Nullable
     public static MachineRecipe findFirstMachineRecipe(ItemStack inputItem, ChemicalStack inputChemical) {
-        if (inputItem.isEmpty() || !containsMachineRecipeChemical(inputChemical)) {
+        return findFirstMachineRecipe(inputItem, inputChemical, false);
+    }
+
+    @Nullable
+    public static MachineRecipe findFirstMachineRecipe(ItemStack inputItem, ChemicalStack inputChemical, boolean clientSide) {
+        if (inputItem.isEmpty() || !containsMachineRecipeChemical(inputChemical, clientSide)) {
             return null;
         }
-        MachineRecipe recipe = recipesByInputItem.get(inputItem.getItem());
+        MachineRecipe recipe = table(clientSide).get(inputItem.getItem());
         return recipe != null && inputItem.getCount() >= recipe.inputCount() ? recipe : null;
     }
 
-    public static boolean containsMachineRecipeInput(ItemStack inputItem) {
-        return !inputItem.isEmpty() && recipesByInputItem.containsKey(inputItem.getItem());
+    public static boolean containsMachineRecipeInput(ItemStack inputItem, boolean clientSide) {
+        return !inputItem.isEmpty() && table(clientSide).containsKey(inputItem.getItem());
     }
 
-    public static boolean containsMachineRecipeChemical(ChemicalStack inputChemical) {
+    public static boolean containsMachineRecipeChemical(ChemicalStack inputChemical, boolean clientSide) {
         return !inputChemical.isEmpty()
                 && inputChemical.is(getPsionicEchoChemical())
-                && !recipesByInputItem.isEmpty();
+                && !table(clientSide).isEmpty();
     }
 
     public static Chemical getPsionicEchoChemical() {
@@ -69,6 +100,21 @@ public final class MekanismMaterialMutationRecipeHandler {
 
     public static List<MachineRecipe> getAllMachineRecipes() {
         return List.copyOf(recipesByInputItem.values());
+    }
+
+    /** クライアント側で、サーバーから送られたレシピ（JEI・EMI 用）。 */
+    public static List<MachineRecipe> getClientMachineRecipes() {
+        return List.copyOf(clientTable().values());
+    }
+
+    /** クライアントへ送るレシピ（{@link MaterialMutationRecipeHandler#onDatapackSync}）。 */
+    public static List<MessageMaterialMutationSync.MachineEntry> machineEntriesForSync() {
+        List<MessageMaterialMutationSync.MachineEntry> entries = new ArrayList<>(recipesByInputItem.size());
+        for (MachineRecipe recipe : recipesByInputItem.values()) {
+            entries.add(new MessageMaterialMutationSync.MachineEntry(recipe.id(), recipe.input(), recipe.inputCount(),
+                    recipe.output(), recipe.time()));
+        }
+        return entries;
     }
 
     public record MachineRecipe(ResourceLocation id, Item input, int inputCount, ItemStack output, int time) {

@@ -236,6 +236,7 @@ public class Psitweaks {
         NeoForge.EVENT_BUS.addListener(MassHarvestScheduler::onServerStopping);
         NeoForge.EVENT_BUS.addListener(AutonomousCasterRegistry::onServerStopped);
         NeoForge.EVENT_BUS.addListener(SpellGramIndex::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(SpellGramIndex::onLevelTickPost);
         NeoForge.EVENT_BUS.addListener(FallConversionHandler::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(FallConversionHandler::onEntityTick);
         NeoForge.EVENT_BUS.addListener(CadBatteryAttributeHandler::onPlayerTick);

@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -19,6 +20,11 @@ import java.util.UUID;
  * ディメンションごとの、ワールドに読み込まれている魔法式オブジェクトの台帳（サーバー側のみ）。
  * オブジェクトがワールドに入る・出るときに {@link SpellGramObject} が出し入れするので、全エンティティを調べずに
  * 場所や術者から引ける。読み込まれていないチャンクにあるものは載らない。サーバーが止まったら空にする。
+ * <p>
+ * 読み込まれていても tick しないもの（シミュレーション距離の外のチャンクにあるもの）は、止まったままなので載せない。
+ * そうしたチャンクでもブロックエンティティは tick するので、止まった領域が風力発電機やブレイズバーナーに期限なしに効いてしまう。
+ * ディメンションの tick の終わりに、その tick で動かなかったものを台帳から外し（{@link #onLevelTickPost}）、また動き出したら
+ * 戻す（{@link #ticked}）。
  * <p>
  * 種類ごと・術者ごとの一覧は、出し入れがあったときだけ作り直して覚える。範囲の判定は 1 tick に何百回も種類ごとの一覧を
  * 引くので、引くたびに全オブジェクトを回してリストを作らない。返す一覧は変更できない
@@ -35,6 +41,8 @@ public final class SpellGramIndex {
     /** 1 つのディメンションの台帳と、そこから作った一覧。 */
     private static final class Bucket {
         final Set<SpellGramObject> objects = new LinkedHashSet<>();
+        /** 読み込まれているが tick していないもの。判定には使わない。 */
+        final Set<SpellGramObject> dormant = new LinkedHashSet<>();
         final Map<Class<?>, List<?>> byType = new HashMap<>();
         final Map<UUID, List<SpellGramObject>> byCaster = new HashMap<>();
 
@@ -46,6 +54,7 @@ public final class SpellGramIndex {
 
     static void add(SpellGramObject object) {
         Bucket bucket = BY_LEVEL.computeIfAbsent(object.level().dimension(), ignored -> new Bucket());
+        bucket.dormant.remove(object);
         if (bucket.objects.add(object)) {
             bucket.changed();
         }
@@ -55,13 +64,55 @@ public final class SpellGramIndex {
     static void remove(SpellGramObject object) {
         ResourceKey<Level> dimension = object.level().dimension();
         Bucket bucket = BY_LEVEL.get(dimension);
-        if (bucket != null && bucket.objects.remove(object)) {
-            bucket.changed();
-            if (bucket.objects.isEmpty()) {
+        if (bucket != null) {
+            bucket.dormant.remove(object);
+            if (bucket.objects.remove(object)) {
+                bucket.changed();
+            }
+            if (bucket.objects.isEmpty() && bucket.dormant.isEmpty()) {
                 BY_LEVEL.remove(dimension);
             }
         }
         version++;
+    }
+
+    /**
+     * {@code object} がサーバーで tick した。止まっていて台帳から外れていたら戻す。オブジェクトの tick の最初に呼ぶ。
+     */
+    static void ticked(SpellGramObject object) {
+        Bucket bucket = BY_LEVEL.get(object.level().dimension());
+        if (bucket != null && bucket.dormant.contains(object)) {
+            add(object);
+        }
+    }
+
+    /**
+     * ディメンションの tick の終わりに、この tick で動かなかった（{@link SpellGramObject#lastServerTick} がいまの時刻でない）
+     * オブジェクトを台帳から外す。{@code /tick freeze} の間は時刻も進まないので外れない。
+     */
+    public static void onLevelTickPost(LevelTickEvent.Post event) {
+        Level level = event.getLevel();
+        if (level.isClientSide) {
+            return;
+        }
+        Bucket bucket = BY_LEVEL.get(level.dimension());
+        if (bucket == null || bucket.objects.isEmpty()) {
+            return;
+        }
+        long now = level.getGameTime();
+        boolean moved = false;
+        for (var it = bucket.objects.iterator(); it.hasNext(); ) {
+            SpellGramObject object = it.next();
+            if (object.lastServerTick != now && !object.isRemoved()) {
+                it.remove();
+                bucket.dormant.add(object);
+                moved = true;
+            }
+        }
+        if (moved) {
+            bucket.changed();
+            version++;
+        }
     }
 
     /**
@@ -149,6 +200,27 @@ public final class SpellGramIndex {
             bucket.byCaster.put(caster, cached);
         }
         return cached;
+    }
+
+    /**
+     * {@link #ofCaster} に、tick していなくて外れているものも加えた一覧。置ける数の上限のように、止まっているものも数える
+     * ときに使う（離れて止まったものを数えないと、戻ったときに上限を超えて動き出す）。
+     */
+    public static List<SpellGramObject> ofCasterIncludingDormant(Level level, @Nullable UUID caster) {
+        Bucket bucket = BY_LEVEL.get(level.dimension());
+        if (bucket == null || caster == null) {
+            return List.of();
+        }
+        if (bucket.dormant.isEmpty()) {
+            return ofCaster(level, caster);
+        }
+        List<SpellGramObject> found = new ArrayList<>(ofCaster(level, caster));
+        for (SpellGramObject object : bucket.dormant) {
+            if (!object.isRemoved() && caster.equals(object.getCasterUuid())) {
+                found.add(object);
+            }
+        }
+        return found;
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {

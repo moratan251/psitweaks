@@ -25,6 +25,18 @@ public final class MachineMaterialMutationGameTests {
         helper.succeed();
     }
 
+    /**
+     * 物質変成機のレシピは、作動式: 物質変換の表と一緒にクライアントへ送られる。専用サーバーにつないだクライアントにはデータパックの表が
+     * ないので、送られた表だけで JEI・EMI のレシピと機械のスロットの判定ができる。
+     */
+    @GameTest(template = TEMPLATE)
+    public static void machineRecipesAreSentToClients(GameTestHelper helper) {
+        if (MekanismCompat.isMekanismLoaded()) {
+            MachineMaterialMutationChecks.checkRecipesAreSentToClients(helper);
+        }
+        helper.succeed();
+    }
+
     /** 変成中はエコーを毎 tick 少しずつ使い、終わりにまとめて使わない。 */
     @GameTest(template = TEMPLATE)
     public static void mutationUsesEchoEveryTick(GameTestHelper helper) {

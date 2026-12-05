@@ -3,6 +3,7 @@ package com.moratan251.psitweaks.common.entities;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.registries.PsitweaksDamageTypes;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
@@ -284,10 +285,19 @@ public class EntityTunnelerArrow extends AbstractArrow {
         return null;
     }
 
-    /** 最後にヒットしてから {@link #REHIT_COOLDOWN_TICKS} 経っていなければ true */
+    /**
+     * 最後にヒットしてから {@link #REHIT_COOLDOWN_TICKS} 経っていなければ true。エンダードラゴンなどの部位は本体として数えるので
+     * （{@link AttackRules#wholeEntity}）、1 回の通過で頭・首・胴に別々に当たらない。
+     */
     private boolean isOnRehitCooldown(Entity target) {
-        Integer lastHit = this.lastHitTicks.get(target.getId());
+        Integer lastHit = this.lastHitTicks.get(rehitKey(target));
         return lastHit != null && this.tickCount - lastHit < REHIT_COOLDOWN_TICKS;
+    }
+
+    /** 再ヒットのクールタイムを数える相手の番号。部位は本体の番号。 */
+    private static int rehitKey(Entity target) {
+        Entity whole = AttackRules.wholeEntity(target);
+        return (whole != null ? whole : target).getId();
     }
 
     @Override
@@ -329,7 +339,8 @@ public class EntityTunnelerArrow extends AbstractArrow {
     /**
      * バニラの {@link AbstractArrow#onHitEntity} と同じ処理を、ダメージタイプだけ
      * {@code psitweaks:tunneler}（防具・エンチャント・エフェクト・盾・無敵時間貫通）に差し替えて行う。
-     * mobに命中しても消失せず貫通する。同一mobへの再ヒットは {@link #REHIT_COOLDOWN_TICKS} のクールタイム後に許可する。
+     * mobに命中しても消失せず貫通する。同一mobへの再ヒットは {@link #REHIT_COOLDOWN_TICKS} のクールタイム後に許可する
+     * （部位のある生き物は、どの部位に当たっても 1 体として数える）。
      */
     @Override
     protected void onHitEntity(EntityHitResult result) {
@@ -337,7 +348,7 @@ public class EntityTunnelerArrow extends AbstractArrow {
         if (entity == this.getOwner() || this.isOnRehitCooldown(entity)) {
             return;
         }
-        this.lastHitTicks.put(entity.getId(), this.tickCount);
+        this.lastHitTicks.put(rehitKey(entity), this.tickCount);
 
         float velocity = (float) this.getDeltaMovement().length();
         double baseDamage = this.getBaseDamage();

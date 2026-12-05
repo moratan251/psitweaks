@@ -196,8 +196,18 @@ public abstract class SpellGramObject extends Entity implements IEntityWithCompl
     protected void defineSpellGramSynchedData(SynchedEntityData.Builder builder) {
     }
 
+    /**
+     * サーバーでこのオブジェクトが最後に tick した（または台帳に入った）ときのディメンションの時刻。tick しないチャンクで
+     * 止まったものを台帳から外すのに使う（{@link SpellGramIndex#onLevelTickPost}）。
+     */
+    long lastServerTick = Long.MIN_VALUE;
+
     @Override
     public void tick() {
+        if (!level().isClientSide) {
+            lastServerTick = level().getGameTime();
+            SpellGramIndex.ticked(this);
+        }
         super.tick();
         tickMotion();
 
@@ -794,6 +804,7 @@ public abstract class SpellGramObject extends Entity implements IEntityWithCompl
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide) {
+            lastServerTick = level().getGameTime();
             SpellGramIndex.add(this);
         }
     }
