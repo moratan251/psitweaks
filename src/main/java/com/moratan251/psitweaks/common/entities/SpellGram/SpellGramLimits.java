@@ -66,7 +66,7 @@ public final class SpellGramLimits {
     public static List<SpellGramObject> placedBy(ServerLevel anyLevel, UUID casterId) {
         List<SpellGramObject> placed = new ArrayList<>();
         for (ServerLevel level : anyLevel.getServer().getAllLevels()) {
-            for (SpellGramObject object : SpellGramIndex.ofCaster(level, casterId)) {
+            for (SpellGramObject object : SpellGramIndex.ofCasterIncludingDormant(level, casterId)) {
                 if (counts(object) && !object.isEnded()) {
                     placed.add(object);
                 }

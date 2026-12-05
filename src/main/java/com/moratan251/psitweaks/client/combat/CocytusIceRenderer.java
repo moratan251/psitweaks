@@ -118,13 +118,14 @@ public final class CocytusIceRenderer {
             for (int j = 0; j < vTiles; j++) {
                 float b0 = j / vLength;
                 float b1 = Math.min(1.0F, (j + 1) / vLength);
-                // Texture coordinates of this tile: a whole tile, or the part that fits at the far edge.
+                // Texture coordinates of this tile: a whole tile, or the part that fits at the far edge. 1.20.1 getU/getV
+                // take 0-16.
                 float su = (a1 - a0) * uLength;
                 float sv = (b1 - b0) * vLength;
                 float u0 = sprite.getU0();
-                float u1 = sprite.getU(su);
+                float u1 = sprite.getU(su * 16.0F);
                 float v0 = sprite.getV1();
-                float v1 = sprite.getV(1.0F - sv);
+                float v1 = sprite.getV((1.0F - sv) * 16.0F);
                 vertex(consumer, pose, ox + ux * a0 + vx * b0, oy + uy * a0 + vy * b0, oz + uz * a0 + vz * b0, u0, v0, light, nx, ny, nz);
                 vertex(consumer, pose, ox + ux * a1 + vx * b0, oy + uy * a1 + vy * b0, oz + uz * a1 + vz * b0, u1, v0, light, nx, ny, nz);
                 vertex(consumer, pose, ox + ux * a1 + vx * b1, oy + uy * a1 + vy * b1, oz + uz * a1 + vz * b1, u1, v1, light, nx, ny, nz);

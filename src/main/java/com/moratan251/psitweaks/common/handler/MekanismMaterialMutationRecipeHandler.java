@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.common.chemicals.PsitweaksGases;
+import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
 import com.moratan251.psitweaks.common.recipe.MaterialMutationInjectingRecipe;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,11 @@ public final class MekanismMaterialMutationRecipeHandler {
 
     /** サーバーのデータパックから読む表（{@link MaterialMutationRecipeHandler} と同じく、クライアントの資源の再読み込みには登録しない）。 */
     private static volatile List<MaterialMutationInjectingRecipe> machineRecipes = List.of();
+    /** {@link #machineRecipes} をクライアントへ送る形（{@link MaterialMutationRecipeHandler#onDatapackSync}）。 */
+    private static volatile List<MessageMaterialMutationSync.MachineEntry> machineSyncEntries = List.of();
+    /** {@link #clientRecipes} を作ったときの、サーバーから送られた一覧。一覧が変わったら作り直す。 */
+    private static List<MessageMaterialMutationSync.MachineEntry> clientSource = List.of();
+    private static List<MaterialMutationInjectingRecipe> clientRecipes = List.of();
 
     private MekanismMaterialMutationRecipeHandler() {
     }
@@ -47,12 +53,48 @@ public final class MekanismMaterialMutationRecipeHandler {
     }
 
 
+    /**
+     * 物質変成機のレシピの表。サーバーではデータパックから読んだもの、クライアント（{@code clientSide}）ではサーバーから送られたもの
+     * （{@link MaterialMutationRecipeHandler#getClientMachineRecipes}）。専用サーバーにつないだクライアントには、データパックの表がない。
+     */
+    private static List<MaterialMutationInjectingRecipe> table(boolean clientSide) {
+        return clientSide ? clientTable() : machineRecipes;
+    }
+
+    private static synchronized List<MaterialMutationInjectingRecipe> clientTable() {
+        List<MessageMaterialMutationSync.MachineEntry> source = MaterialMutationRecipeHandler.getClientMachineRecipes();
+        if (source != clientSource) {
+            List<MaterialMutationInjectingRecipe> recipes = new ArrayList<>(source.size());
+            for (MessageMaterialMutationSync.MachineEntry entry : source) {
+                recipes.add(toRecipe(entry));
+            }
+            clientRecipes = List.copyOf(recipes);
+            clientSource = source;
+        }
+        return clientRecipes;
+    }
+
+    private static MaterialMutationInjectingRecipe toRecipe(MessageMaterialMutationSync.MachineEntry entry) {
+        return new MaterialMutationInjectingRecipe(
+                entry.id(),
+                IngredientCreatorAccess.item().from(entry.input(), entry.inputCount()),
+                IngredientCreatorAccess.gas().from(PsitweaksGases.PSIONIC_ECHO.get(), MACHINE_RECIPE_GAS_USAGE),
+                entry.output().copy(),
+                entry.time()
+        );
+    }
+
     @Nullable
     public static ItemStackGasToItemStackRecipe findFirstMachineRecipe(ItemStack inputItem, GasStack inputGas) {
-        if (inputItem.isEmpty() || !containsMachineRecipeGas(inputGas)) {
+        return findFirstMachineRecipe(inputItem, inputGas, false);
+    }
+
+    @Nullable
+    public static ItemStackGasToItemStackRecipe findFirstMachineRecipe(ItemStack inputItem, GasStack inputGas, boolean clientSide) {
+        if (inputItem.isEmpty() || !containsMachineRecipeGas(inputGas, clientSide)) {
             return null;
         }
-        for (MaterialMutationInjectingRecipe recipe : machineRecipes) {
+        for (MaterialMutationInjectingRecipe recipe : table(clientSide)) {
             if (recipe.test(inputItem, inputGas)) {
                 return recipe;
             }
@@ -60,15 +102,19 @@ public final class MekanismMaterialMutationRecipeHandler {
         return null;
     }
 
-    public static boolean containsMachineRecipe(ItemStack inputItem, Gas inputGas) {
-        return containsMachineRecipeGas(inputGas) && containsMachineRecipeInput(inputItem);
+    public static boolean containsMachineRecipe(ItemStack inputItem, Gas inputGas, boolean clientSide) {
+        return containsMachineRecipeGas(inputGas, clientSide) && containsMachineRecipeInput(inputItem, clientSide);
     }
 
     public static boolean containsMachineRecipeInput(ItemStack inputItem) {
+        return containsMachineRecipeInput(inputItem, false);
+    }
+
+    public static boolean containsMachineRecipeInput(ItemStack inputItem, boolean clientSide) {
         if (inputItem.isEmpty()) {
             return false;
         }
-        for (MaterialMutationInjectingRecipe recipe : machineRecipes) {
+        for (MaterialMutationInjectingRecipe recipe : table(clientSide)) {
             if (recipe.getItemInput().testType(inputItem)) {
                 return true;
             }
@@ -76,16 +122,26 @@ public final class MekanismMaterialMutationRecipeHandler {
         return false;
     }
 
-    public static boolean containsMachineRecipeGas(GasStack inputGas) {
-        return isPsionicEchoGas(inputGas) && !machineRecipes.isEmpty();
+    public static boolean containsMachineRecipeGas(GasStack inputGas, boolean clientSide) {
+        return isPsionicEchoGas(inputGas) && !table(clientSide).isEmpty();
     }
 
-    public static boolean containsMachineRecipeGas(@Nullable Gas inputGas) {
-        return isPsionicEchoGas(inputGas) && !machineRecipes.isEmpty();
+    public static boolean containsMachineRecipeGas(@Nullable Gas inputGas, boolean clientSide) {
+        return isPsionicEchoGas(inputGas) && !table(clientSide).isEmpty();
     }
 
     public static List<ItemStackGasToItemStackRecipe> getAllMachineRecipes() {
         return machineRecipes.stream().map(recipe -> (ItemStackGasToItemStackRecipe) recipe).toList();
+    }
+
+    /** クライアント側で、サーバーから送られたレシピ（JEI 用）。 */
+    public static List<ItemStackGasToItemStackRecipe> getClientMachineRecipes() {
+        return clientTable().stream().map(recipe -> (ItemStackGasToItemStackRecipe) recipe).toList();
+    }
+
+    /** クライアントへ送るレシピ（{@link MaterialMutationRecipeHandler#onDatapackSync}）。 */
+    public static List<MessageMaterialMutationSync.MachineEntry> machineEntriesForSync() {
+        return machineSyncEntries;
     }
 
     private static boolean isPsionicEchoGas(@Nullable Gas gas) {
@@ -106,6 +162,7 @@ public final class MekanismMaterialMutationRecipeHandler {
                              ResourceManager resourceManager,
                              ProfilerFiller profiler) {
             List<MaterialMutationInjectingRecipe> loadedRecipes = new ArrayList<>();
+            List<MessageMaterialMutationSync.MachineEntry> loadedEntries = new ArrayList<>();
             for (Map.Entry<ResourceLocation, JsonElement> entry : jsonEntries.entrySet()) {
                 ResourceLocation fileId = entry.getKey();
                 JsonElement value = entry.getValue();
@@ -115,20 +172,22 @@ public final class MekanismMaterialMutationRecipeHandler {
                 }
                 // 書き損じた項目で例外が出ても、データパックの読み込みごと止めずにその項目だけ飛ばす。
                 try {
-                    @Nullable MaterialMutationInjectingRecipe recipe = parseMachineRecipe(fileId, value.getAsJsonObject());
+                    @Nullable MessageMaterialMutationSync.MachineEntry recipe = parseMachineRecipe(fileId, value.getAsJsonObject());
                     if (recipe != null) {
-                        loadedRecipes.add(recipe);
+                        loadedRecipes.add(toRecipe(recipe));
+                        loadedEntries.add(recipe);
                     }
                 } catch (JsonParseException e) {
                     LOGGER.warn("Skipping machine material mutation recipe {}: {}", fileId, e.getMessage());
                 }
             }
             machineRecipes = List.copyOf(loadedRecipes);
+            machineSyncEntries = List.copyOf(loadedEntries);
             LOGGER.info("Loaded {} machine material mutation entries", machineRecipes.size());
         }
 
         @Nullable
-        private static MaterialMutationInjectingRecipe parseMachineRecipe(ResourceLocation recipeId, JsonObject root) {
+        private static MessageMaterialMutationSync.MachineEntry parseMachineRecipe(ResourceLocation recipeId, JsonObject root) {
             if (!GsonHelper.isValidNode(root, "input")) {
                 LOGGER.warn("Skipping machine material mutation recipe {} because 'input' is missing", recipeId);
                 return null;
@@ -160,13 +219,7 @@ public final class MekanismMaterialMutationRecipeHandler {
             }
 
             int processingTime = Math.max(1, GsonHelper.getAsInt(root, "time", 200));
-            return new MaterialMutationInjectingRecipe(
-                    recipeId,
-                    IngredientCreatorAccess.item().from(ingredient, inputCount),
-                    IngredientCreatorAccess.gas().from(PsitweaksGases.PSIONIC_ECHO.get(), MACHINE_RECIPE_GAS_USAGE),
-                    output.copy(),
-                    processingTime
-            );
+            return new MessageMaterialMutationSync.MachineEntry(recipeId, ingredient, inputCount, output.copy(), processingTime);
         }
 
         /**

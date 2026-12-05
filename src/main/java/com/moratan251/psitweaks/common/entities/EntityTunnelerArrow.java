@@ -3,6 +3,7 @@ package com.moratan251.psitweaks.common.entities;
 import com.moratan251.psitweaks.common.config.PsitweaksConfig;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.registries.PsitweaksDamageTypes;
+import com.moratan251.psitweaks.common.spells.combat.AttackRules;
 import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -252,9 +253,19 @@ public class EntityTunnelerArrow extends AbstractArrow {
         return null;
     }
 
+    /**
+     * 最後にヒットしてから {@link #REHIT_COOLDOWN_TICKS} 経っていなければ true。エンダードラゴンなどの部位は本体として数えるので
+     * （{@link AttackRules#wholeEntity}）、1 回の通過で頭・首・胴に別々に当たらない。
+     */
     private boolean isOnRehitCooldown(Entity target) {
-        Integer lastHit = lastHitTicks.get(target.getId());
+        Integer lastHit = lastHitTicks.get(rehitKey(target));
         return lastHit != null && tickCount - lastHit < REHIT_COOLDOWN_TICKS;
+    }
+
+    /** 再ヒットのクールタイムを数える相手の番号。部位は本体の番号。 */
+    private static int rehitKey(Entity target) {
+        Entity whole = AttackRules.wholeEntity(target);
+        return (whole != null ? whole : target).getId();
     }
 
     @Override
@@ -299,7 +310,7 @@ public class EntityTunnelerArrow extends AbstractArrow {
         if (target == getOwner() || isOnRehitCooldown(target)) {
             return;
         }
-        lastHitTicks.put(target.getId(), tickCount);
+        lastHitTicks.put(rehitKey(target), tickCount);
 
         double minimumDamage = PsitweaksConfig.COMMON.tunnelerMinimumDamage.get();
         int damage = Mth.ceil(Mth.clamp(getDeltaMovement().length() * getBaseDamage(), minimumDamage,

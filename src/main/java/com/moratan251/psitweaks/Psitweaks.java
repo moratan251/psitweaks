@@ -209,6 +209,7 @@ public class Psitweaks {
         MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.spells.spellpiece.trick.MassHarvestScheduler::onServerStopping);
         MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.caster.AutonomousCasterRegistry::onServerStopped);
         MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex::onServerStopped);
+        MinecraftForge.EVENT_BUS.addListener(com.moratan251.psitweaks.common.entities.SpellGram.SpellGramIndex::onLevelTickPost);
 
         // Register the item to a creative tab
         PsitweaksTabs.register(modEventBus);

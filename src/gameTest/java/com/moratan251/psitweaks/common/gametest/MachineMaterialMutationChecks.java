@@ -1,6 +1,10 @@
 package com.moratan251.psitweaks.common.gametest;
 
+import com.moratan251.psitweaks.common.chemicals.PsitweaksGases;
+import com.moratan251.psitweaks.common.handler.MaterialMutationRecipeHandler;
 import com.moratan251.psitweaks.common.handler.MekanismMaterialMutationRecipeHandler;
+import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
+import io.netty.buffer.Unpooled;
 import com.moratan251.psitweaks.common.recipe.MaterialMutationInjectingRecipe;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
 import com.moratan251.psitweaks.common.tile.machine.TileEntityMaterialMutator;
@@ -9,6 +13,8 @@ import mekanism.api.chemical.gas.GasStack;
 import mekanism.api.recipes.ItemStackGasToItemStackRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.item.ItemStack;
 
 /** 物質変成機の確かめ。Mekanism のクラスを使うので、Mekanism があるときだけ呼ぶ。 */
 final class MachineMaterialMutationChecks {
@@ -16,6 +22,51 @@ final class MachineMaterialMutationChecks {
     private static final long ECHO_PER_MUTATION = 2_000L;
 
     private MachineMaterialMutationChecks() {
+    }
+
+    /**
+     * サーバーが送る表（{@link MessageMaterialMutationSync}）に物質変成機のレシピが入っていて、バイト列を通して受け取った
+     * クライアント側の表から、JEI の一覧と機械のスロットの判定が作れる。クライアント側の表は終わりに空にする。
+     */
+    static void checkRecipesAreSentToClients(GameTestHelper helper) {
+        List<ItemStackGasToItemStackRecipe> server = MekanismMaterialMutationRecipeHandler.getAllMachineRecipes();
+        helper.assertTrue(!server.isEmpty(), "No Material Mutator recipe was loaded");
+        MessageMaterialMutationSync sent = MessageMaterialMutationSync.of(MaterialMutationRecipeHandler.getAllMutationOutputs(),
+                MekanismMaterialMutationRecipeHandler.machineEntriesForSync());
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        MessageMaterialMutationSync received;
+        try {
+            MessageMaterialMutationSync.STREAM_CODEC.encode(buf, sent);
+            received = MessageMaterialMutationSync.STREAM_CODEC.decode(buf);
+        } finally {
+            buf.release();
+        }
+        helper.assertTrue(received.machineEntries().size() == server.size(),
+                "The client got " + received.machineEntries().size() + " Material Mutator recipes of " + server.size());
+        try {
+            MaterialMutationRecipeHandler.applyClientMachineRecipes(received.machineEntries());
+            List<ItemStackGasToItemStackRecipe> shown = MekanismMaterialMutationRecipeHandler.getClientMachineRecipes();
+            helper.assertTrue(shown.size() == server.size(),
+                    "JEI would show " + shown.size() + " Material Mutator recipes of " + server.size());
+            for (int i = 0; i < server.size(); i++) {
+                ItemStackGasToItemStackRecipe expected = server.get(i);
+                ItemStackGasToItemStackRecipe actual = shown.get(i);
+                ItemStack input = expected.getItemInput().getRepresentations().get(0);
+                GasStack echo = new GasStack(PsitweaksGases.PSIONIC_ECHO.get(), ECHO_PER_MUTATION);
+                helper.assertTrue(actual.getId().equals(expected.getId()) && actual.test(input, echo)
+                                && ItemStack.matches(actual.getOutput(input, echo), expected.getOutput(input, echo))
+                                && ((MaterialMutationInjectingRecipe) actual).getProcessingTime()
+                                == ((MaterialMutationInjectingRecipe) expected).getProcessingTime(),
+                        "The client copy of " + expected.getId() + " differs");
+                helper.assertTrue(MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(input, echo, true) != null
+                                && MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(input, true),
+                        "The client table must find a recipe for " + input);
+            }
+        } finally {
+            MaterialMutationRecipeHandler.clearClientRecipes();
+        }
+        helper.assertTrue(MekanismMaterialMutationRecipeHandler.getClientMachineRecipes().isEmpty(),
+                "Logging out must empty the client table");
     }
 
     static void checkEchoPerMutation(GameTestHelper helper) {

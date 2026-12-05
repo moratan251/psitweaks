@@ -6,8 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.compat.MekanismCompat;
 import com.moratan251.psitweaks.common.network.MessageMaterialMutationSync;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +48,11 @@ public final class MaterialMutationRecipeHandler {
      * 参加したときと /reload のときにサーバーが送る（{@link #onDatapackSync}）。切断したら空にする。
      */
     private static volatile Map<Block, ItemStack> clientRecipesByInputBlock = Map.of();
+    /**
+     * サーバーから送られた物質変成機のレシピ（クライアント側。JEI と機械のスロットの判定が読む）。表はサーバーのデータパックから
+     * 読むので、専用サーバーにつないだクライアントには、これがないと何も入らない。
+     */
+    private static volatile List<MessageMaterialMutationSync.MachineEntry> clientMachineRecipes = List.of();
 
     private MaterialMutationRecipeHandler() {
     }
@@ -69,7 +76,10 @@ public final class MaterialMutationRecipeHandler {
      */
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
-        MessageMaterialMutationSync message = MessageMaterialMutationSync.of(trickRecipesByInputBlock);
+        List<MessageMaterialMutationSync.MachineEntry> machineRecipes = MekanismCompat.isMekanismLoaded()
+                ? MekanismMaterialMutationRecipeHandler.machineEntriesForSync()
+                : List.of();
+        MessageMaterialMutationSync message = MessageMaterialMutationSync.of(trickRecipesByInputBlock, machineRecipes);
         if (event.getPlayer() != null) {
             PacketDistributor.sendToPlayer(event.getPlayer(), message);
         } else {
@@ -87,9 +97,20 @@ public final class MaterialMutationRecipeHandler {
         clientRecipesByInputBlock = Map.copyOf(recipes);
     }
 
+    /** サーバーから送られた物質変成機のレシピ（クライアント側）。 */
+    public static List<MessageMaterialMutationSync.MachineEntry> getClientMachineRecipes() {
+        return clientMachineRecipes;
+    }
+
+    /** サーバーから送られた物質変成機のレシピを、クライアント側の表にする。 */
+    public static void applyClientMachineRecipes(List<MessageMaterialMutationSync.MachineEntry> recipes) {
+        clientMachineRecipes = List.copyOf(recipes);
+    }
+
     /** 切断したとき、接続先のサーバーから送られた表を捨てる。 */
     public static void clearClientRecipes() {
         clientRecipesByInputBlock = Map.of();
+        clientMachineRecipes = List.of();
     }
 
     /**

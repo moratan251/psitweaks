@@ -57,12 +57,12 @@ public class TileEntityMaterialMutator extends TileEntityAdvancedElectricMachine
 
     @Override
     public ItemStackGasToItemStackRecipe getRecipe(int cacheIndex) {
-        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(itemInputHandler.getInput(), gasInputHandler.getInput());
+        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(itemInputHandler.getInput(), gasInputHandler.getInput(), isClientSide());
     }
 
     @Override
     public ItemStackGasToItemStackRecipe findFirstRecipe(ItemStack inputA, GasStack inputB) {
-        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB);
+        return MekanismMaterialMutationRecipeHandler.findFirstMachineRecipe(inputA, inputB, isClientSide());
     }
 
     @Override
@@ -72,7 +72,7 @@ public class TileEntityMaterialMutator extends TileEntityAdvancedElectricMachine
         } else if (inputB.isEmpty()) {
             return true;
         }
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipe(inputA, inputB.getType());
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipe(inputA, inputB.getType(), isClientSide());
     }
 
     @Override
@@ -82,17 +82,17 @@ public class TileEntityMaterialMutator extends TileEntityAdvancedElectricMachine
         } else if (inputA.isEmpty()) {
             return true;
         }
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipe(inputA, inputB.getType());
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipe(inputA, inputB.getType(), isClientSide());
     }
 
     @Override
     public boolean containsRecipeA(ItemStack input) {
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(input);
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeInput(input, isClientSide());
     }
 
     @Override
     public boolean containsRecipeB(GasStack input) {
-        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeGas(input);
+        return MekanismMaterialMutationRecipeHandler.containsMachineRecipeGas(input, isClientSide());
     }
 
     @Override
@@ -104,8 +104,19 @@ public class TileEntityMaterialMutator extends TileEntityAdvancedElectricMachine
         return cachedRecipe;
     }
 
+    /**
+     * 物質変成機のレシピ。クライアントの世界（JEI）では、サーバーから送られたもの
+     * （{@link MekanismMaterialMutationRecipeHandler#getClientMachineRecipes}）を使う。専用サーバーにつないだクライアントでも入る。
+     */
     public static List<ItemStackGasToItemStackRecipe> getAllMutationMachineRecipes(Level level) {
-        return MekanismMaterialMutationRecipeHandler.getAllMachineRecipes();
+        return level.isClientSide
+                ? MekanismMaterialMutationRecipeHandler.getClientMachineRecipes()
+                : MekanismMaterialMutationRecipeHandler.getAllMachineRecipes();
+    }
+
+    /** クライアント側の機械か（スロットの判定はサーバーから送られた表で行う）。 */
+    private boolean isClientSide() {
+        return level != null && level.isClientSide;
     }
 
     private int getScaledRecipeTime(int recipeTime) {

@@ -84,9 +84,9 @@ public class RenderProgramResearcher extends MekanismTileEntityRenderer<ProgramR
         for (int i = 0; i < pixels.length; i++) {
             int x = pixels[i] & 0xFF;
             int y = pixels[i] >> 8;
-            // 1 画素の四角形には、その画素の中心だけを貼る。
-            float u = icon.getU((x + 0.5F) / size);
-            float v = icon.getV((y + 0.5F) / size);
+            // 1 画素の四角形には、その画素の中心だけを貼る。1.20.1 の getU・getV は 0〜16 で位置を取る。
+            float u = icon.getU((x + 0.5F) * 16.0F / size);
+            float v = icon.getV((y + 0.5F) * 16.0F / size);
             float east = CARD_EAST - x * cell;
             float far = CARD_FAR - y * cell;
             quad(buffer, pose, east, far, east - cell, far - cell, GLYPH_LIFT, u, v, u, v, tints[i]);
