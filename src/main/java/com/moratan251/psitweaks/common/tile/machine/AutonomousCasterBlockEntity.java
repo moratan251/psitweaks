@@ -277,14 +277,13 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
         super(PsitweaksMekanismBlocks.AUTONOMOUS_CASTER, pos, state);
 
         configComponent = new TileComponentConfig(this, TransmissionType.ITEM, TransmissionType.GAS);
+        // 術式弾スロットはどの面にも割り当てない。術式弾は GUI からだけ入る。
         ConfigInfo itemConfig = configComponent.getConfig(TransmissionType.ITEM);
         if (itemConfig != null) {
             itemConfig.addSlotInfo(DataType.INPUT, new InventorySlotInfo(true, false, itemSlots));
             itemConfig.addSlotInfo(DataType.OUTPUT, new InventorySlotInfo(false, true, itemSlots));
             itemConfig.addSlotInfo(DataType.INPUT_OUTPUT, new InventorySlotInfo(true, true, itemSlots));
             itemConfig.addSlotInfo(DataType.EXTRA, new InventorySlotInfo(true, true, List.of(echoSlot)));
-            // 術式弾スロットは搬入(2)の面からだけ搬入でき、搬出はしない。
-            itemConfig.addSlotInfo(DataType.INPUT_2, new InventorySlotInfo(true, false, bulletSlots));
             defaultItemSides().forEach((side, type) -> itemConfig.setDataType(type, side));
         }
         configComponent.setupInputConfig(TransmissionType.GAS, echoTank);
@@ -1304,8 +1303,8 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
     }
 
     /**
-     * GUI は持ち主とそのチームだけが開ける（Mekanism の公開設定でも）。GUI で入れた術式弾は、次の信号で持ち主として
-     * 動くため、ほかの人に術式弾スロットを触らせない。パイプなどでの搬入出は Mekanism の設定のまま。
+     * GUI は持ち主とそのチームだけが開ける（Mekanism の公開設定でも）。術式弾は次の信号で持ち主として動くため、
+     * ほかの人に術式弾スロットを触らせない。術式弾スロットには面からの搬入口がなく、術式弾は GUI からだけ入る。
      */
     @Override
     public InteractionResult openGui(Player player) {
@@ -1383,6 +1382,8 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
      */
     @Override
     public void readSustainedData(CompoundTag dataMap) {
+        // Mekanism は機械の読み込みと置き直しで、面の設定を読んだ後にこれを呼ぶ。
+        clearUnsupportedSides();
         if (dataMap.contains(TAG_STORED_PSI, Tag.TAG_INT)) {
             psi = Math.max(0, dataMap.getInt(TAG_STORED_PSI));
             markDirtyComparator();
@@ -1424,12 +1425,33 @@ public class AutonomousCasterBlockEntity extends TileEntityConfigurableMachine i
         CompoundTag copy = data.copy();
         removeStoredData(copy);
         super.setConfigurationData(player, copy);
+        // カードの面の設定は readSustainedData の後に読まれるので、ここでも外す。
+        clearUnsupportedSides();
     }
 
     private static void removeStoredData(CompoundTag data) {
         data.remove(TAG_STORED_PSI);
         data.remove(TAG_STORED_SETTINGS);
         data.remove(TAG_STORED_MEMORY);
+    }
+
+    /**
+     * Mekanism は保存データ・回収したブロックアイテム・設定カードから読んだ面の種類が、この機械で使えるかを確かめない。
+     * 使えない種類（術式弾スロットの搬入(2) など）が残った面を「無し」に戻す。「無し」の面は搬入出をしない。
+     */
+    private void clearUnsupportedSides() {
+        for (TransmissionType type : configComponent.getTransmissions()) {
+            ConfigInfo info = configComponent.getConfig(type);
+            if (info == null) {
+                continue;
+            }
+            Set<DataType> supported = info.getSupportedDataTypes();
+            for (RelativeSide side : RelativeSide.values()) {
+                if (!supported.contains(info.getDataType(side))) {
+                    info.setDataType(DataType.NONE, side);
+                }
+            }
+        }
     }
 
     /** ブロックアイテムに残す設定。新しく置いた機械と同じなら null。 */

@@ -1248,12 +1248,21 @@ public final class AutonomousCasterGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void autonomousCasterFeedsBulletsFromAnInput2Side(GameTestHelper helper) {
+    public static void autonomousCasterHasNoBulletInputSide(GameTestHelper helper) {
         if (!MekanismCompat.isMekanismLoaded()) {
             helper.succeed();
             return;
         }
-        AutonomousCasterChecks.feedsBulletsFromAnInput2Side(helper);
+        AutonomousCasterChecks.hasNoBulletInputSide(helper);
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void autonomousCasterClearsInput2SidesFromOldData(GameTestHelper helper) {
+        if (!MekanismCompat.isMekanismLoaded()) {
+            helper.succeed();
+            return;
+        }
+        AutonomousCasterChecks.clearsInput2SidesFromOldData(helper);
     }
 
     /** 機械の代わりに Caster の問い合わせへ答える。 */

@@ -560,7 +560,7 @@ final class AutonomousCasterChecks {
         source.applySetting(Action.SET_YAW, -45, player);
         ConfigInfo sourceItems = source.getConfig().getConfig(TransmissionType.ITEM);
         helper.assertTrue(sourceItems != null, "The machine has no item side config");
-        sourceItems.setDataType(DataType.INPUT_2, RelativeSide.TOP);
+        sourceItems.setDataType(DataType.OUTPUT, RelativeSide.TOP);
         helper.runAfterDelay(1, () -> {
             ItemStack cad = source.getVirtualCad();
             helper.assertTrue(cad.getItem() instanceof ICAD, "The internal CAD was not built");
@@ -579,7 +579,7 @@ final class AutonomousCasterChecks {
                     "The configuration card took the internal Psi, settings or memory: " + card.getAllKeys());
             target.setConfigurationData(player, card);
             ConfigInfo targetItems = target.getConfig().getConfig(TransmissionType.ITEM);
-            helper.assertTrue(targetItems != null && targetItems.getDataType(RelativeSide.TOP) == DataType.INPUT_2,
+            helper.assertTrue(targetItems != null && targetItems.getDataType(RelativeSide.TOP) == DataType.OUTPUT,
                     "The configuration card did not copy the side config");
 
             // 直す前のカードには、回収したアイテムと同じ内部 Psi・設定・メモリが入っている。
@@ -1202,29 +1202,76 @@ final class AutonomousCasterChecks {
     }
 
     /**
-     * 側面設定を搬入(2)にした面からは、術式弾が空いている術式弾スロットに入る。
-     * ループ型術式弾とほかのアイテムは入らず、アイテム欄にも回らない。
+     * 術式弾スロットにはどの面からも搬入できない。面の設定に搬入(2)はなく、使えるどの種類にした面からも術式弾は
+     * 術式弾スロットに入らない。
      */
-    static void feedsBulletsFromAnInput2Side(GameTestHelper helper) {
+    static void hasNoBulletInputSide(GameTestHelper helper) {
         AutonomousCasterBlockEntity caster = place(helper);
         ConfigInfo items = caster.getConfig().getConfig(TransmissionType.ITEM);
-        helper.assertTrue(items != null && items.getSupportedDataTypes().contains(DataType.INPUT_2), "The item side config has no Input (2) for bullets");
-        items.setDataType(DataType.INPUT_2, RelativeSide.TOP);
-        caster.getConfig().sideChanged(TransmissionType.ITEM, RelativeSide.TOP);
-        IItemHandler top = TestCapabilities.items(helper.getLevel(), helper.absolutePos(POS), Direction.UP);
-        helper.assertTrue(top != null, "The Input (2) side has no item handler");
-        ItemStack first = ItemHandlerHelper.insertItem(top, AutonomousCasterTestSpells.debugBullet(1), false);
-        ItemStack second = ItemHandlerHelper.insertItem(top, AutonomousCasterTestSpells.debugBullet(2), false);
-        helper.assertTrue(first.isEmpty() && second.isEmpty()
-                        && !caster.getBulletSlots().get(0).isEmpty() && !caster.getBulletSlots().get(1).isEmpty(),
-                "Spell Bullets from the Input (2) side did not fill the empty bullet slots");
-        ItemStack loopcast = ItemHandlerHelper.insertItem(top, AutonomousCasterTestSpells.loopcastBullet(), false);
-        ItemStack log = ItemHandlerHelper.insertItem(top, new ItemStack(Items.OAK_LOG), false);
-        helper.assertTrue(!loopcast.isEmpty() && !log.isEmpty(),
-                "The Input (2) side took a Loopcast Spell Bullet or a non-bullet item");
-        helper.assertTrue(caster.getBulletSlots().get(2).isEmpty() && caster.getItemSlots().stream().allMatch(IInventorySlot::isEmpty),
-                "Items from the Input (2) side went somewhere other than the bullet slots");
+        helper.assertTrue(items != null && !items.getSupportedDataTypes().contains(DataType.INPUT_2),
+                "The item side config still offers Input (2)");
+        List<Direction> directions = new ArrayList<>(List.of(Direction.values()));
+        directions.add(null);
+        for (DataType type : items.getSupportedDataTypes()) {
+            for (RelativeSide side : RelativeSide.values()) {
+                items.setDataType(type, side);
+                caster.getConfig().sideChanged(TransmissionType.ITEM, side);
+            }
+            for (Direction direction : directions) {
+                IItemHandler handler = TestCapabilities.items(helper.getLevel(), helper.absolutePos(POS), direction);
+                if (handler != null) {
+                    ItemHandlerHelper.insertItem(handler, AutonomousCasterTestSpells.debugBullet(1), false);
+                }
+            }
+        }
+        helper.assertTrue(caster.getBulletSlots().stream().allMatch(IInventorySlot::isEmpty),
+                "A Spell Bullet went into a bullet slot through a side");
         helper.succeed();
+    }
+
+    /**
+     * 面を搬入(2)にしたままの保存データ・回収したブロックアイテム・設定カードを読むと、その面は「無し」に戻り、アイテムの
+     * 搬入出をしない。ほかの面の設定はそのまま読む。
+     */
+    static void clearsInput2SidesFromOldData(GameTestHelper helper) {
+        AutonomousCasterBlockEntity caster = place(helper);
+        BlockPos absolute = helper.absolutePos(POS);
+        FakePlayer player = player(helper);
+        ConfigInfo items = caster.getConfig().getConfig(TransmissionType.ITEM);
+        items.setDataType(DataType.INPUT_2, RelativeSide.TOP);
+        items.setDataType(DataType.OUTPUT, RelativeSide.LEFT);
+        CompoundTag saved = caster.saveWithoutMetadata();
+        // 壊したときに Mekanism がブロックアイテムへ面の設定を書くのと同じ書き方。
+        ItemStack machine = new ItemStack(PsitweaksMekanismBlocks.AUTONOMOUS_CASTER.asItem());
+        caster.getConfig().write(ItemDataUtils.getDataMap(machine));
+        CompoundTag card = caster.getConfigurationData(player);
+
+        assertInput2SideCleared(helper, caster, () -> caster.load(saved), "a saved machine");
+        assertInput2SideCleared(helper, caster, () -> {
+            BlockState state = helper.getLevel().getBlockState(absolute);
+            state.getBlock().setPlacedBy(helper.getLevel(), absolute, state, null, machine);
+        }, "a picked-up machine item");
+        assertInput2SideCleared(helper, caster, () -> {
+            caster.setConfigurationData(player, card);
+            caster.configurationDataSet();
+        }, "a Configuration Card");
+        helper.succeed();
+    }
+
+    /** 上と左の面を別の種類にしてから {@code restore} で戻し、上が「無し」、左が搬出になったことを確かめる。 */
+    private static void assertInput2SideCleared(GameTestHelper helper, AutonomousCasterBlockEntity caster, Runnable restore,
+            String source) {
+        ConfigInfo items = caster.getConfig().getConfig(TransmissionType.ITEM);
+        items.setDataType(DataType.INPUT, RelativeSide.TOP);
+        items.setDataType(DataType.NONE, RelativeSide.LEFT);
+        caster.getConfig().sideChanged(TransmissionType.ITEM, RelativeSide.TOP);
+        restore.run();
+        helper.assertTrue(items.getDataType(RelativeSide.TOP) == DataType.NONE,
+                "The Input (2) side of " + source + " came back as " + items.getDataType(RelativeSide.TOP));
+        helper.assertTrue(items.getDataType(RelativeSide.LEFT) == DataType.OUTPUT,
+                "The Output side of " + source + " came back as " + items.getDataType(RelativeSide.LEFT));
+        helper.assertTrue(TestCapabilities.items(helper.getLevel(), helper.absolutePos(POS), Direction.UP) == null,
+                "The cleared side of " + source + " still has an item handler");
     }
 
     /** The machine's own data as its item keeps it (Mekanism's {@code mekData}). */
