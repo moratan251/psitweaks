@@ -2,16 +2,22 @@ package com.moratan251.psitweaks.common.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.api.PsitweaksListAdapter;
+import com.moratan251.psitweaks.api.PsitweaksListAdapters;
+import com.moratan251.psitweaks.api.value.BlockValue;
 import com.moratan251.psitweaks.common.effects.PsitweaksEffects;
 import com.moratan251.psitweaks.common.entities.EntityTimeAccelerator;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
+import com.moratan251.psitweaks.common.spells.item.SpellItemValue;
 import com.moratan251.psitweaks.common.spells.spellpiece.operator.PieceOperatorFormatString;
 import com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorStoredEntity;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickPhononMaser;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickTimeAccelerate;
 import com.moratan251.psitweaks.common.spells.util.WildcardBudget;
 import com.moratan251.psitweaks.common.spells.util.WildcardStringMatcher;
+import com.moratan251.psitweaks.common.spells.wrapper.BlockListWrapper;
 import com.moratan251.psitweaks.common.spells.wrapper.NumberListWrapper;
+import com.moratan251.psitweaks.common.spells.wrapper.SpellItemListWrapper;
 import com.moratan251.psitweaks.common.spells.wrapper.SpellListLimits;
 import com.moratan251.psitweaks.common.spells.wrapper.StringListWrapper;
 import com.moratan251.psitweaks.common.spells.wrapper.VectorListWrapper;
@@ -24,11 +30,15 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.fml.ModList;
@@ -264,6 +274,49 @@ public final class SpellLimitGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void blockAndItemListsStopAtTheLimit(GameTestHelper helper) {
+        int limit = SpellListLimits.MAX_ELEMENTS;
+        List<BlockValue> blocks = new ArrayList<>(limit * 2);
+        List<SpellItemValue> items = new ArrayList<>(limit * 2);
+        for (int i = 0; i < limit * 2; i++) {
+            blocks.add(new BlockValue(Level.OVERWORLD, new BlockPos(i, 0, 0), Blocks.STONE.defaultBlockState()));
+            ItemStack stack = new ItemStack(Items.STONE);
+            stack.set(DataComponents.REPAIR_COST, i);
+            items.add(SpellItemValue.snapshot(stack));
+        }
+
+        BlockListWrapper blockList = BlockListWrapper.make(blocks);
+        SpellItemListWrapper itemList = SpellItemListWrapper.make(items);
+        helper.assertTrue(blockList.size() == limit && blockList.get(limit - 1) == blocks.get(limit - 1),
+                "A Block List should keep the first " + limit + " blocks, got " + blockList.size());
+        helper.assertTrue(itemList.size() == limit && itemList.get(limit - 1) == items.get(limit - 1),
+                "An Item List should keep the first " + limit + " items, got " + itemList.size());
+
+        // Joining two full Lists of different elements stops at the limit and keeps the left List.
+        Object joinedBlocks = adapter(BlockListWrapper.class)
+                .concatenation(blockList, BlockListWrapper.make(blocks.subList(limit, limit * 2)));
+        Object joinedItems = adapter(SpellItemListWrapper.class)
+                .concatenation(itemList, SpellItemListWrapper.make(items.subList(limit, limit * 2)));
+        helper.assertTrue(joinedBlocks instanceof BlockListWrapper list
+                        && list.size() == limit && list.get(limit - 1) == blocks.get(limit - 1),
+                "Joined Block Lists should stop at " + limit + " blocks");
+        helper.assertTrue(joinedItems instanceof SpellItemListWrapper list
+                        && list.size() == limit && list.get(limit - 1) == items.get(limit - 1),
+                "Joined Item Lists should stop at " + limit + " items");
+
+        // Equivalent duplicates are removed before the elements are counted.
+        List<BlockValue> repeatedBlocks = new ArrayList<>(Collections.nCopies(limit * 2, blocks.get(0)));
+        repeatedBlocks.add(blocks.get(1));
+        List<SpellItemValue> repeatedItems = new ArrayList<>(Collections.nCopies(limit * 2, items.get(0)));
+        repeatedItems.add(items.get(1));
+        helper.assertTrue(BlockListWrapper.make(repeatedBlocks).size() == 2,
+                "Repeated blocks should not use up the limit");
+        helper.assertTrue(SpellItemListWrapper.make(repeatedItems).size() == 2,
+                "Repeated items should not use up the limit");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void radiationFilterRaisesMekanismRadiationResistance(GameTestHelper helper) throws Exception {
         if (!ModList.get().isLoaded("mekanism")) {
             helper.succeed();
@@ -308,6 +361,10 @@ public final class SpellLimitGameTests {
         return new PieceTrickTimeAccelerate(new Spell()) {
             @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) { return values.get(param.name); }
         };
+    }
+
+    private static PsitweaksListAdapter<Object> adapter(Class<?> listType) {
+        return PsitweaksListAdapters.findAdapter(listType).orElseThrow();
     }
 
     private static <T> List<T> doubled(List<T> values) {
