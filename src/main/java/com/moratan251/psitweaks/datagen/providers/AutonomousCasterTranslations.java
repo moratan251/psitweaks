@@ -274,10 +274,10 @@ final class AutonomousCasterTranslations {
                         + "下段36スロットは術者のインベントリで, 最下段がホットバーです. $(item)設定$(0)で選んだスロットを CAD の右隣として扱い, 入りきらないアイテムは機械の前に落ちます.");
         put(BOOK + ".3",
                 "By default, converts 1 mB of $(item)Psionic Echo Gas$(0) per Psi (up to 25 Psi/t, max 10,000 Psi). "
-                        + "Feed gas from any side or the upper gauge slot, supply bullets via an input side, and read internal Psi with a Redstone Comparator.$(p)"
+                        + "Feed gas from any side or the upper gauge slot, insert bullets only through the GUI, and read internal Psi with a Redstone Comparator.$(p)"
                         + "Debug output and errors go to the $(item)Activity Log$(0). Breaking the machine keeps everything except the log and loop counter.",
                 "初期設定では$(item)気化サイオニックエコー$(0) 1 mB で 1 Psi を回復します (最大 25 Psi/t, 上限 10,000 Psi). "
-                        + "気体はどの面やゲージ右上のスロットからも搬入でき, 搬入設定面から術式弾を補充できます. 内部 Psi はレッドストーンコンパレーターで読めます.$(p)"
+                        + "気体はどの面やゲージ右上のスロットからも搬入できます. 術式弾は GUI からだけ入れられます. 内部 Psi はレッドストーンコンパレーターで読めます.$(p)"
                         + "デバッグ出力やエラーは$(item)作動ログ$(0)に記録されます. 壊して回収してもログとループ回数以外はすべて保持されます.");
         put(BOOK + ".4",
                 "Ideaspace Storage spells access the owner's storage. "
