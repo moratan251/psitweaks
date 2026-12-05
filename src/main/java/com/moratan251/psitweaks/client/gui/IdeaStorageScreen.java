@@ -14,7 +14,6 @@ import com.moratan251.psitweaks.common.storage.idea.PlayerIdeaStorage;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -77,6 +76,9 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
     private static final int CRAFT_CLEAR_BUTTON_SIZE = 12;
 
     private List<IdeaStorageDisplayEntry> entries = List.of();
+    /** {@link #entries} を書き換えるたびに増やす（{@link #filteredEntries()} の作り直しの合図）。 */
+    private int entriesRevision;
+    private final IdeaStorageFilteredEntries filteredEntries = new IdeaStorageFilteredEntries();
     private java.util.UUID syncSession;
     private long appliedSnapshotVersion = -1, appliedTemplateVersion = -1, appliedQuantityVersion = -1;
     private boolean loadFailed;
@@ -248,8 +250,11 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
 
     private void updateAmount(int index, long amount) {
         var entry = entries.get(index);
-        if (entry.amount() != amount) entries.set(index, new IdeaStorageDisplayEntry(entry.kind(), entry.itemTemplate(),
-                entry.fluidTemplate(), entry.chemicalId(), amount));
+        if (entry.amount() != amount) {
+            entries.set(index, new IdeaStorageDisplayEntry(entry.kind(), entry.itemTemplate(), entry.fluidTemplate(),
+                    entry.chemicalId(), amount));
+            entriesRevision++;
+        }
     }
 
     private void applySnapshot(MessageIdeaStorageSync message) {
@@ -257,6 +262,7 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
         if (!message.full()) {
             if (!message.session().equals(syncSession)) return;
             boolean hadEnergy = energy > 0;
+            entriesRevision++;
             if (hadEnergy) {
                 if (message.energy() > 0) entries.set(entries.size() - 1, IdeaStorageDisplayEntry.energy(message.energy()));
                 else entries.remove(entries.size() - 1);
@@ -276,6 +282,7 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
             displayEntries.add(IdeaStorageDisplayEntry.energy(message.energy()));
         }
         this.entries = displayEntries;
+        entriesRevision++;
         this.itemTypeCount = message.entries().size();
         this.fluidTypeCount = message.fluidEntries().size();
         this.chemicalTypeCount = message.chemicalEntries().size();
@@ -288,30 +295,12 @@ public class IdeaStorageScreen extends AbstractContainerScreen<IdeaStorageMenu> 
         clampScroll();
     }
 
-    /** フィルタ適用後、現在のソートモードで並べ替えた表示リストを返す(PORT は元順のまま)。 */
+    /**
+     * フィルタ適用後、現在のソートモードで並べ替えた表示リストを返す(PORT は元順のまま)。1 フレームに何度も呼ばれるので、
+     * エントリ・検索の文字・並べ順が変わったときだけ作り直す。返すリストは書き換えないこと。
+     */
     private List<IdeaStorageDisplayEntry> filteredEntries() {
-        List<IdeaStorageDisplayEntry> filtered;
-        if (filter.isEmpty()) {
-            filtered = entries;
-        } else {
-            String needle = filter.toLowerCase(Locale.ROOT);
-            filtered = new ArrayList<>();
-            for (IdeaStorageDisplayEntry entry : entries) {
-                String name = entry.displayName().getString().toLowerCase(Locale.ROOT);
-                String id = entry.resourceId().toString();
-                if (name.contains(needle) || id.contains(needle)) {
-                    filtered.add(entry);
-                }
-            }
-        }
-        IdeaStorageSortMode mode = IdeaStorageClientHandler.sortMode();
-        if (mode == IdeaStorageSortMode.PORT) {
-            return filtered;
-        }
-        // entries は不変リストの場合があるため、ソートはコピーに対して行う
-        List<IdeaStorageDisplayEntry> sorted = new ArrayList<>(filtered);
-        sorted.sort(mode.comparator());
-        return sorted;
+        return filteredEntries.get(entries, entriesRevision, filter, IdeaStorageClientHandler.sortMode());
     }
 
     private int maxFirstRow(int filteredSize) {

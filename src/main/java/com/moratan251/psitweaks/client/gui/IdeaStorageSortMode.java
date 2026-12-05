@@ -16,8 +16,7 @@ public enum IdeaStorageSortMode {
     MOD_ID("mod_id", new ItemStack(Items.BOOK),
             Comparator.comparing((IdeaStorageDisplayEntry entry) -> entry.resourceId().getNamespace())
                     .thenComparing(entry -> entry.resourceId().toString())),
-    COUNT("count", new ItemStack(Items.HOPPER),
-            Comparator.comparing(IdeaStorageDisplayEntry::amountInDisplayUnits).reversed());
+    COUNT("count", new ItemStack(Items.HOPPER), (left, right) -> compareDisplayAmounts(right, left));
 
     private final String id;
     private final ItemStack icon;
@@ -40,6 +39,35 @@ public enum IdeaStorageSortMode {
 
     public Comparator<IdeaStorageDisplayEntry> comparator() {
         return comparator;
+    }
+
+    /**
+     * {@link IdeaStorageDisplayEntry#amountInDisplayUnits} の大小（BigDecimal の compareTo と同じ結果）を、BigDecimal を作らずに
+     * 比べる。表示の桁（スケール）が違うときは、小さいほうを 10 の累乗倍して 128 ビットで比べる（long のあふれを避ける）。
+     */
+    static int compareDisplayAmounts(IdeaStorageDisplayEntry left, IdeaStorageDisplayEntry right) {
+        int leftScale = left.displayAmountScale();
+        int rightScale = right.displayAmountScale();
+        if (leftScale == rightScale) {
+            return Long.compare(left.amount(), right.amount());
+        }
+        int scale = Math.max(leftScale, rightScale);
+        long leftFactor = powerOfTen(scale - leftScale);
+        long rightFactor = powerOfTen(scale - rightScale);
+        long leftHigh = Math.multiplyHigh(left.amount(), leftFactor);
+        long rightHigh = Math.multiplyHigh(right.amount(), rightFactor);
+        if (leftHigh != rightHigh) {
+            return Long.compare(leftHigh, rightHigh);
+        }
+        return Long.compareUnsigned(left.amount() * leftFactor, right.amount() * rightFactor);
+    }
+
+    private static long powerOfTen(int exponent) {
+        long value = 1L;
+        for (int i = 0; i < exponent; i++) {
+            value *= 10L;
+        }
+        return value;
     }
 
     public IdeaStorageSortMode next() {

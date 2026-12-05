@@ -19,4 +19,13 @@ public final class ProgramResearcherGameTests {
             helper.succeed();
         }
     }
+
+    @GameTest(template = "psi110_empty")
+    public static void researcherFindsARecipeAfterItsInputsChange(GameTestHelper helper) {
+        if (MekanismCompat.isMekanismLoaded()) {
+            ProgramResearcherChecks.checkFindsRecipeAfterInputsChange(helper);
+        } else {
+            helper.succeed();
+        }
+    }
 }

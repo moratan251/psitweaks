@@ -2,9 +2,12 @@ package com.moratan251.psitweaks.common.items.curios;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 public final class CuriosSlotChecker {
@@ -14,7 +17,39 @@ public final class CuriosSlotChecker {
     }
 
     public static boolean hasItemInMagicSlot(Player player, Class<?> itemClass) {
-        return !getAllItemsFromMagicSlot(player, itemClass).isEmpty();
+        return findInMagicSlot(player, itemClass, null) != 0;
+    }
+
+    /**
+     * Which of two item classes the magic slots hold, in one pass that stops early and allocates no list: bit 1 for
+     * {@code first}, bit 2 for {@code second} (null to look for one class). The range check asks for both of the range
+     * devices on every block it checks, thousands of times in one cast.
+     */
+    public static int findInMagicSlot(Player player, Class<?> first, @Nullable Class<?> second) {
+        Optional<ICuriosItemHandler> curios = CuriosApi.getCuriosInventory(player);
+        if (curios.isEmpty()) {
+            return 0;
+        }
+        Optional<ICurioStacksHandler> slots = curios.get().getStacksHandler(MAGIC_CALCULATION_AREA);
+        if (slots.isEmpty()) {
+            return 0;
+        }
+        ICurioStacksHandler slotInventory = slots.get();
+        int wanted = second == null ? 1 : 3;
+        int found = 0;
+        for (int slot = 0; slot < slotInventory.getSlots() && found != wanted; slot++) {
+            ItemStack stack = slotInventory.getStacks().getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (first.isInstance(stack.getItem())) {
+                found |= 1;
+            }
+            if (second != null && second.isInstance(stack.getItem())) {
+                found |= 2;
+            }
+        }
+        return found;
     }
 
     public static ItemStack getItemFromMagicSlot(Player player, Class<?> itemClass) {

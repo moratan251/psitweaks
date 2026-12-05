@@ -124,8 +124,10 @@ public class PsionicGeneratorBlockEntity extends TileEntityConfigurableMachine {
         energyContainer.insert(generation, Action.EXECUTE, AutomationType.INTERNAL);
         ownerAvailablePsi = Math.max(0, ownerAvailablePsi - consume);
         currentGenerationRateJoules = generation;
+        // The GUI's numbers sync through the container, and setActive syncs the block state when it changes, so a
+        // generating tick needs no block update packet (returning true sent one to every nearby player every tick).
         setActive(true);
-        return true;
+        return sendUpdate;
     }
 
     @Override

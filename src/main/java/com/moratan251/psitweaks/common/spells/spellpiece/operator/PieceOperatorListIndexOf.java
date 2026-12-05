@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
+import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import com.moratan251.psitweaks.common.spells.util.ComparisonValueHelper;
 import java.util.List;
@@ -26,16 +27,17 @@ public class PieceOperatorListIndexOf extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
+        PsitweaksListAdapter<Object> adapter = currentAdapter();
         Object source = getNotNullParamValue(context, typed(list));
-        Object value = currentAdapter().coerceElement(context, getNotNullParamValue(context, typed(element)));
-        Object stored = currentAdapter().add(currentAdapter().emptyList(), List.of(value));
-        if (currentAdapter().size(stored) == 0) {
+        Object value = adapter.coerceElement(context, getNotNullParamValue(context, typed(element)));
+        Object stored = adapter.add(adapter.emptyList(), List.of(value));
+        if (adapter.size(stored) == 0) {
             return NOT_FOUND;
         }
-        Object target = currentAdapter().get(stored, 0);
-        int size = currentAdapter().size(source);
+        Object target = adapter.get(stored, 0);
+        int size = adapter.size(source);
         for (int i = 0; i < size; i++) {
-            if (ComparisonValueHelper.equalsValue(currentAdapter().get(source, i), target)) {
+            if (ComparisonValueHelper.equalsValue(adapter.get(source, i), target)) {
                 return (double) i;
             }
         }

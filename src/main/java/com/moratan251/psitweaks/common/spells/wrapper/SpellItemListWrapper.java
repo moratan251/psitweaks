@@ -60,6 +60,14 @@ public final class SpellItemListWrapper implements Iterable<SpellItemValue>, Psi
         return list.toString();
     }
 
+    /**
+     * A key that is equal for, and only for, {@link SpellItemValue#equivalent} values, so that a hash set can find an
+     * equivalent element without comparing against every element.
+     */
+    public static Object equivalenceKey(SpellItemValue value) {
+        return new EquivalenceKey(value);
+    }
+
     /** Compares by {@link SpellItemValue#equivalent}. */
     private record EquivalenceKey(SpellItemValue value) {
         @Override

@@ -5,6 +5,7 @@ import com.moratan251.psitweaks.common.recipe.ProgramResearchRecipe;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
 import com.moratan251.psitweaks.common.registries.PsitweaksRecipeTypes;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -35,6 +36,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -68,6 +70,20 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
     private long currentEnergyCost;
     @Nullable
     private ProgramResearchRecipe activeRecipe;
+    /**
+     * The recipe that the inputs matched when {@link #findRecipe} last looked, kept until an input changes or the recipes
+     * are reloaded: looking runs the matching (a max-flow) for each of the 33 recipes, and it ran every tick for as long
+     * as anything sat in the inputs, also through the hours that one research takes.
+     */
+    @Nullable
+    private ProgramResearchRecipe lookedUpRecipe;
+    /**
+     * The recipes {@link #lookedUpRecipe} came from ({@link RecipeManager#getRecipes()}, a view the manager keeps for
+     * its recipe map): a reload, or anything else that replaces the recipes, makes a new one.
+     */
+    @Nullable
+    private Collection<?> lookedUpRecipes;
+    private boolean recipeLookupDirty = true;
     private List<ItemStack> activeInputSnapshot = List.of();
     /** 今のレシピの完成品。稼働中のホログラムに描くため、ブロックの更新でクライアントへ送る。 */
     private Item researchingItem = Items.AIR;
@@ -96,11 +112,16 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
 
+        // A change to an input sends the next tick to look for a recipe again (see findRecipe).
+        IContentsListener inputListener = () -> {
+            recipeLookupDirty = true;
+            listener.onContentsChanged();
+        };
         List<InputInventorySlot> inputs = new ArrayList<>(INPUT_SLOTS);
         for (int slot = 0; slot < INPUT_SLOTS; slot++) {
             int x = INPUT_START_X + (slot % 3) * 18;
             int y = INPUT_START_Y + (slot / 3) * 18;
-            inputs.add(builder.addSlot(InputInventorySlot.at(listener, x, y)));
+            inputs.add(builder.addSlot(InputInventorySlot.at(inputListener, x, y)));
         }
         inputSlots = List.copyOf(inputs);
 
@@ -172,10 +193,18 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         if (level == null) {
             return null;
         }
-        return level.getRecipeManager()
+        RecipeManager recipeManager = level.getRecipeManager();
+        Collection<?> recipes = recipeManager.getRecipes();
+        if (!recipeLookupDirty && recipes == lookedUpRecipes) {
+            return lookedUpRecipe;
+        }
+        lookedUpRecipe = recipeManager
                 .getRecipeFor(PsitweaksRecipeTypes.PROGRAM_RESEARCH.get(), MachineRecipeInput.of(inputSlots), level)
                 .map(holder -> holder.value())
                 .orElse(null);
+        lookedUpRecipes = recipes;
+        recipeLookupDirty = false;
+        return lookedUpRecipe;
     }
 
     private boolean validateActiveInputs(ProgramResearchRecipe recipe) {
@@ -322,6 +351,7 @@ public class ProgramResearcherBlockEntity extends TileEntityConfigurableMachine 
         migrateLegacyEnergy(tag);
         progress = Math.max(0, tag.getInt(NBT_PROGRESS));
         maxProgress = Math.max(1, tag.getInt(NBT_MAX_PROGRESS));
+        recipeLookupDirty = true;
     }
 
     public double getScaledProgress() {

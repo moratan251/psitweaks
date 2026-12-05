@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
+import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOption;
 import com.moratan251.psitweaksqol.api.PsitweaksModeOptions;
 import java.util.ArrayList;
@@ -26,13 +27,14 @@ public class PieceOperatorListReverse extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
+        PsitweaksListAdapter<Object> adapter = currentAdapter();
         Object source = getNotNullParamValue(context, typed(list));
-        int size = currentAdapter().size(source);
+        int size = adapter.size(source);
         List<Object> result = new ArrayList<>(size);
         for (int i = size - 1; i >= 0; i--) {
-            result.add(currentAdapter().get(source, i));
+            result.add(adapter.get(source, i));
         }
-        return currentAdapter().add(currentAdapter().emptyList(), result);
+        return adapter.add(adapter.emptyList(), result);
     }
 
     @Override

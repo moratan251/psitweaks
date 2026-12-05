@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.operator;
 
+import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaks.common.spells.PsitweaksSpellParams;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +27,11 @@ public class PieceOperatorListReplaceElement extends PieceOperatorModeListBase {
 
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
+        PsitweaksListAdapter<Object> adapter = currentAdapter();
         Object source = getNotNullParamValue(context, typed(list));
-        Object value = currentAdapter().coerceElement(context, getNotNullParamValue(context, typed(element)));
+        Object value = adapter.coerceElement(context, getNotNullParamValue(context, typed(element)));
         int index = getNotNullParamValue(context, number).intValue();
-        int size = currentAdapter().size(source);
+        int size = adapter.size(source);
         int normalizedIndex = index < 0 ? size + index : index;
         if (normalizedIndex < 0 || normalizedIndex >= size) {
             throw new SpellRuntimeException(SpellRuntimeException.OUT_OF_BOUNDS);
@@ -37,9 +39,9 @@ public class PieceOperatorListReplaceElement extends PieceOperatorModeListBase {
 
         List<Object> result = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            result.add(i == normalizedIndex ? value : currentAdapter().get(source, i));
+            result.add(i == normalizedIndex ? value : adapter.get(source, i));
         }
-        return currentAdapter().add(currentAdapter().emptyList(), result);
+        return adapter.add(adapter.emptyList(), result);
     }
 
     @Override
