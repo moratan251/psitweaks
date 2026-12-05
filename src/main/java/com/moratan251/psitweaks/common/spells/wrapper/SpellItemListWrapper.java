@@ -10,8 +10,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A List of Items without empty or equivalent elements. {@link SpellItemValue} never exposes its stack, so the elements
- * are shared rather than copied: an element keeps its identity, which lets the NBT pieces reuse its NBT within a cast.
+ * A List of Items without empty or equivalent elements, holding at most {@link SpellListLimits#MAX_ELEMENTS} elements.
+ * {@link SpellItemValue} never exposes its stack, so the elements are shared rather than copied: an element keeps its
+ * identity, which lets the NBT pieces reuse its NBT within a cast.
  */
 public final class SpellItemListWrapper implements Iterable<SpellItemValue>, PsitweaksListLike {
     public static final SpellItemListWrapper EMPTY = new SpellItemListWrapper(List.of());
@@ -27,9 +28,12 @@ public final class SpellItemListWrapper implements Iterable<SpellItemValue>, Psi
             return EMPTY;
         }
 
-        List<SpellItemValue> result = new ArrayList<>(values.size());
+        List<SpellItemValue> result = new ArrayList<>(Math.min(values.size(), SpellListLimits.MAX_ELEMENTS));
         Set<EquivalenceKey> seen = new HashSet<>();
         for (SpellItemValue value : values) {
+            if (result.size() >= SpellListLimits.MAX_ELEMENTS) {
+                break;
+            }
             if (value != null && !value.isEmpty() && seen.add(new EquivalenceKey(value))) {
                 result.add(value);
             }

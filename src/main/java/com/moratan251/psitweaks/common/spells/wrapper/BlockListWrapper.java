@@ -14,8 +14,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A List of Blocks without equivalent duplicates. {@link BlockValue} is immutable, so the elements are shared rather
- * than copied: an element keeps its identity, which lets the NBT pieces reuse its NBT within a cast.
+ * A List of Blocks without equivalent duplicates, holding at most {@link SpellListLimits#MAX_ELEMENTS} elements.
+ * {@link BlockValue} is immutable, so the elements are shared rather than copied: an element keeps its identity, which
+ * lets the NBT pieces reuse its NBT within a cast.
  */
 public final class BlockListWrapper implements Iterable<BlockValue>, PsitweaksListLike {
     public static final BlockListWrapper EMPTY = new BlockListWrapper(List.of());
@@ -31,9 +32,12 @@ public final class BlockListWrapper implements Iterable<BlockValue>, PsitweaksLi
             return EMPTY;
         }
 
-        List<BlockValue> result = new ArrayList<>(values.size());
+        List<BlockValue> result = new ArrayList<>(Math.min(values.size(), SpellListLimits.MAX_ELEMENTS));
         Set<EquivalenceKey> seen = new HashSet<>();
         for (BlockValue value : values) {
+            if (result.size() >= SpellListLimits.MAX_ELEMENTS) {
+                break;
+            }
             if (value != null && seen.add(new EquivalenceKey(value.dimension(), value.blockPos(), value.state()))) {
                 result.add(value);
             }
