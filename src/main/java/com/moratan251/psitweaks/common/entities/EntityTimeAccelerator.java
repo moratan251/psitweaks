@@ -15,12 +15,15 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.UUID;
+
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class EntityTimeAccelerator extends Entity {
 
     private static final String NBT_POS = "targetPos";
     private static final String NBT_REMAINING = "remainingTime";
     private static final String NBT_RATE = "timeRate";
+    private static final String NBT_OWNER = "owner";
 
     private static final EntityDataAccessor<Integer> DATA_RATE =
             SynchedEntityData.defineId(com.moratan251.psitweaks.common.entities.EntityTimeAccelerator.class, EntityDataSerializers.INT);
@@ -30,6 +33,7 @@ public class EntityTimeAccelerator extends Entity {
 
     // BlockPosはSynchedEntityDataに入れにくいのでNBT保持（クライアント不要ならこれで十分）
     private BlockPos targetPos;
+    private UUID ownerUUID;
 
     public EntityTimeAccelerator(EntityType<? extends com.moratan251.psitweaks.common.entities.EntityTimeAccelerator> type, Level level) {
         super(type, level);
@@ -61,6 +65,14 @@ public class EntityTimeAccelerator extends Entity {
 
     public void setRemainingTime(int ticks) {
         entityData.set(DATA_REMAINING, Math.max(0, ticks));
+    }
+
+    public UUID getOwnerUUID() {
+        return ownerUUID;
+    }
+
+    public void setOwnerUUID(UUID ownerUUID) {
+        this.ownerUUID = ownerUUID;
     }
 
     public BlockPos getTargetPos() {
@@ -140,6 +152,7 @@ public class EntityTimeAccelerator extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        ownerUUID = tag.hasUUID(NBT_OWNER) ? tag.getUUID(NBT_OWNER) : null;
         if (tag.contains(NBT_POS)) {
             targetPos = NbtUtils.readBlockPos(tag, NBT_POS).orElse(null);
         }
@@ -153,6 +166,9 @@ public class EntityTimeAccelerator extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        if (ownerUUID != null) {
+            tag.putUUID(NBT_OWNER, ownerUUID);
+        }
         if (targetPos != null) {
             tag.put(NBT_POS, NbtUtils.writeBlockPos(targetPos));
         }

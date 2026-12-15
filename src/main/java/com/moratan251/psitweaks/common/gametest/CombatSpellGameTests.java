@@ -1,5 +1,11 @@
 package com.moratan251.psitweaks.common.gametest;
 
+import vazkii.psi.api.spell.wrapper.EntityListWrapper;
+import com.moratan251.psitweaks.common.spells.wrapper.StringListWrapper;
+import com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorDisplayNameList;
+import com.moratan251.psitweaks.common.spells.spellpiece.selector.PieceSelectorDisplayName;
+import com.moratan251.psitweaks.common.effects.PsitweaksEffects;
+import com.moratan251.psitweaks.common.entities.EntityPhononMaserBeam;
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.attachments.PsitweaksAttachments;
@@ -1684,6 +1690,32 @@ public final class CombatSpellGameTests {
             helper.assertTrue(Parades.ERROR_DISGUISED.equals(castError(() -> CombatSpellHelper.verifyTarget(theirs, player))),
                     "Attack tricks of another player must fail on the hidden caster");
 
+            var name = new PieceSelectorDisplayName(new Spell()) {
+                @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) { return decoy; }
+            };
+            var names = new PieceSelectorDisplayNameList(new Spell()) {
+                @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                    return EntityListWrapper.make(List.<Entity>of(decoy));
+                }
+            };
+            String ownerName = player.getGameProfile().getName();
+            helper.assertTrue(ownerName.equals(name.execute(theirs)), "The decoy's name must match the caster's");
+            helper.assertTrue(List.of(ownerName).equals(((StringListWrapper) names.execute(theirs)).asList()),
+                    "The name list must show the same name for the decoy");
+            helper.assertTrue(BarrierShields.raise(player, 10.0F, 200, 0xFFFFFF), "The caster must have a barrier");
+            helper.assertTrue(Double.valueOf(10.0).equals(barrierAmount(decoy).execute(theirs)), "Decoy must show its owner's barrier");
+            helper.assertTrue(Parades.ERROR_DISGUISED.equals(castError(() -> barrierAmount(player).execute(theirs))),
+                    "A rival cannot read a disguised caster's barrier directly");
+            helper.assertTrue(Double.valueOf(10.0).equals(barrierAmount(player).execute(own)), "The caster can read their own barrier");
+
+            var look = new Vec3(decoy.getX() - rival.getX(), 0.0, decoy.getZ() - rival.getZ()).normalize();
+            var front = husk(helper, new BlockPos(0, 0, 4), true);
+            front.setPos(decoy.position().add(look.scale(1.5)));
+            PieceTrickCocytus.freezeInCone(helper.getLevel(), theirs, rival.getEyePosition(), look);
+            helper.assertTrue(!CocytusFreezes.canFreeze(rival, decoy, AttackRules.Options.DEFAULT)
+                            && !CocytusFreezes.isFrozen(decoy) && !decoy.isNoAi(), "The decoy must not freeze");
+            helper.assertTrue(CocytusFreezes.isFrozen(front), "Cocytus must still freeze the husk in the same cone");
+
             // Game mode and PvP do not matter; only team mates see through it.
             player.setGameMode(GameType.CREATIVE);
             helper.assertTrue(Parades.ERROR_DISGUISED.equals(castError(() -> theirs.verifyEntity(player))),
@@ -1694,6 +1726,8 @@ public final class CombatSpellGameTests {
             scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
             scoreboard.addPlayerToTeam(rival.getScoreboardName(), team);
             helper.assertTrue(castError(() -> theirs.verifyEntity(player)) == null, "Team mates must see through it");
+            helper.assertTrue(Double.valueOf(10.0).equals(barrierAmount(player).execute(theirs)),
+                    "Team mates can read the caster's barrier");
             scoreboard.removePlayerTeam(team);
 
             Vector3 seen = (Vector3) entityPosition(player).execute(theirs);
@@ -1809,6 +1843,35 @@ public final class CombatSpellGameTests {
                     "The dragon as a whole must be hit through its body: " + (afterHead - dragon.getHealth()));
         } finally {
             dragon.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH)
+    public static void spellDamageSideEffectsRequireSuccessfulDamage(GameTestHelper helper) {
+        var player = GameTestPlayers.inLevel(helper, "side-effect-caster", new Vec3(0.5, 1.0, 2.5));
+        var invulnerable = husk(helper, new Vec3(2.5, 1.0, 2.5), false);
+        var vulnerable = husk(helper, new Vec3(3.5, 1.0, 2.5), false);
+        invulnerable.setInvulnerable(true);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, invulnerable.position().add(0.0, invulnerable.getBbHeight() / 2, 0.0));
+        var beam = new EntityPhononMaserBeam(helper.getLevel(), player, 1, 20);
+        try {
+            beam.tick();
+            helper.assertTrue(invulnerable.getRemainingFireTicks() <= 0, "A rejected beam hit must not ignite");
+            helper.assertTrue(vulnerable.getRemainingFireTicks() > 0, "A successful beam hit must still ignite");
+            for (var target : List.of(invulnerable, vulnerable)) {
+                target.invulnerableTime = 0;
+                var shot = new EntityDryIceProjectile(helper.getLevel(), player) {
+                    @Override public void tick() { onHitEntity(new EntityHitResult(target)); }
+                };
+                shot.setDamage(4.0F);
+                shot.tick();
+            }
+            helper.assertTrue(!invulnerable.hasEffect(PsitweaksEffects.CARBON_POISONING), "A rejected dry ice hit must not poison");
+            helper.assertTrue(vulnerable.hasEffect(PsitweaksEffects.CARBON_POISONING), "A successful dry ice hit must still poison");
+        } finally {
+            beam.discard();
+            GameTestPlayers.remove(helper, player);
         }
         helper.succeed();
     }

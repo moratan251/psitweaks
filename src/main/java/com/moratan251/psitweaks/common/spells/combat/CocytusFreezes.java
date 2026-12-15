@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.combat;
 
+import com.moratan251.psitweaks.common.entities.combat.EntityParadeDecoy;
 import com.moratan251.psitweaks.common.attachments.PsitweaksAttachments;
 import com.moratan251.psitweaks.mixin.WitherBossAccessor;
 import javax.annotation.Nullable;
@@ -41,6 +42,7 @@ public final class CocytusFreezes {
      */
     public static boolean canFreeze(@Nullable LivingEntity caster, @Nullable Entity entity, AttackRules.Options options) {
         return entity instanceof Mob mob
+                && !(mob instanceof EntityParadeDecoy)
                 && AttackRules.canHarm(caster, mob, options)
                 && !AttackRules.isSpellImmune(mob)
                 && !wouldBeStuck(mob);

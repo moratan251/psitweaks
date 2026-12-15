@@ -577,6 +577,10 @@ public class PsitweaksLanguageProvider implements DataProvider {
             case "ja_jp" -> "エラー: 扱えるアイテムがありません.";
             default -> "ERROR: There are no items to work with.";
         });
+        root.addProperty("psitweaks.spellerror.time_accelerate_other_owner", switch (locale) {
+            case "ja_jp" -> "エラー: 他者の時間加速は書き換えられません.";
+            default -> "ERROR: Cannot change another's Time Accelerate.";
+        });
         root.addProperty("psitweaks.spellerror.access_denied", switch (locale) {
             case "ja_jp" -> "エラー: 保護されたブロックには作用できません.";
             default -> "ERROR: Cannot access a protected block.";

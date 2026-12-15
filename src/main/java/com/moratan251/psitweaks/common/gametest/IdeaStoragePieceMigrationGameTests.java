@@ -156,6 +156,9 @@ public final class IdeaStoragePieceMigrationGameTests {
                 params.putInt(oldInput, SpellParam.Side.LEFT.asInt());
                 tag.put("params", params);
                 tag.putString("psitweaksMode", oldInput.equals(PsitweaksSpellParams.ITEM) ? "item_strict" : "string");
+                var migrated = IdeaStoragePieceMigration.migrate(tag);
+                helper.assertTrue(migrated != null && IdeaStoragePieceMigration.migrate(migrated) == null,
+                        "Legacy slot migration must stop after rewriting the saved wire");
                 var piece = (PieceTrickIdeaStorageSlotBase) SpellPiece.createFromNBT(new Spell(), tag);
                 helper.assertTrue(piece.paramSides.get(piece.params.get(PsitweaksSpellParams.FILTER)) == SpellParam.Side.LEFT
                                 && piece.paramSides.get(piece.params.get("psi.spellparam.number")) == SpellParam.Side.RIGHT,
@@ -168,6 +171,38 @@ public final class IdeaStoragePieceMigrationGameTests {
         var foreign = new CompoundTag();
         foreign.putString("key", "othermod:trick_idea_storage_deposit_item");
         helper.assertTrue(IdeaStoragePieceMigration.migrate(foreign) == null, "Another mod's ID must never be rewritten");
+        helper.succeed();
+    }
+
+    @GameTest(template = "psi110_empty")
+    public static void slotTricksWithTextInAnOldInputLoadOnce(GameTestHelper helper) {
+        // A hand-edited spell can hold a non-numeric tag where the old String and Item inputs saved their side.
+        for (String action : new String[] {"deposit", "withdraw"}) {
+            for (String oldInput : new String[] {PsitweaksSpellParams.STRING, PsitweaksSpellParams.ITEM}) {
+                for (boolean withMode : new boolean[] {false, true}) {
+                    var tag = new CompoundTag();
+                    tag.putString("key", Psitweaks.location("trick_idea_storage_" + action + "_slot").toString());
+                    var params = new CompoundTag();
+                    params.putInt("_number", SpellParam.Side.RIGHT.asInt());
+                    params.putString(oldInput, "left");
+                    tag.put("params", params);
+                    if (withMode) {
+                        tag.putString("psitweaksMode", oldInput.equals(PsitweaksSpellParams.ITEM) ? "item_strict" : "string");
+                    }
+                    String label = "slot " + action + " with text in " + oldInput + (withMode ? " and a saved mode" : "");
+                    helper.assertTrue(IdeaStoragePieceMigration.migrate(tag) == null, "Migration must leave alone the " + label);
+                    SpellPiece piece = null;
+                    Throwable failure = null;
+                    try {
+                        piece = SpellPiece.createFromNBT(new Spell(), tag);
+                    } catch (Throwable thrown) {
+                        failure = thrown;
+                    }
+                    helper.assertTrue(failure == null, "Loading the " + label + " threw " + failure);
+                    helper.assertTrue(piece instanceof PieceTrickIdeaStorageSlotBase, "Wrong piece for the " + label);
+                }
+            }
+        }
         helper.succeed();
     }
 

@@ -1337,6 +1337,7 @@
   "psitweaks.spellerror.required_item_missing": "ERROR: The required item is missing: %s.",
   "psitweaks.spellerror.safety_insufficient_psi": "ERROR: Safety activated. Not enough Psi.",
   "psitweaks.spellerror.signed_wrapper_target": "ERROR: Signed Wrapper can only feed constant inputs with the same stats for both signs.",
+  "psitweaks.spellerror.time_accelerate_other_owner": "ERROR: Cannot change another's Time Accelerate.",
   "psitweaks.spellerror.value_list_size_mismatch": "ERROR: The List and the Values have different sizes.",
   "psitweaks.spellerror.wildcard_too_many_comparisons": "ERROR: Too many characters were compared with patterns in one cast.",
   "psitweaks.spellerror.zone_empty": "ERROR: The zone contains no blocks.",

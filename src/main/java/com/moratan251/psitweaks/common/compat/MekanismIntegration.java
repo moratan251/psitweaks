@@ -5,7 +5,7 @@ import com.moratan251.psitweaks.common.chemicals.PsitweaksChemicals;
 import com.moratan251.psitweaks.common.handler.PsitweaksMekanismGeneratorTweaks;
 import com.moratan251.psitweaks.common.handler.MekanismMaterialMutationRecipeHandler;
 import com.moratan251.psitweaks.common.items.PsitweaksMekanismItems;
-import com.moratan251.psitweaks.common.items.armor.ArmorSpellDamageAttributeHandler;
+import com.moratan251.psitweaks.common.items.armor.MekaSuitAttributeHandler;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageChemicalTransfer;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageTransferDirection;
 import com.moratan251.psitweaks.common.storage.idea.PlayerIdeaStorage;
@@ -45,7 +45,7 @@ final class MekanismIntegration {
         PsitweaksMekanismTileEntityTypes.register(modEventBus);
         PsitweaksMekanismContainerTypes.register(modEventBus);
         PsitweaksModules.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(ArmorSpellDamageAttributeHandler::onItemAttributeModifier);
+        NeoForge.EVENT_BUS.addListener(MekaSuitAttributeHandler::onItemAttributeModifier);
         NeoForge.EVENT_BUS.addListener(MekanismMaterialMutationRecipeHandler::onAddReloadListener);
     }
 
