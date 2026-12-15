@@ -1,5 +1,13 @@
 package com.moratan251.psitweaks.common.gametest;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickDancingBlades;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickPhononMaser;
+import com.moratan251.psitweaks.common.items.PsitweaksItems;
+import com.moratan251.psitweaks.common.items.BladePouches;
+import com.moratan251.psitweaks.common.entities.combat.EntityDancingBlade;
+import com.moratan251.psitweaks.common.entities.EntityPhononMaserBeam;
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.api.value.MatrixValue;
@@ -190,6 +198,53 @@ public final class AttackOriginGameTests {
                 onlyShot(helper, shooter).discard();
             }
         } finally {
+            SpellGramIndex.ofCaster(helper.getLevel(), owner.getUUID()).forEach(Entity::discard);
+            GameTestPlayers.remove(helper, owner);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = BATCH + "_interference")
+    public static void sustainedAttacksCheckInterferenceBeforeChangingEntities(GameTestHelper helper) throws Exception {
+        var owner = GameTestPlayers.inLevel(helper, "sustain-zone-owner", new Vec3(0.5, 1.0, 0.5));
+        var weaker = caster(helper, new BlockPos(3, 1, 3), "sustain-zone-weak");
+        var own = new SpellContext().setPlayer(owner);
+        var theirs = new SpellContext().setPlayer(weaker);
+        var area = GameTestBounds.of(helper).inflate(8);
+        var blade = new PieceTrickDancingBlades(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) { return null; }
+        };
+        var beam = new PieceTrickPhononMaser(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) { return 1.0; }
+        };
+        for (var player : List.of(owner, weaker)) {
+            var pouch = new ItemStack(PsitweaksItems.BLADE_POUCH.get());
+            BladePouches.setContents(pouch, List.of(new ItemStack(Items.WOODEN_SWORD)));
+            player.getInventory().setItem(9, pouch);
+        }
+        try {
+            blade.execute(theirs);
+            var original = EntityDancingBlade.bladesOf(helper.getLevel(), weaker);
+            helper.assertTrue(original.size() == 1, "Expected the weaker caster to have one earlier blade");
+            owner.getAttribute(PsitweaksAttributes.SPELL_DAMAGE_FACTOR.get()).setBaseValue(3.0);
+            interferenceZone(helper, new BlockPos(2, 1, 2), 5.0).execute(own);
+            helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(castError(() -> beam.execute(theirs))),
+                    "Phonon Maser must fail inside another's stronger Interference Zone");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(EntityPhononMaserBeam.class, area).isEmpty(),
+                    "A rejected beam must not spawn");
+            helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(castError(() -> blade.execute(theirs))),
+                    "Dancing Blades must fail inside another's stronger Interference Zone");
+            helper.assertTrue(original.equals(EntityDancingBlade.bladesOf(helper.getLevel(), weaker)),
+                    "Rejection must leave the earlier blade intact and spawn nothing new");
+            beam.execute(own);
+            blade.execute(own);
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(EntityPhononMaserBeam.class, area).size() == 1
+                            && EntityDancingBlade.bladesOf(helper.getLevel(), owner).size() == 1,
+                    "The zone owner must still be able to cast both spells");
+        } finally {
+            helper.getLevel().getEntitiesOfClass(EntityPhononMaserBeam.class, area).forEach(Entity::discard);
+            EntityDancingBlade.bladesOf(helper.getLevel(), owner).forEach(Entity::discard);
+            EntityDancingBlade.bladesOf(helper.getLevel(), weaker).forEach(Entity::discard);
             SpellGramIndex.ofCaster(helper.getLevel(), owner.getUUID()).forEach(Entity::discard);
             GameTestPlayers.remove(helper, owner);
         }

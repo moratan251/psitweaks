@@ -36,6 +36,26 @@ public final class FilterCardGameTests {
     private static final String MAGIC_CALCULATION_AREA = "magic_calculation_area";
 
     @GameTest(template = "psi110_empty")
+    public static void armorEventsHandleReducedMagicSlotCount(GameTestHelper helper) {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "two-magic-slots"));
+        var curios = CuriosApi.getCuriosInventory(player).orElseThrow(() -> new IllegalStateException("No Curios inventory"));
+        var slots = curios.getStacksHandler(MAGIC_CALCULATION_AREA).orElseThrow();
+        int reduction = slots.getSlots() - 2;
+        helper.assertTrue(reduction > 0, "The default magic inventory must have more than two slots");
+        slots.shrink(reduction);
+        try {
+            helper.assertTrue(slots.getSlots() == 2, "Expected exactly two active magic slots");
+            helper.assertTrue(CuriosSlotChecker.getItemFromSelectedMagicSlot(player, 3).isEmpty(),
+                    "A missing fourth slot must read as empty");
+            vazkii.psi.api.exosuit.PsiArmorEvent.post(
+                    new vazkii.psi.api.exosuit.PsiArmorEvent(player, "psitweaks.event.custom_tick"));
+        } finally {
+            slots.grow(reduction);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "psi110_empty")
     public static void filterCardLookupPrefersCuriosThenInventory(GameTestHelper helper) {
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "filter-card-order"));
         ItemStack inventoryCard = card();

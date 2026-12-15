@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.selector;
 
+import com.moratan251.psitweaks.common.entities.combat.EntityParadeDecoy;
 import com.moratan251.psitweaks.api.PsitweaksListAdapter;
 import com.moratan251.psitweaks.api.PsitweaksListAdapters;
 import com.moratan251.psitweaks.api.value.BlockValue;
@@ -70,6 +71,16 @@ public final class DisplayNameTargetHelper {
     }
 
     private static String entityName(SpellContext context, Entity entity) {
+        if (entity instanceof EntityParadeDecoy decoy) {
+            Player owner = decoy.getOwnerPlayer();
+            if (owner != null) {
+                return StringSpellHelper.sanitize(owner.getGameProfile().getName());
+            }
+            Component name = decoy.getCustomName();
+            if (name != null) {
+                return componentToString(context, name);
+            }
+        }
         if (entity instanceof Player player) {
             return StringSpellHelper.sanitize(player.getGameProfile().getName());
         }

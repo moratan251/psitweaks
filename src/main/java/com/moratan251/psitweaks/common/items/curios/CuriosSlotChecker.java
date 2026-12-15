@@ -85,11 +85,10 @@ public class CuriosSlotChecker {
         return maybeCuriosInventory.map(curiosInventory -> {
             Optional<ICurioStacksHandler> maybeSlotInventory = curiosInventory.getStacksHandler("magic_calculation_area");
 
-            return maybeSlotInventory.map(slotInventory -> {
-
-                return slotInventory.getStacks().getStackInSlot(slot);
-
-            }).orElse(ItemStack.EMPTY);
+            return maybeSlotInventory
+                    .filter(slotInventory -> slot >= 0 && slot < slotInventory.getSlots())
+                    .map(slotInventory -> slotInventory.getStacks().getStackInSlot(slot))
+                    .orElse(ItemStack.EMPTY);
         }).orElse(ItemStack.EMPTY);
     }
 

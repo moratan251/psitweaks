@@ -2,6 +2,7 @@ package com.moratan251.psitweaks.common.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.moratan251.psitweaks.Psitweaks;
+import com.moratan251.psitweaks.common.entities.EntityTimeAccelerator;
 import com.moratan251.psitweaks.common.handler.MaterialMutationRecipeHandler;
 import com.moratan251.psitweaks.common.spells.memory.CadPlainMemory;
 import com.moratan251.psitweaks.common.spells.mode.BlockResourceModes;
@@ -10,6 +11,7 @@ import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickFreezeB
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickInteractBlock;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickMaterialMutation;
 import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickMeltBlock;
+import com.moratan251.psitweaks.common.spells.spellpiece.trick.PieceTrickTimeAccelerate;
 import com.moratan251.psitweaks.common.storage.connector.ConnectorResource;
 import com.moratan251.psitweaks.common.storage.idea.IdeaStorageService;
 import java.util.Map;
@@ -132,6 +134,39 @@ public final class SpellProtectionGameTests {
         var far = interact(center(absolute.offset(64, 0, 0)));
         helper.assertTrue(SpellRuntimeException.OUTSIDE_RADIUS.equals(castError(() -> far.execute(context))),
                 "A block outside the spell range should be out of reach");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void timeAccelerateAsksBlockProtection(GameTestHelper helper) throws Exception {
+        var context = new SpellContext().setPlayer(caster(helper, "protected-accelerator"));
+        BlockPos chest = new BlockPos(2, 1, 2);
+        helper.setBlock(chest, Blocks.CHEST);
+        BlockPos absolute = helper.absolutePos(chest);
+        var piece = new PieceTrickTimeAccelerate(new Spell()) {
+            @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) {
+                return param.name.equals(SpellParam.GENERIC_NAME_POSITION) ? center(absolute) : 2.0;
+            }
+        };
+        Consumer<PlayerInteractEvent.RightClickBlock> deny = event -> {
+            if (event.getPos().equals(absolute)) {
+                event.setCanceled(true);
+            }
+        };
+        MinecraftForge.EVENT_BUS.addListener(deny);
+        String denied;
+        try {
+            denied = castError(() -> piece.execute(context));
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(deny);
+        }
+        helper.assertTrue(ACCESS_DENIED.equals(denied), "Protection must deny time acceleration");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(EntityTimeAccelerator.class, new AABB(absolute)).isEmpty(),
+                "Rejected acceleration must not spawn an entity");
+        piece.execute(context);
+        var accelerators = helper.getLevel().getEntitiesOfClass(EntityTimeAccelerator.class, new AABB(absolute));
+        helper.assertTrue(accelerators.size() == 1, "Allowed acceleration must spawn one entity");
+        accelerators.forEach(EntityTimeAccelerator::discard);
         helper.succeed();
     }
 

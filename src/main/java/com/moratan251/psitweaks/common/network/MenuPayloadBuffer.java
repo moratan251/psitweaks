@@ -14,8 +14,10 @@ public final class MenuPayloadBuffer {
             transfer = part.transfer(); kind = part.kind(); sequence = 0;
             bytes = new ByteArrayOutputStream();
         }
+        int maxBytes = part.kind() == MessageMenuFragment.SPELL_EDIT
+                ? MessageMenuFragment.MAX_SPELL_EDIT_BYTES : MessageMenuFragment.MAX_TOTAL;
         if (bytes == null || !part.transfer().equals(transfer) || kind != part.kind()
-                || part.sequence() != sequence++ || bytes.size() + part.data().length > MessageMenuFragment.MAX_TOTAL) {
+                || part.sequence() != sequence++ || part.data().length > maxBytes - bytes.size()) {
             bytes = null;
             return null;
         }

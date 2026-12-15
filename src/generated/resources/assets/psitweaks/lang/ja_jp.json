@@ -1489,6 +1489,7 @@
   "psitweaks.spellerror.required_item_missing": "エラー: 術式に必要な%sがありません.",
   "psitweaks.spellerror.safety_insufficient_psi": "エラー: 安全装置が作動しました. Psi が不足しています.",
   "psitweaks.spellerror.signed_wrapper_target": "エラー: 符号ラッパーは正負で同じ性能値になる定数入力にしかつなげません.",
+  "psitweaks.spellerror.time_accelerate_other_owner": "エラー: 他者の時間加速は書き換えられません.",
   "psitweaks.spellerror.value_list_size_mismatch": "エラー: リストと基準値の要素数が違います.",
   "psitweaks.spellerror.wildcard_too_many_comparisons": "エラー: 1 回の詠唱でパターンと文字を比べられる回数を超えました.",
   "psitweaks.spellerror.zone_empty": "エラー: 領域の範囲にブロックがありません.",

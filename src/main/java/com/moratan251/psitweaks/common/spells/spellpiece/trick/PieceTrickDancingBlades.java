@@ -76,6 +76,7 @@ public class PieceTrickDancingBlades extends PieceTrick implements RequiredItemP
         if (!(context.caster.level() instanceof ServerLevel level)) {
             return null;
         }
+        CombatSpellHelper.optionalPosition(context, null);
         AttackRules.Options options = AttackRules.Options.from(context);
         boolean anyCreature = AttackRules.isIndiscriminate(getParamValue(context, indiscriminate));
         int color = CombatSpellHelper.spellColor(context.caster);

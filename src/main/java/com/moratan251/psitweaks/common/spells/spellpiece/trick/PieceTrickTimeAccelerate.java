@@ -2,12 +2,17 @@ package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
 
 import com.moratan251.psitweaks.common.entities.EntityTimeAccelerator;
+import com.moratan251.psitweaks.common.spells.SpellBlockProtection;
 import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import vazkii.psi.api.internal.Vector3;
 import vazkii.psi.api.spell.*;
 import vazkii.psi.api.spell.param.ParamNumber;
@@ -15,9 +20,12 @@ import vazkii.psi.api.spell.param.ParamVector;
 import vazkii.psi.api.spell.piece.PieceTrick;
 
 import java.util.Optional;
-import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
+import java.util.UUID;
 
 public class PieceTrickTimeAccelerate extends PieceTrick {
+
+    public static final String ERROR_OTHER_OWNER = "psitweaks.spellerror.time_accelerate_other_owner";
+    private static final int MAX_POWER = 9;
 
     private SpellParam<Vector3> position;
     private SpellParam<Number> power;
@@ -26,10 +34,10 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
     public PieceTrickTimeAccelerate(Spell spell) {
         super(spell);
 
-        // 実際のコスト（addToMetadata）と同じ 2^威力 × 秒 × 4
-        this.setStatLabel(EnumSpellStat.COST, new StatLabel(2).pow("psi.spellparam.power", true)
+        // UI にも詠唱時と同じ威力上限を表示する。
+        this.setStatLabel(EnumSpellStat.COST, new StatLabel(2).pow(new StatLabel("psi.spellparam.power", true).min(MAX_POWER))
                 .mul("psi.spellparam.time", true).mul(4).floor());
-        this.setStatLabel(EnumSpellStat.POTENCY, new StatLabel("psi.spellparam.power", true).mul(150).add(50).floor());
+        this.setStatLabel(EnumSpellStat.POTENCY, new StatLabel("psi.spellparam.power", true).min(MAX_POWER).mul(150).add(50).floor());
     }
 
     @Override
@@ -53,12 +61,12 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
             throw new SpellCompilationException(SpellCompilationException.NON_POSITIVE_INTEGER, x, y);
         }
 
-        int rate = poweVal.intValue();
+        int boundedPower = Math.min(MAX_POWER, poweVal.intValue());
         int seconds = timeVal.intValue();
 
         // ざっくり：倍率と秒数に比例して重くなるのでコストも比例
-        meta.addStat(EnumSpellStat.COST, (int) (Math.pow(2,rate) * seconds * 4));
-        meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(50.0 + rate * 150.0));
+        meta.addStat(EnumSpellStat.COST, CombatTrickStats.stat(4.0 * (1 << boundedPower) * seconds));
+        meta.addStat(EnumSpellStat.POTENCY, CombatTrickStats.stat(50.0 + boundedPower * 150.0));
     }
 
     @Override
@@ -69,10 +77,9 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
 
         if (posVec == null) throw new SpellRuntimeException(SpellRuntimeException.NULL_VECTOR);
 
-        int rate = (int) Math.pow(2,powerVal.intValue());
+        int requestedPower = powerVal.intValue();
         int seconds = timeVal.intValue();
-        if (rate > 512) rate = 512;
-        if (rate <= 0) throw new SpellRuntimeException(SpellRuntimeException.NON_POSITIVE_VALUE);
+        if (requestedPower < 0) throw new SpellRuntimeException(SpellRuntimeException.NON_POSITIVE_VALUE);
         if (seconds <= 0) throw new SpellRuntimeException(SpellRuntimeException.NON_POSITIVE_VALUE);
 
         if (!context.isInRadius(posVec)) {
@@ -88,6 +95,11 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
             return null;
         }
 
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        if (!SpellBlockProtection.mayUse(level, context.caster, InteractionHand.MAIN_HAND, hit)) {
+            throw new SpellRuntimeException("psitweaks.spellerror.access_denied");
+        }
+
         BlockState state = level.getBlockState(pos);
         BlockEntity be = level.getBlockEntity(pos);
 
@@ -96,7 +108,9 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
             return null;
         }
 
-        int durationTicks = seconds * 20;
+        int rate = 1 << Math.min(MAX_POWER, requestedPower);
+        int durationTicks = (int) Math.min(Integer.MAX_VALUE, seconds * 20L);
+        UUID casterId = context.caster.getUUID();
 
         // 既存があるなら、倍率も残り時間も今回の詠唱のものにする。長いほうの時間を残すと、弱い倍率で長くかけてから
         // 強い倍率で短くかけ直すだけで、強い倍率を安いコストで長く続けられてしまう。
@@ -105,10 +119,15 @@ public class PieceTrickTimeAccelerate extends PieceTrick {
 
         if (existing.isPresent()) {
             EntityTimeAccelerator entity = existing.get();
+            if (entity.getOwnerUUID() != null && !casterId.equals(entity.getOwnerUUID())) {
+                throw new SpellRuntimeException(ERROR_OTHER_OWNER);
+            }
+            entity.setOwnerUUID(casterId);
             entity.setTimeRate(rate);
             entity.setRemainingTime(durationTicks);
         } else {
             EntityTimeAccelerator entity = new EntityTimeAccelerator(level, pos);
+            entity.setOwnerUUID(casterId);
             entity.setTimeRate(rate);
             entity.setRemainingTime(durationTicks);
             level.addFreshEntity(entity);

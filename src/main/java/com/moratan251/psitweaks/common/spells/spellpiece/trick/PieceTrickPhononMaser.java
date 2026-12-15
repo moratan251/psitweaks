@@ -1,5 +1,6 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.trick;
 
+import com.moratan251.psitweaks.common.spells.combat.CombatSpellHelper;
 import com.moratan251.psitweaks.common.spells.SpellSafetyUtils;
 import com.moratan251.psitweaks.common.spells.combat.CombatTrickStats;
 import com.moratan251.psitweaks.common.entities.EntityPhononMaserBeam;
@@ -78,6 +79,7 @@ public class PieceTrickPhononMaser extends PieceTrick {
             return null;
         }
 
+        CombatSpellHelper.optionalPosition(context, null);
         LivingEntity caster = context.caster;
 
         // 時間を秒からtickに変換（1秒 = 20tick）

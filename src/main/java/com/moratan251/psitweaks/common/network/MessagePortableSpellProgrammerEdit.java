@@ -16,7 +16,7 @@ public record MessagePortableSpellProgrammerEdit(int containerId, UUID session, 
     }
 
     public static MessagePortableSpellProgrammerEdit read(FriendlyByteBuf buf) {
-        return new MessagePortableSpellProgrammerEdit(buf.readVarInt(), buf.readUUID(), Spell.createFromNBT(buf.readNbt(new net.minecraft.nbt.NbtAccounter(32L * 1024 * 1024))));
+        return new MessagePortableSpellProgrammerEdit(buf.readVarInt(), buf.readUUID(), Spell.createFromNBT(buf.readNbt(new net.minecraft.nbt.NbtAccounter(2L * 1024 * 1024))));
     }
 
 

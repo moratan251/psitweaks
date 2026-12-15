@@ -242,14 +242,15 @@ public class EntityPhononMaserBeam extends Entity {
             } else if (entity instanceof LivingEntity living) {
                 Vec3 oldDeltaMovement = living.getDeltaMovement();
 
-                AttackRules.harmWithoutCooldown(caster, living, attackCaster.options(), damageSource, damagePerTick);
+                boolean hit = AttackRules.harmWithoutCooldown(caster, living, attackCaster.options(), damageSource, damagePerTick);
 
                 // ノックバックを無効化
                 living.setDeltaMovement(oldDeltaMovement);
                 living.hurtMarked = true;
 
-                //炎上させる
-                living.setSecondsOnFire(5);
+                if (hit) {
+                    living.setSecondsOnFire(5);
+                }
             }
         }
     }

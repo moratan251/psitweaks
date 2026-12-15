@@ -1,5 +1,7 @@
 package com.moratan251.psitweaks.common.spells.spellpiece.selector;
 
+import com.moratan251.psitweaks.common.entities.combat.EntityParadeDecoy;
+import com.moratan251.psitweaks.common.spells.util.ReadOnlyTargets;
 import com.moratan251.psitweaks.common.spells.combat.BarrierShields;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +32,9 @@ public class PieceSelectorBarrierAmount extends PsitweaksPieceSelector {
     @Override
     public Object execute(SpellContext context) throws SpellRuntimeException {
         Entity entity = getNonnullParamValue(context, target);
-        return entity instanceof LivingEntity living ? (double) BarrierShields.amount(living) : 0.0;
+        ReadOnlyTargets.verify(context, entity);
+        Entity targetEntity = entity instanceof EntityParadeDecoy decoy ? decoy.getOwnerPlayer() : entity;
+        return targetEntity instanceof LivingEntity living ? (double) BarrierShields.amount(living) : 0.0;
     }
 
     @Override

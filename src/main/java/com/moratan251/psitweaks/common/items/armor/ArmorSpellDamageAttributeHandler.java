@@ -1,19 +1,12 @@
 package com.moratan251.psitweaks.common.items.armor;
 
-import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.attributes.PsitweaksAttributes;
-import com.moratan251.psitweaks.common.registries.PsitweaksModules;
-import mekanism.api.gear.IModule;
-import mekanism.api.gear.IModuleHelper;
-import mekanism.api.providers.IModuleDataProvider;
-import mekanism.common.registries.MekanismItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Map;
@@ -29,9 +22,6 @@ public class ArmorSpellDamageAttributeHandler {
     private static final double PSI_EXOSUIT_MAX_PSI_BONUS = 250.0D;
     private static final double MOVAL_SUIT_PSI_REGEN_BONUS = 5.0D;
     private static final double MOVAL_SUIT_MAX_PSI_BONUS = 500.0D;
-    private static final double MEKASUIT_PSYON_SUPPLYING_REGEN_BONUS = 5.0D;
-    private static final double MEKASUIT_PSYON_CAPACITY_MAX_PSI_BONUS = 1_000.0D;
-    private static final double MEKASUIT_PHENOMENON_INTERFERENCE_SPELL_DAMAGE_BONUS = 0.075D;
     private static final Map<EquipmentSlot, UUID> SPELL_DAMAGE_MODIFIER_IDS = Map.of(
             EquipmentSlot.HEAD, UUID.fromString("7fd7092d-74f3-49ae-a8f2-2d93ffca7d55"),
             EquipmentSlot.CHEST, UUID.fromString("9f76d7ff-82df-4b89-b60e-a455968f7db3"),
@@ -51,7 +41,6 @@ public class ArmorSpellDamageAttributeHandler {
             EquipmentSlot.FEET, UUID.fromString("787e5e32-cb7d-412e-a6a2-7af65870477e")
     );
 
-    @SubscribeEvent
     public static void onItemAttributeModifier(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         if (!(stack.getItem() instanceof ArmorItem armorItem)) {
@@ -71,7 +60,7 @@ public class ArmorSpellDamageAttributeHandler {
         addMaxPsiModifier(event, slot, getMaxPsiBonus(stack, slot, isMovalSuit, isPsiExosuit));
     }
 
-    private static void addSpellDamageModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
+    static void addSpellDamageModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
         if (bonus <= 0.0D) {
             return;
         }
@@ -87,7 +76,7 @@ public class ArmorSpellDamageAttributeHandler {
         );
     }
 
-    private static void addPsiRegenModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
+    static void addPsiRegenModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
         if (bonus == 0.0D) {
             return;
         }
@@ -103,7 +92,7 @@ public class ArmorSpellDamageAttributeHandler {
         );
     }
 
-    private static void addMaxPsiModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
+    static void addMaxPsiModifier(ItemAttributeModifierEvent event, EquipmentSlot slot, double bonus) {
         if (bonus == 0.0D) {
             return;
         }
@@ -129,10 +118,6 @@ public class ArmorSpellDamageAttributeHandler {
             bonus += PSI_EXOSUIT_BONUS;
         }
 
-        if (slot == EquipmentSlot.HEAD && isMekaSuitHelmet(stack)) {
-            bonus += getInstalledModuleCount(stack, PsitweaksModules.PHENOMENON_INTERFERENCE_ENHANCEMENT_UNIT)
-                    * MEKASUIT_PHENOMENON_INTERFERENCE_SPELL_DAMAGE_BONUS;
-        }
 
         return bonus;
     }
@@ -147,9 +132,6 @@ public class ArmorSpellDamageAttributeHandler {
             bonus += PSI_EXOSUIT_PSI_REGEN_BONUS;
         }
 
-        if (slot == EquipmentSlot.CHEST && isMekaSuitBodyarmor(stack)) {
-            bonus += getInstalledModuleCount(stack, PsitweaksModules.PSYON_SUPPLYING_UNIT) * MEKASUIT_PSYON_SUPPLYING_REGEN_BONUS;
-        }
 
         return bonus;
     }
@@ -164,9 +146,6 @@ public class ArmorSpellDamageAttributeHandler {
             bonus += PSI_EXOSUIT_MAX_PSI_BONUS;
         }
 
-        if (slot == EquipmentSlot.CHEST && isMekaSuitBodyarmor(stack)) {
-            bonus += getInstalledModuleCount(stack, PsitweaksModules.PSYON_CAPACITY_UNIT) * MEKASUIT_PSYON_CAPACITY_MAX_PSI_BONUS;
-        }
 
         return bonus;
     }
@@ -176,16 +155,4 @@ public class ArmorSpellDamageAttributeHandler {
         return itemId != null && itemId.getNamespace().equals("psi") && itemId.getPath().startsWith("psimetal_exosuit_");
     }
 
-    private static boolean isMekaSuitHelmet(ItemStack stack) {
-        return stack.getItem() == MekanismItems.MEKASUIT_HELMET.get();
-    }
-
-    private static boolean isMekaSuitBodyarmor(ItemStack stack) {
-        return stack.getItem() == MekanismItems.MEKASUIT_BODYARMOR.get();
-    }
-
-    private static int getInstalledModuleCount(ItemStack stack, IModuleDataProvider<?> moduleProvider) {
-        IModule<?> module = IModuleHelper.INSTANCE.load(stack, moduleProvider);
-        return module == null ? 0 : module.getInstalledCount();
-    }
 }

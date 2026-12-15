@@ -5,6 +5,8 @@ import com.moratan251.psitweaks.Psitweaks;
 import com.moratan251.psitweaks.common.items.ItemPortableSpellProgrammer;
 import com.moratan251.psitweaks.common.items.PsitweaksItems;
 import com.moratan251.psitweaks.common.menu.PortableSpellProgrammerMenu;
+import com.moratan251.psitweaks.common.network.MenuPayloadBuffer;
+import com.moratan251.psitweaks.common.network.MessageMenuFragment;
 import com.moratan251.psitweaks.common.network.MessagePortableSpellProgrammerEdit;
 import io.netty.buffer.Unpooled;
 import java.nio.file.Files;
@@ -324,6 +326,143 @@ public final class PortableSpellProgrammerGameTests {
             buf.release();
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "psi110_empty")
+    public static void fullGridOfMaximumLengthCommentsStillSaves(GameTestHelper helper) {
+        var player = player(helper, "full-grid");
+        var held = programmer("Original");
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        var session = UUID.randomUUID();
+        var menu = new PortableSpellProgrammerMenu(7, player.getInventory(), player.getInventory().selected,
+                session, ItemPortableSpellProgrammer.getSpellCopy(held));
+        player.containerMenu = menu;
+
+        var edited = new Spell();
+        edited.name = "Full grid";
+        String comment = "\u30b3".repeat(500);
+        for (int x = 0; x < 9; x++) {
+            for (int y = 0; y < 9; y++) {
+                var number = new vazkii.psi.common.spell.constant.PieceConstantNumber(edited);
+                number.x = x;
+                number.y = y;
+                number.isInGrid = true;
+                number.comment = comment;
+                edited.grid.gridData[x][y] = number;
+            }
+        }
+        var payload = new MessagePortableSpellProgrammerEdit(7, session, edited);
+        var receiver = new MenuPayloadBuffer();
+        var saved = new java.util.concurrent.atomic.AtomicBoolean();
+        MessageMenuFragment.send(7, session, MessageMenuFragment.SPELL_EDIT, payload::write, frame -> {
+            byte[] bytes = receiver.accept(frame);
+            if (bytes != null) {
+                var buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
+                try {
+                    var decoded = MessagePortableSpellProgrammerEdit.read(buf);
+                    saved.set(!buf.isReadable() && menu.handleEdit(player, decoded));
+                } finally {
+                    buf.release();
+                }
+            }
+        });
+        helper.assertTrue(saved.get(), "A full grid of legitimate comments was rejected");
+        helper.assertTrue(ItemPortableSpellProgrammer.spellTag(edited)
+                        .equals(ItemPortableSpellProgrammer.spellTag(ItemPortableSpellProgrammer.getSpellCopy(held))),
+                "The saved grid lost spell configuration");
+        helper.succeed();
+    }
+
+    @GameTest(template = "psi110_empty")
+    public static void spellEditsOverTheLimitAreDiscardedButOtherKindsAreNot(GameTestHelper helper) {
+        var session = UUID.randomUUID();
+        byte[] oversized = new byte[MessageMenuFragment.MAX_SPELL_EDIT_BYTES + 1];
+        for (int i = 0; i < oversized.length; i++) {
+            oversized[i] = (byte) (i * 31);
+        }
+        byte[] atLimit = java.util.Arrays.copyOf(oversized, MessageMenuFragment.MAX_SPELL_EDIT_BYTES);
+
+        var frames = new AtomicInteger();
+        var rejected = assemble(session, MessageMenuFragment.SPELL_EDIT, oversized, frames);
+        helper.assertTrue(frames.get() > 1, "The oversized edit should be split into several frames");
+        helper.assertTrue(rejected.isEmpty(), "A spell edit over the limit was assembled");
+
+        var accepted = assemble(session, MessageMenuFragment.SPELL_EDIT, atLimit, new AtomicInteger());
+        helper.assertTrue(accepted.size() == 1 && java.util.Arrays.equals(accepted.get(0), atLimit),
+                "A spell edit exactly at the limit must still be assembled");
+
+        var connector = assemble(session, MessageMenuFragment.CONNECTOR_STATE, oversized, new AtomicInteger());
+        helper.assertTrue(connector.size() == 1 && java.util.Arrays.equals(connector.get(0), oversized),
+                "Other payload kinds must keep their own larger limit");
+        helper.succeed();
+    }
+
+    @GameTest(template = "psi110_empty")
+    public static void oversizedSpellEditLeavesTheHeldProgrammerUnchanged(GameTestHelper helper) {
+        var player = player(helper, "oversized-edit");
+        var held = programmer("Original");
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        var before = ItemPortableSpellProgrammer.spellTag(ItemPortableSpellProgrammer.getSpellCopy(held));
+        var session = UUID.randomUUID();
+        var menu = new PortableSpellProgrammerMenu(7, player.getInventory(), player.getInventory().selected,
+                session, ItemPortableSpellProgrammer.getSpellCopy(held));
+        player.containerMenu = menu;
+
+        var edited = new Spell();
+        edited.name = "Oversized";
+        String comment = "\u30b3".repeat(2000);
+        for (int x = 0; x < 9; x++) {
+            for (int y = 0; y < 9; y++) {
+                var number = new vazkii.psi.common.spell.constant.PieceConstantNumber(edited);
+                number.x = x;
+                number.y = y;
+                number.isInGrid = true;
+                number.comment = comment;
+                edited.grid.gridData[x][y] = number;
+            }
+        }
+        var payload = new MessagePortableSpellProgrammerEdit(7, session, edited);
+        var encoded = new FriendlyByteBuf(Unpooled.buffer());
+        int size;
+        try {
+            payload.write(encoded);
+            size = encoded.readableBytes();
+        } finally {
+            encoded.release();
+        }
+        helper.assertTrue(size > MessageMenuFragment.MAX_SPELL_EDIT_BYTES, "The test spell must exceed the edit limit, was " + size);
+
+        var receiver = new MenuPayloadBuffer();
+        var saved = new java.util.concurrent.atomic.AtomicBoolean();
+        MessageMenuFragment.send(7, session, MessageMenuFragment.SPELL_EDIT, payload::write, frame -> {
+            byte[] bytes = receiver.accept(frame);
+            if (bytes != null) {
+                var buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
+                try {
+                    var decoded = MessagePortableSpellProgrammerEdit.read(buf);
+                    saved.set(!buf.isReadable() && menu.handleEdit(player, decoded));
+                } finally {
+                    buf.release();
+                }
+            }
+        });
+        helper.assertFalse(saved.get(), "An edit over the limit reached the menu");
+        helper.assertTrue(before.equals(ItemPortableSpellProgrammer.spellTag(ItemPortableSpellProgrammer.getSpellCopy(player.getMainHandItem()))),
+                "An edit over the limit changed the held programmer's spell");
+        helper.succeed();
+    }
+
+    private static List<byte[]> assemble(UUID session, int kind, byte[] data, AtomicInteger frames) {
+        var receiver = new MenuPayloadBuffer();
+        var results = new java.util.ArrayList<byte[]>();
+        MessageMenuFragment.send(7, session, kind, buf -> buf.writeBytes(data), frame -> {
+            frames.incrementAndGet();
+            byte[] bytes = receiver.accept(frame);
+            if (bytes != null) {
+                results.add(bytes);
+            }
+        });
+        return results;
     }
 
     private static FakePlayer player(GameTestHelper helper, String name) {

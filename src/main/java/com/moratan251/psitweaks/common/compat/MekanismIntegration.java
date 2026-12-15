@@ -9,7 +9,7 @@ import com.moratan251.psitweaks.common.handler.NetworkHandler;
 import com.moratan251.psitweaks.common.handler.MekanismMaterialMutationRecipeHandler;
 import com.moratan251.psitweaks.common.handler.PsitweaksMekanismGeneratorTweaks;
 import com.moratan251.psitweaks.common.items.PsitweaksMekanismItems;
-import com.moratan251.psitweaks.common.items.armor.ArmorSpellDamageAttributeHandler;
+import com.moratan251.psitweaks.common.items.armor.MekaSuitAttributeHandler;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismBlocks;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismContainerTypes;
 import com.moratan251.psitweaks.common.registries.PsitweaksMekanismRecipeSerializers;
@@ -50,7 +50,7 @@ final class MekanismIntegration {
         PsitweaksMekanismRecipeTypes.register(modEventBus);
         PsitweaksMekanismRecipeSerializers.register(modEventBus);
         PsitweaksModules.MODULES.register(modEventBus);
-        MinecraftForge.EVENT_BUS.addListener(ArmorSpellDamageAttributeHandler::onItemAttributeModifier);
+        MinecraftForge.EVENT_BUS.addListener(MekaSuitAttributeHandler::onItemAttributeModifier);
         MinecraftForge.EVENT_BUS.addListener(MekanismMaterialMutationRecipeHandler::onAddReloadListener);
     }
 

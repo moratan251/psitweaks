@@ -103,11 +103,12 @@ public final class IdeaStoragePieceMigration {
             copy.remove(TAG_MODE);
         }
         copy.remove(TAG_LEGACY_TRANSFER);
-        return copy;
+        return !renamed && copy.equals(cmp) ? null : copy;
     }
 
     private static boolean hasOldInput(CompoundTag params) {
-        return params.contains(PsitweaksSpellParams.STRING) || params.contains(PsitweaksSpellParams.ITEM);
+        return params.contains(PsitweaksSpellParams.STRING, Tag.TAG_ANY_NUMERIC)
+                || params.contains(PsitweaksSpellParams.ITEM, Tag.TAG_ANY_NUMERIC);
     }
 
     /** Only one of the old String and Item inputs existed at a time; whichever was saved becomes the merged input. */

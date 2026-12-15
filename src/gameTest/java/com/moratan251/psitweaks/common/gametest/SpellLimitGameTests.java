@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
@@ -357,10 +358,56 @@ public final class SpellLimitGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void timeAccelerateKeepsItsOwnerAndBoundsPower(GameTestHelper helper) throws Exception {
+        var owner = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "accelerator-owner"));
+        var guest = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "accelerator-guest"));
+        BlockPos chest = new BlockPos(1, 1, 1);
+        helper.setBlock(chest, Blocks.CHEST);
+        BlockPos absolute = helper.absolutePos(chest);
+        owner.moveTo(absolute.getX() + 0.5, absolute.getY(), absolute.getZ() + 1.5);
+        guest.moveTo(absolute.getX() + 0.5, absolute.getY(), absolute.getZ() + 1.5);
+        var context = new SpellContext().setPlayer(owner);
+        Vector3 target = new Vector3(absolute.getX() + 0.5, absolute.getY() + 0.5, absolute.getZ() + 0.5);
+        var normal = timeAccelerate(target, 9, 10);
+        var capped = timeAccelerate(target, 12, 10);
+        int[] normalStats = stats(normal);
+        int[] cappedStats = stats(capped);
+        helper.assertTrue(normalStats[0] == cappedStats[0] && normalStats[1] == cappedStats[1],
+                "Power above the cap must not increase potency or cost");
+
+        // Older saves do not have an owner; the first recast claims the existing entity.
+        var accelerator = new EntityTimeAccelerator(helper.getLevel(), absolute);
+        helper.getLevel().addFreshEntity(accelerator);
+        normal.execute(context);
+        helper.assertTrue(owner.getUUID().equals(accelerator.getOwnerUUID()) && accelerator.getTimeRate() == 512,
+                "A recast must claim the existing accelerator and apply 512x at power 9");
+        capped.execute(context);
+        helper.assertTrue(accelerator.getTimeRate() == 512, "Power above the cap must still apply 512x");
+
+        String error = null;
+        try {
+            timeAccelerate(target, 1, 1).execute(new SpellContext().setPlayer(guest));
+        } catch (SpellRuntimeException e) {
+            error = e.getMessage();
+        }
+        helper.assertTrue(PieceTrickTimeAccelerate.ERROR_OTHER_OWNER.equals(error),
+                "A different player must not be able to change an owned accelerator");
+        helper.assertTrue(accelerator.getTimeRate() == 512 && accelerator.getRemainingTime() == 200,
+                "Rejected recast must not change rate or duration");
+        var serialized = accelerator.saveWithoutId(new CompoundTag());
+        var restored = new EntityTimeAccelerator(helper.getLevel(), absolute);
+        restored.load(serialized);
+        helper.assertTrue(owner.getUUID().equals(restored.getOwnerUUID()), "Owner must survive save and load");
+        accelerator.discard();
+        helper.succeed();
+    }
+
     private static PieceTrickTimeAccelerate timeAccelerate(Vector3 position, double power, double seconds) {
         Map<String, Object> values = Map.of(SpellParam.GENERIC_NAME_POSITION, position, "psi.spellparam.power", power,
                 "psi.spellparam.time", seconds);
         return new PieceTrickTimeAccelerate(new Spell()) {
+            @Override public <T> T getParamEvaluation(SpellParam<?> param) { return evaluation(values, param); }
             @Override public Object getRawParamValue(SpellContext ignored, SpellParam<?> param) { return values.get(param.name); }
         };
     }

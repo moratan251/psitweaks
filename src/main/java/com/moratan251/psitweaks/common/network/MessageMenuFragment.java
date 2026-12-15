@@ -15,6 +15,8 @@ public record MessageMenuFragment(int containerId, UUID session, UUID transfer, 
                                   int sequence, boolean last, byte[] data) {
     public static final int CONNECTOR_STATE = 0, CONNECTOR_TEMPLATE = 1, SPELL_EDIT = 2, SPELL_INITIAL = 3, CONNECTOR_PASTE = 4;
     public static final int MAX_PART = 24 * 1024, MAX_TOTAL = 32 * 1024 * 1024;
+    public static final int MAX_SPELL_EDIT_BYTES = 256 * 1024;
+
     public void write(FriendlyByteBuf buf) {
         buf.writeVarInt(containerId); buf.writeUUID(session); buf.writeUUID(transfer); buf.writeVarInt(kind);
         buf.writeVarInt(sequence); buf.writeBoolean(last); buf.writeByteArray(data);

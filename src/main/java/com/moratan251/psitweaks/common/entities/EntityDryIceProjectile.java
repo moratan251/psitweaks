@@ -94,8 +94,8 @@ public class EntityDryIceProjectile extends ThrowableItemProjectile {
         Entity target = result.getEntity();
         Entity whole = AttackRules.wholeEntity(target);
         if (whole instanceof EndCrystal || !(safeToPlayers && target instanceof Player) && whole instanceof LivingEntity) {
-            AttackRules.harmByProjectile(this, target, AttackRules.Options.of(safeToPlayers), createDryMeteorDamageSource(), damage);
-            if (whole instanceof LivingEntity livingTarget && livingTarget.isAlive()) {
+            boolean hit = AttackRules.harmByProjectile(this, target, AttackRules.Options.of(safeToPlayers), createDryMeteorDamageSource(), damage);
+            if (hit && whole instanceof LivingEntity livingTarget && livingTarget.isAlive()) {
                 livingTarget.addEffect(
                         new MobEffectInstance(PsitweaksEffects.CARBON_POISONING.get(), CARBON_POISONING_DURATION_TICKS),
                         getOwner()
