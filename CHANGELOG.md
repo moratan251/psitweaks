@@ -1,8 +1,30 @@
 ## Changelog
 
-#### v1.0.0 (plan)
+#### v1.0.1
 
-> Work in progress. Numbers and behavior may change before release.
+- (1.21.1) Fixed the Portable CAD Assembler disappearing after certain actions while it is held in the offhand
+- Removed Input (2) from the Autonomous Caster's side configuration: Spell Bullets can now only be inserted through the GUI
+- Added the same 8,192-element limit as other lists to Block List and Item List
+- Fixed Trick: Cocytus freezing another player's Trick: Parade image
+- Changed Trick: Phonon Maser and Trick: Dry Meteor to apply burning and Carbon Poisoning only when they actually deal damage
+- Fixed Trick: Phonon Maser and Trick: Dancing Blades being castable inside another player's Trick: Interference Zone with higher Phenomenon Interference
+- Fixed Selector: Display Name, Selector: Display Name List, and Selector: Barrier Amount revealing a Trick: Parade image
+- Fixed Trick: Time Accelerate affecting protected blocks and accelerations cast by other players
+- Changed Trick: Time Accelerate so Power above 9 no longer increases Potency and Cost
+- Fixed loading old spells with Trick: Ideaspace Storage - Slot Deposit or Trick: Ideaspace Storage - Slot Withdraw sometimes crashing the client
+- (1.20.1) Fixed huge spells being savable in the Portable Spell Programmer, which disconnected the owner and nearby players
+- (1.20.1) Fixed a server crash when the Magic Calculation Area has fewer than 4 slots
+- Fixed the M.O.V.A.L. Suit and Psimetal Exosuit bonuses not applying without Mekanism
+- Fixed the Tunneler hitting the Ender Dragon multiple times unintentionally
+- Fixed zones stopped outside simulation distance staying in effect
+- (1.20.1) Fixed the Program Research Table hologram and Trick: Cocytus ice not rendering correctly
+- Fixed again Material Mutator recipes not showing in JEI/EMI on servers
+- Performance improvements
+  + Optimized some operators for faster spell execution, and optimized tick processing of the Program Research Table
+  + (1.21.1) Reduced network traffic from the Psi-Link Generator
+
+
+#### v1.0.0
 
 ##### Added
 - Added attack spell pieces
